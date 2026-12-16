@@ -86,6 +86,17 @@ fn main {
         seconds~,
       )
     }
+    "three" => {
+      let director = @game.build_three_demo(gpu)
+      @backend.run_game(
+        gpu,
+        director,
+        design=@game.three_design,
+        title="Cocos MBT Playground - three.mbt (WebGPU)",
+        clear=@math.Color::rgb8(10, 12, 24),
+        seconds~,
+      )
+    }
     "tile_world" => {
       let director = @gametile.build_tile_world(gpu)
       @backend.run_game(

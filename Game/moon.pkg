@@ -11,6 +11,12 @@ import {
   "opraying/cocos-app/GpuCore" @core,
   "opraying/typegpu/TypeGpu",
   "opraying/typegpu/examples",
+  "opraying/cocos-app/BackendWebGpu" @gpu_backend,
+  "moonbit-community/three/core" @three_core,
+  "moonbit-community/three/math" @three_math,
+  "moonbit-community/three/geometries" @three_geo,
+  "moonbit-community/three/renderers/gpu" @gpu,
+  "moonbit-community/three/renderers/webgpu" @webgpu,
   "moonbitlang/core/math" @libm,
   "moonbitlang/core/random",
 }

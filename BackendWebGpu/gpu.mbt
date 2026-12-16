@@ -174,6 +174,25 @@ pub fn CocosGpu::destroy_texture(
 }
 
 ///|
+///|
+/// The shared @gpu device (for co-resident renderers like three.mbt).
+pub fn CocosGpu::gpu_device(self : CocosGpu) -> @gpu.GpuDevice {
+  self.core.gpu_device()
+}
+
+///|
+/// Register an externally-rendered texture (three.mbt render target)
+/// for sampling by plans.
+pub fn CocosGpu::register_external_texture(
+  self : CocosGpu,
+  tex : @gpu.GpuTexture,
+  width : Int32,
+  height : Int32,
+) -> @arena.Handle[@render.Texture] {
+  self.core.register_external_texture(tex, width, height)
+}
+
+///|
 pub fn CocosGpu::submit(self : CocosGpu, plan : @render.RenderPlan) -> Unit {
   let (cur_w, cur_h) = self.core.pixel_size()
   if cur_w == 0U || cur_h == 0U {

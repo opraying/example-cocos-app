@@ -30,4 +30,5 @@ import {
   "opraying/webaudio@0.5.14",
   "opraying/js@0.2.3",
   "opraying/typegpu@0.1.0",
+  "moonbit-community/three@0.2.0",
 }

@@ -637,6 +637,22 @@ pub fn GpuCore::texture(
 }
 
 ///|
+///|
+/// Register an externally-owned GPU texture (e.g. a three.mbt render
+/// target rendered by another renderer on the same device) for sampling
+/// by `@render` plans. The texture must outlive the handle.
+pub fn GpuCore::register_external_texture(
+  self : GpuCore,
+  tex : @gpu.GpuTexture,
+  width : Int32,
+  height : Int32,
+) -> @arena.Handle[@render.Texture] {
+  let handle = self.textures.insert({ width, height, })
+  self.gpu_textures[handle.index()] = tex
+  handle
+}
+
+///|
 pub fn GpuCore::destroy_texture(
   self : GpuCore,
   handle : @arena.Handle[@render.Texture],
