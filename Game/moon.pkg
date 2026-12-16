@@ -14,6 +14,9 @@ import {
   "opraying/cocos-app/BackendWebGpu" @gpu_backend,
   "moonbit-community/three/renderers/gpu" @gpu,
   "moonbit-community/three/webgpu" @three,
+  "moonbit-community/three/nodes" @nodes,
+  "moonbit-community/three/addons/objects" @objects,
+  "moonbit-community/three/addons/tsl" @tsl,
   "moonbitlang/core/math" @libm,
   "moonbitlang/core/random",
 }

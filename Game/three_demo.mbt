@@ -70,7 +70,15 @@ pub fn build_three_demo(
     device=@gpu.GPUDevice::from_native(gpu.gpu_device()),
   )
   renderer.tone_mapping = @three.ACESFilmicToneMapping
-  renderer.tone_mapping_exposure = 0.12
+  // With the pipeline applying ACES (the direct-to-RT path skipped tone
+  // mapping), 0.12 reads too dark; 0.6 keeps the sunset mood.
+  renderer.tone_mapping_exposure = 0.6
+  // The pipeline's scene pass sizes itself from the renderer's drawing
+  // buffer (a 300x150 stub for device-only renderers); pin it to the
+  // render-target size so the pass renders at full demo resolution.
+  renderer.set_size(
+    rt_width.to_double(), rt_height.to_double(), update_style=false,
+  )
   let scene = @three.Scene::new()
   let camera = @three.PerspectiveCamera::new(
     fov=55.0,
@@ -126,9 +134,17 @@ pub fn build_three_demo(
   )
   ignore(scene.add(knot))
 
-  // NOTE: upstream finishes with a RenderPipeline + bloom pass; the
-  // native pipeline output currently renders black at scene scale, so
-  // the demo renders directly (bloom is the known gap).
+  // Scene pass + bloom for the glare on the water and the knot
+  // (upstream finish; the earlier scene-scale black output was the
+  // tone-mapping exposure reference reading Undefined on native —
+  // fixed in three.mbt phase 23).
+  @tsl.load_display_bloom_node()
+  let pipeline = @nodes.RenderPipeline::new(renderer)
+  let scene_pass = @nodes.pass(scene, camera)
+  let scene_color = scene_pass.get_texture_node()
+  pipeline.output_node = scene_color.add(
+    @tsl.bloom(scene_color, strength=0.18, radius=0.2, threshold=0.0),
+  )
 
   // Re-bakes the sky into PMREM for the environment whenever the sun moved.
   let pmrem = @three.PMREMGenerator::new(renderer)
@@ -178,7 +194,7 @@ pub fn build_three_demo(
   target.textures[0] = rt_texture
   renderer.set_render_target(Some(target))
   // First frame populates the render target's backend texture data.
-  renderer.render(scene, camera)
+  pipeline.render()
 
   // The RT's GPU texture, registered with the cocos host for sampling.
   let rt_texture_data = renderer
@@ -226,7 +242,7 @@ pub fn build_three_demo(
         @libm.cos(yaw) * 62.0,
       ))
       camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
-      renderer.render(scene, camera)
+      pipeline.render()
       d.next_frame()
     }
   })
