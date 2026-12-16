@@ -83,6 +83,7 @@ moonx scripts/prebuild.mbtx <cocos-app>/Game/life_compute.mbt
 
 ## Known limitations / next steps
 
+- 能力缺口与路线图见 [docs/GAP-ROADMAP.md](docs/GAP-ROADMAP.md)。
 - **Surface resize (FIXED app-side)**:
   `CocosGpu::sync_size` resized the `CAMetalLayer` drawable directly
   without updating the host's reported size, so the `opraying/webgpu`
