@@ -22,9 +22,9 @@ an AppKit/CAMetalLayer window via `opraying/objc2`, packaged with
 | `BackendMacos/` | Standalone macOS host (AppKit window + `run_game`), split from the cross-platform `BackendWebGpu` so iOS builds stay AppKit-free |
 | `AudioWebAudio/` | Cocos audio surface (`create_pcm`/`play`/`set_master_volume`) over `opraying/webaudio`'s live CoreAudio backend; pumped from a Director fixed system |
 | `cmd/Macos/` | Thin macOS runner (like design-studio's): parse `--seconds`/`--smoke`, build host+game, run |
-| `cmd/UiMacos/` | Embedded-mode runner + its own `mx.toml` (`mx pack -C . -m cmd/UiMacos/mx.toml …`, macOS + iOS entries) |
+| `cmd/UiMacos/` | Embedded-mode runner + its own `mx.jsonc` (`mx pack -C . -m cmd/UiMacos/mx.jsonc …`, macOS + iOS entries) |
 | `cmd/Ios/` | iOS runner (`@UIKit.run_scene_app`); `--autostart` jumps straight to the game page for simulator smoke runs |
-| `mx.toml` | Unified `mx` manifest (macOS entry, adhoc signing) |
+| `mx.jsonc` | Unified `mx` manifest (macOS entry, adhoc signing) |
 | `scripts/ci.sh` | One-shot gate: fmt check → `moon check --deny-warn` → release build → `mx check`/`mx pack` |
 
 ## Build & run
@@ -35,7 +35,7 @@ export MOON_WORK="$PWD/moon.work"
 export MOON_HOME="/Users/kee/Workspace/mbt-platforms/local-registry/moon-home"
 
 moon check --target native cmd/Macos      # type-check the whole graph
-mx check                                   # validate mx.toml
+mx check                                   # validate mx.jsonc
 mx pack -t macos-arm64 --release           # -> dist/macos-arm64/Cocos MBT Playground.app
 mx run -t macos-arm64 --release -- --seconds 6   # 6s smoke run, auto-quits
 open -a "dist/macos-arm64/Cocos MBT Playground.app" --args --seconds 10
@@ -44,7 +44,7 @@ mx dev                                     # watch-restart dev loop
 # Embedded UI-host mode (menu -> Start -> canvas):
 moon build --target native --release cmd/UiMacos
 _build/native/release/build/opraying/cocos-app/cmd/UiMacos/UiMacos.exe --seconds 30
-mx pack -C . -m cmd/UiMacos/mx.toml -t macos-arm64 --release
+mx pack -C . -m cmd/UiMacos/mx.jsonc -t macos-arm64 --release
 open -a "dist/macos-arm64/Cocos MBT Playground UI.app" --args --seconds 10
 ```
 
@@ -110,7 +110,7 @@ moonx scripts/prebuild.mbtx <cocos-app>/Game/life_compute.mbt
   rasterizer picks its own family (Helvetica Neue + fallback), so the
   `family` argument is currently ignored; ascent/descent are derived
   from glyph boxes instead of `CTFontGetAscent/Descent`.
-- **iOS wired**: `mx pack -C . -m cmd/UiMacos/mx.toml -t ios-sim-arm64`
+- **iOS wired**: `mx pack -C . -m cmd/UiMacos/mx.jsonc -t ios-sim-arm64`
   produces a simulator `.app` (verified install + launch on iPhone 18
   Pro simulator; `--autostart` reaches the game page, safe-area padded
   overlay, letterboxed canvas). Tap-to-launch and Back need input

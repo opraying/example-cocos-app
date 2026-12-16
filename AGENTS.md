@@ -21,9 +21,9 @@ lives in `BackendWebGpu/` and `Game/`.
 | `BackendMacos/` | Standalone macOS host (split out of `BackendWebGpu` so iOS stays AppKit-free) |
 | `AudioWebAudio/` | `opraying/webaudio` driver behind the cocos audio surface |
 | `cmd/Macos/` | Thin macOS runner: `--seconds` / `--smoke` flags, host+game wiring |
-| `cmd/UiMacos/` | Embedded-mode runner + its own `mx.toml` manifest (macOS + iOS entries) |
+| `cmd/UiMacos/` | Embedded-mode runner + its own `mx.jsonc` manifest (macOS + iOS entries) |
 | `cmd/Ios/` | iOS runner (`run_scene_app`); `--autostart` for sim smoke runs |
-| `mx.toml` | Unified `mx` app manifest (macOS entry, adhoc signing) |
+| `mx.jsonc` | Unified `mx` app manifest (macOS entry, adhoc signing) |
 | `scripts/` | `ci.sh` (one-shot gate), `check-fmt.sh` (scoped to our packages) |
 
 ## Invariants

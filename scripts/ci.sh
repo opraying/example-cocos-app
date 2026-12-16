@@ -25,12 +25,12 @@ mx check
 echo "==> 5. mx pack standalone (mx pack -t macos-arm64 --release)"
 mx pack -t macos-arm64 --release
 
-echo "==> 6. mx pack iOS simulator (mx pack -C . -m cmd/UiMacos/mx.toml -t ios-sim-arm64 --release)"
-mx pack -C . -m cmd/UiMacos/mx.toml -t ios-sim-arm64 --release
+echo "==> 6. mx pack iOS simulator (mx pack -C . -m cmd/UiMacos/mx.jsonc -t ios-sim-arm64 --release)"
+mx pack -C . -m cmd/UiMacos/mx.jsonc -t ios-sim-arm64 --release
 
-echo "==> 7. mx pack embedded UI (mx pack -C . -m cmd/UiMacos/mx.toml -t macos-arm64 --release)"
-mx check -C . -m cmd/UiMacos/mx.toml
-mx pack -C . -m cmd/UiMacos/mx.toml -t macos-arm64 --release
+echo "==> 7. mx pack embedded UI (mx pack -C . -m cmd/UiMacos/mx.jsonc -t macos-arm64 --release)"
+mx check -C . -m cmd/UiMacos/mx.jsonc
+mx pack -C . -m cmd/UiMacos/mx.jsonc -t macos-arm64 --release
 
 echo "==> 8. mx pack web (mx pack -t web --release)"
 mx pack -t web --release
