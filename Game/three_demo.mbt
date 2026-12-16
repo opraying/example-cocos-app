@@ -1,218 +1,62 @@
-// three.mbt integration demo: a port of the official-style GPU galaxy
-// example (examples/galaxy in the three.mbt repo): 131,072 particles
-// simulated entirely on the GPU by TSL compute shaders (seed + step
-// kernels), drawn as additive sprites by three's WebGPURenderer into
-// a render target on the shared @gpu device and blitted fullscreen
-// by the cocos2d host. Camera auto-orbits (no pointer input wiring).
+// three.mbt integration demo: a port of the official-style "Golden
+// hour" ocean example (examples/ocean in the three.mbt repo, after
+// upstream webgpu_ocean): SkyMesh atmospheric scattering over a
+// reflective WaterMesh, a chrome torus knot mirroring the sky, and
+// PMREM environment baking that follows the drifting sun — rendered
+// by three's WebGPURenderer into a render target on the shared @gpu
+// device and blitted fullscreen by the cocos2d host. The GLTF duck
+// flotilla and OrbitControls/sliders of the web example are replaced
+// by a slow automatic camera drift (no DOM input on native); the
+// water normal map is procedural (tileable sine heightfield) instead
+// of the upstream JPG asset.
 
 ///|
 pub let three_design : @math.Size = { width: 960, height: 640, }
 
 ///|
-const GalaxyCount : Int32 = 131072
-
-///|
-const GalaxyMaxSpeed : Double = 3.0
-
-///|
-const GalaxyCentral : Double = 1.2
-
-///|
-const GalaxyPerturb : Double = 0.12
-
-///|
-let galaxy_time_u : @three.Node = @three.uniform(0.0)
-
-///|
-let galaxy_delta_u : @three.Node = @three.uniform(0.0)
-
-///|
-let galaxy_central_u : @three.Node = @three.uniform(GalaxyCentral)
-
-///|
-let galaxy_relax_u : @three.Node = @three.uniform(1.0)
-
-///|
-let galaxy_gravity_u : @three.Node = @three.uniform(GalaxyPerturb)
-
-///|
-fn galaxy_attractor_at(
-  k : Int32,
-  t : Double,
-) -> (Double, Double, Double) {
-  let phase = k.to_double() * 2.0944
-  (
-    @libm.cos(t * 0.3 + phase) * 2.0,
-    @libm.sin(t * 0.7 + phase) * 0.12,
-    @libm.sin(t * 0.3 + phase) * 2.0,
-  )
+fn three_deg(d : Double) -> Double {
+  d * @libm.PI / 180.0
 }
 
 ///|
-fn galaxy_attractor_node(k : Int32) -> @three.Node {
-  let phase = k.to_double() * 2.0944
-  @three.vec3_of([
-    galaxy_time_u.mul(0.3).add(phase).cos().mul(2.0),
-    galaxy_time_u.mul(0.7).add(phase).sin().mul(0.12),
-    galaxy_time_u.mul(0.3).add(phase).sin().mul(2.0),
-  ])
-}
-
-///|
-fn galaxy_rand(salt : Int32) -> @three.Node {
-  @three.hash_tsl.call([@three.instance_index.add(salt)])
-}
-
-///|
-fn galaxy_seed_kernel(
-  positions : @three.Node,
-  velocities : @three.Node,
-) -> @three.Node {
-  @three.fn_(fn(_, _) {
-    let i = @three.instance_index
-    let radius = galaxy_rand(0).pow(1.4).mul(3.6).add(0.3).to_var()
-    let arm = galaxy_rand(7919).mul(3).floor().mul(2.0944)
-    let angle = arm
-      .add(radius.mul(1.3))
-      .add(galaxy_rand(104729).sub(0.5).mul(0.8))
-      .to_var()
-    let height = galaxy_rand(1299709)
-      .sub(0.5)
-      .mul(0.24)
-      .mul(@three.float(1).sub(radius.div(4.5)))
-    positions.element(i).assign(
-      @three.vec3_of([
-        angle.cos().mul(radius), height, angle.sin().mul(radius),
-      ]),
+/// Tileable procedural water normals: derivative of a sum of integer-
+/// cycle sine waves, encoded as an RGBA8 normal map.
+fn three_water_normals() -> @three.Texture {
+  let size = 256
+  let pixel : (Int32, Int32) -> (Double, Double, Double, Double) = (x, y) => {
+    let u = x.to_double() / size.to_double() * @libm.PI * 2.0
+    let v = y.to_double() / size.to_double() * @libm.PI * 2.0
+    let dhx = @libm.cos(u * 3.0) * 0.45 + @libm.cos(u * 5.0 + v * 2.0) * 0.3 +
+      @libm.cos(u * 2.0 - v * 3.0) * 0.35
+    let dhy = @libm.sin(v * 4.0 + u) * 0.4 +
+      @libm.sin(v * 6.0 - u * 2.0) * 0.3 + @libm.sin(v * 3.0 + u * 3.0) * 0.3
+    let inv_len = 1.0 / (dhx * dhx + dhy * dhy + 1.0).sqrt()
+    (
+      (-dhx * inv_len * 0.5 + 0.5) * 255.0,
+      (dhy * inv_len * 0.5 + 0.5) * 255.0,
+      (inv_len * 0.5 + 0.5) * 255.0,
+      255.0,
     )
-    let speed = @three.float(GalaxyCentral).div(radius).sqrt()
-    velocities.element(i).assign(
-      @three.vec3_of([
-        angle.sin().mul(-1).mul(speed), 0, angle.cos().mul(speed),
-      ]),
-    )
-    None
-  })
-  .call([])
-  .compute(GalaxyCount)
-}
-
-///|
-fn galaxy_step_kernel(
-  positions : @three.Node,
-  velocities : @three.Node,
-) -> @three.Node {
-  @three.fn_(fn(_, _) {
-    let i = @three.instance_index
-    let position = positions.element(i).to_var()
-    let velocity = velocities.element(i).to_var()
-    let to_centre = position.mul(-1).to_var()
-    let centre_dist = to_centre.length().max(0.3).to_var()
-    velocity.add_assign(
-      to_centre
-      .mul(galaxy_central_u)
-      .div(centre_dist.mul(centre_dist).mul(centre_dist))
-      .mul(galaxy_delta_u),
-    )
-    for k in 0..<3 {
-      let to_attractor = galaxy_attractor_node(k).sub(position).to_var()
-      let dist = to_attractor.length().max(0.55).to_var()
-      velocity.add_assign(
-        to_attractor
-        .mul(galaxy_gravity_u)
-        .div(dist.mul(dist).mul(dist))
-        .mul(galaxy_delta_u),
-      )
+  }
+  let data : Array[Double] = []
+  for y in 0..<size {
+    for x in 0..<size {
+      let (r, g, b, a) = pixel(x, y)
+      data.push(r)
+      data.push(g)
+      data.push(b)
+      data.push(a)
     }
-    velocity.add_assign(
-      @three.vec3_of([0, position.y().mul(-1.2), 0]).mul(galaxy_delta_u),
-    )
-    velocity.add_assign(
-      position
-      .mul(-0.9)
-      .mul(@three.smoothstep(4.0, 8.0, position.length()))
-      .mul(galaxy_delta_u),
-    )
-    let speed = velocity.length().max(0.0001)
-    velocity.mul_assign(
-      @three.float(1).min(@three.float(GalaxyMaxSpeed).div(speed)),
-    )
-    let planar = @three.vec3_of([position.x(), 0, position.z()]).to_var()
-    let r = planar.length().max(0.3).to_var()
-    let radial = planar.div(r).to_var()
-    let tangent = @three.vec3_of([radial.z().mul(-1), 0, radial.x()]).to_var()
-    velocity.sub_assign(
-      radial.mul(velocity.dot(radial)).mul(galaxy_relax_u).mul(
-        galaxy_delta_u.mul(0.6),
-      ),
-    )
-    let circular = @three.float(GalaxyCentral).div(r).sqrt()
-    velocity.add_assign(
-      tangent
-      .mul(circular.sub(velocity.dot(tangent)))
-      .mul(galaxy_relax_u)
-      .mul(galaxy_delta_u.mul(0.25)),
-    )
-    position.add_assign(velocity.mul(galaxy_delta_u))
-    positions.element(i).assign(position)
-    velocities.element(i).assign(velocity)
-    None
-  })
-  .call([])
-  .compute(GalaxyCount)
-}
-
-///|
-fn galaxy_particle_material(
-  positions : @three.Node,
-  velocities : @three.Node,
-) -> @three.Material {
-  let material = @three.SpriteNodeMaterial::new()
-  material.blending = @three.AdditiveBlending
-  material.transparent = true
-  material.depth_write = false
-  let node_material = @three.NodeMaterial::of(material).unwrap()
-  node_material.position_node = Some(positions.to_attribute())
-  let p = positions.to_attribute()
-  let radius = @three.vec2_of([p.x(), p.z()]).length()
-  let speed = velocities.to_attribute().length()
-  let hue = @three.mix(
-    @three.mix(
-      @three.color(0xffc98a),
-      @three.color(0xff3d8b),
-      @three.smoothstep(0.2, 1.6, radius),
-    ),
-    @three.color(0x3a5bff),
-    @three.smoothstep(1.6, 3.4, radius),
+  }
+  let texture = @three.DataTexture::new(
+    data=@three.TypedArray::uint8(data),
+    width=size,
+    height=size,
   )
-  node_material.color_node = Some(
-    hue.mul(@three.smoothstep(0.0, GalaxyMaxSpeed, speed).mul(1.1).add(0.45)),
-  )
-  let disc = @three.uv().sub(0.5).length()
-  node_material.opacity_node = Some(
-    @three.float(1).sub(@three.smoothstep(0.05, 0.5, disc)).mul(0.42),
-  )
-  @three.SpriteNodeMaterial::of(material).unwrap().scale_node = Some(
-    @three.float(0.016),
-  )
-  material
-}
-
-///|
-fn galaxy_glow_sprite(hex : Int32) -> @three.Object3D {
-  let material = @three.SpriteNodeMaterial::new()
-  material.blending = @three.AdditiveBlending
-  material.transparent = true
-  material.depth_write = false
-  let node_material = @three.NodeMaterial::of(material).unwrap()
-  node_material.color_node = Some(@three.color(hex))
-  let disc = @three.uv().sub(0.5).length()
-  node_material.opacity_node = Some(
-    @three.float(1).sub(@three.smoothstep(0.0, 0.5, disc)).pow(3),
-  )
-  let sprite = @three.Sprite::new(material~)
-  ignore(sprite.scale.set(0.9, 0.9, 0.9))
-  sprite
+  texture.wrap_s = @three.RepeatWrapping
+  texture.wrap_t = @three.RepeatWrapping
+  texture.set_needs_update(true)
+  texture
 }
 
 ///|
@@ -225,34 +69,94 @@ pub fn build_three_demo(
   let renderer = @three.WebGPURenderer::new(
     device=@gpu.GPUDevice::from_native(gpu.gpu_device()),
   )
-  renderer.set_clear_color(@three.Color::from_hex(0x030208))
+  renderer.tone_mapping = @three.ACESFilmicToneMapping
+  renderer.tone_mapping_exposure = 0.12
   let scene = @three.Scene::new()
   let camera = @three.PerspectiveCamera::new(
     fov=55.0,
     aspect=rt_width.to_double() / rt_height.to_double(),
-    near=0.05,
-    far=100.0,
+    near=1.0,
+    far=20000.0,
   )
-  let positions = @three.instanced_array(GalaxyCount, type_="vec3")
-  let velocities = @three.instanced_array(GalaxyCount, type_="vec3")
-  let seed = galaxy_seed_kernel(positions, velocities)
-  let step = galaxy_step_kernel(positions, velocities)
-  let particles = @three.InstancedMesh::new(
-    geometry=@three.PlaneGeometry::new(),
-    material=@three.MaterialSlot::Single(
-      galaxy_particle_material(positions, velocities),
+  ignore(camera.position.set(70.0, 24.0, 130.0))
+
+  // Water: a huge plane whose normal map scrolls; it reflects the sky.
+  let water = @objects.WaterMesh::new(
+    Some(@three.PlaneGeometry::new(width=10000.0, height=10000.0)),
+    water_normals=three_water_normals(),
+    sun_direction=@three.Vector3::new(0.0, 1.0, 0.0),
+    sun_color=0xffffff,
+    water_color=0x001e0f,
+    distortion_scale=3.7,
+  )
+  ignore(water.rotation.set(-@libm.PI / 2.0, 0.0, 0.0))
+  ignore(scene.add(water))
+  let water_data = @objects.WaterMesh::of(water).unwrap()
+
+  // Sky: Preetham-style scattering with procedural clouds.
+  let sky = @objects.SkyMesh::new()
+  ignore(sky.scale.set(10000.0, 10000.0, 10000.0))
+  ignore(scene.add(sky))
+  let sky_data = @objects.SkyMesh::of(sky).unwrap()
+  @three.InputNode::set_value(sky_data.turbidity, @three.TslValue::Number(10.0))
+  @three.InputNode::set_value(sky_data.rayleigh, @three.TslValue::Number(2.0))
+  @three.InputNode::set_value(sky_data.mie_coefficient, @three.TslValue::Number(0.005))
+  @three.InputNode::set_value(sky_data.mie_directional_g, @three.TslValue::Number(0.8))
+  @three.InputNode::set_value(sky_data.cloud_coverage, @three.TslValue::Number(0.4))
+  @three.InputNode::set_value(sky_data.cloud_density, @three.TslValue::Number(0.5))
+  @three.InputNode::set_value(sky_data.cloud_elevation, @three.TslValue::Number(0.5))
+
+  // A chrome torus knot: a mirror for the baked sky.
+  let chrome = @three.MeshStandardMaterial::new()
+  chrome.roughness = Some(0.05)
+  chrome.metalness = Some(1.0)
+  chrome.env_map_intensity = Some(0.75)
+  match chrome.color {
+    Some(color) => ignore(color.set(0.16, 0.16, 0.18))
+    None => abort("three demo: chrome material has no color")
+  }
+  let knot = @three.Mesh::new(
+    geometry=@three.TorusKnotGeometry::new(
+      radius=11.0,
+      tube=3.2,
+      tubular_segments=200.0,
+      radial_segments=32.0,
     ),
-    GalaxyCount,
+    material=@three.MaterialSlot::Single(chrome),
   )
-  particles.frustum_culled = false
-  ignore(scene.add(particles))
-  let glows = [
-    galaxy_glow_sprite(0x8fa8ff),
-    galaxy_glow_sprite(0xff8fc0),
-    galaxy_glow_sprite(0xffe2b0),
-  ]
-  for glow in glows {
-    ignore(scene.add(glow))
+  ignore(scene.add(knot))
+
+  // NOTE: upstream finishes with a RenderPipeline + bloom pass; the
+  // native pipeline output currently renders black at scene scale, so
+  // the demo renders directly (bloom is the known gap).
+
+  // Re-bakes the sky into PMREM for the environment whenever the sun moved.
+  let pmrem = @three.PMREMGenerator::new(renderer)
+  let env_scene = @three.Scene::new()
+  let env_target : Ref[@three.RenderTarget?] = { val: None, }
+  let sun = @three.Vector3::new(0.0, 0.0, 0.0)
+  let elevation : Ref[Double] = { val: 4.0, }
+  let update_sun = fn() {
+    ignore(sun.set_from_spherical_coords(
+      1.0,
+      three_deg(90.0 - elevation.val),
+      three_deg(150.0),
+    ))
+    @three.InputNode::set_value(
+      sky_data.sun_position,
+      @three.TslValue::Vector3(sun.clone()),
+    )
+    @three.InputNode::set_value(
+      water_data.sun_direction,
+      @three.TslValue::Vector3(sun.clone().normalize()),
+    )
+    // Bake into the same render target every time (see upstream note):
+    // a fresh target per bake recompiles every lit material.
+    ignore(env_scene.add(sky))
+    let target = pmrem.from_scene(env_scene, render_target?=env_target.val)
+    ignore(scene.add(sky))
+    scene.as_scene().environment = Some(target.texture())
+    env_target.val = Some(target)
   }
 
   let init_error : Ref[String?] = Ref(Some("pending"))
@@ -265,8 +169,7 @@ pub fn build_three_demo(
     None => ()
     Some(err) => abort("three demo: renderer init failed: " + err)
   }
-  renderer.compute(seed)
-
+  update_sun()
   let target = @three.RenderTarget::new(
     width=rt_width, height=rt_height,
   )
@@ -301,35 +204,28 @@ pub fn build_three_demo(
   )
   let _script = d.script(() => {
     let mut time = 0.0
-    let mut yaw = 0.6
+    let mut last_bake = -1.0
     while true {
-      let dt = d.delta().min(1.0 / 30.0)
+      let dt = d.delta()
       time = time + dt
-      yaw = yaw + dt * 0.06
-      @three.InputNode::set_value(galaxy_time_u, @three.TslValue::Number(time))
-      @three.InputNode::set_value(galaxy_delta_u, @three.TslValue::Number(dt))
-      @three.InputNode::set_value(galaxy_relax_u, @three.TslValue::Number(1.0))
-      @three.InputNode::set_value(
-        galaxy_central_u,
-        @three.TslValue::Number(GalaxyCentral),
-      )
-      @three.InputNode::set_value(
-        galaxy_gravity_u,
-        @three.TslValue::Number(GalaxyPerturb),
-      )
-      let pitch = 0.75 + @libm.sin(time * 0.11) * 0.18
-      let dist = 7.0
-      ignore(camera.position.set(
-        dist * @libm.cos(pitch) * @libm.sin(yaw),
-        dist * @libm.sin(pitch),
-        dist * @libm.cos(pitch) * @libm.cos(yaw),
-      ))
-      camera.look_at(@three.Vector3::new(0.0, 0.0, 0.0))
-      for k, glow in glows {
-        let (x, y, z) = galaxy_attractor_at(k, time)
-        ignore(glow.position.set(x, y, z))
+      // Slow sunset drift; the sky re-bakes at most twice a second.
+      elevation.val = 2.8 + 2.6 * @libm.sin(time * 0.09)
+      if time - last_bake > 0.5 {
+        update_sun()
+        last_bake = time
       }
-      renderer.compute(step)
+      ignore(knot.position.set(
+        0.0, 26.0 + 4.0 * @libm.sin(time * 0.7), 0.0,
+      ))
+      ignore(knot.rotation.set(time * 0.3, time * 0.37, 0.0))
+      // Slow camera drift around the knot, kept above the water.
+      let yaw = 0.49 + time * 0.02
+      ignore(camera.position.set(
+        @libm.sin(yaw) * 62.0,
+        20.0 + @libm.sin(time * 0.05) * 5.0,
+        @libm.cos(yaw) * 62.0,
+      ))
+      camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
       renderer.render(scene, camera)
       d.next_frame()
     }
