@@ -1,0 +1,8 @@
+// Ring-0 formally verified Tailwind color, cascade-order, variant-mask, and class-merge kernels (`moon prove`, `native+js`, zero FFI).
+
+import {
+}
+
+supported_targets = "native+js"
+
+proof_enabled = true

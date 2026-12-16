@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/string",
+  "opraying/reactive/Reactive",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/fabric/FabricStyle",
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionCurve",
+}
+
+supported_targets = "native+js"

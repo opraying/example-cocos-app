@@ -1,0 +1,142 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostUIKit"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/objc2/AVFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/QuartzCore",
+  "opraying/objc2/UIKit",
+  "opraying/objc2/WebKit",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+}
+
+// Values
+pub fn bind_window_lifecycle(UIKitSurface, on_relayout~ : () -> Unit, on_dark_mode~ : (Bool) -> Unit, on_reduce_motion~ : (Bool) -> Unit, on_rtl~ : (Bool) -> Unit, on_safe_area~ : (@UiHostCore.Insets) -> Unit) -> (Bool, Bool, Bool, @UiHostCore.Insets)
+
+pub fn font_weight_raw(@UiHostCore.FontWeight) -> Double
+
+pub fn insets_from_ui_edge_insets(@UIKit.UIEdgeInsets) -> @UiHostCore.Insets
+
+pub fn is_uikit_available() -> Bool
+
+pub fn make_uikit_window(width? : Double, height? : Double) -> @UIKit.UIWindow
+
+pub fn mount_session(@UIKit.UIWindow, device_hub? : @UiHostCore.HostDeviceHub, design? : @TailwindTokens.DesignSystemSpec, setup? : (UIKitSurface) -> Unit) -> (UIKitSurface, @UiHost.UiHostSession[Int32])
+
+pub fn register_canvas_view(UIKitSurface, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_default_plugins(UIKitSurface, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_gpu_view(UIKitSurface, @UiHost.UiHostSession[Int32], on_surface_ready? : (UIKitGpuSurfaceEvent) -> Unit, on_surface_resize? : (UIKitGpuSurfaceEvent) -> Unit, on_surface_destroy? : (Int32, Int32) -> Unit) -> UIKitGpuRegistry
+
+pub fn register_video_view(UIKitSurface, @UiHost.UiHostSession[Int32]) -> UIKitVideoRegistry
+
+pub fn register_webview_view(UIKitSurface, @UiHost.UiHostSession[Int32]) -> UIKitWebViewRegistry
+
+pub fn render_hdb1_to_cg_image(Int32, Int32, Bytes, scale? : Double, base? : @Objc2Runtime.CFRetained[@CoreGraphics.CGImage]?, repaint? : (Int32, Int32, Int32, Int32)?) -> (Int32, @Objc2Runtime.CFRetained[@CoreGraphics.CGImage])?
+
+pub fn render_hdb1_to_rgba(Int32, Int32, Bytes, scale? : Double) -> (Int32, Bytes)?
+
+pub fn replay_hdb1_on_cg_context(@CoreGraphics.CGContext, Int32, Array[@UiCanvas.DrawBatchCmd], scale? : Double, repaint? : (Double, Double, Double, Double)?) -> Int32
+
+pub fn resolve_color_rgba(@UiHostCore.ColorToken, dark? : Bool) -> (Double, Double, Double, Double)
+
+pub fn resolve_surface_rgba(@UiHostCore.SurfaceToken, dark? : Bool) -> (Double, Double, Double, Double)?
+
+pub fn snap_slider_value(Double, Double, Double, Double) -> Double
+
+pub let surface_slot : @UiHostCore.SurfaceSlot[UIKitSurface]
+
+// Errors
+
+// Types and methods
+pub struct UIKitGpuRegistry {
+  // private fields
+}
+pub fn UIKitGpuRegistry::drawable_size_of(Self, Int32) -> (Double, Double)?
+pub fn UIKitGpuRegistry::has_device(Self) -> Bool
+pub fn UIKitGpuRegistry::metal_layer_of(Self, Int32) -> @QuartzCore.CAMetalLayer?
+pub fn UIKitGpuRegistry::node_count(Self) -> Int32
+pub fn UIKitGpuRegistry::present_batch(Self, Int32, Bytes) -> Result[Int32, String]
+pub fn UIKitGpuRegistry::renderer_error_of(Self, Int32) -> String
+pub fn UIKitGpuRegistry::renderer_of(Self, Int32) -> String?
+pub fn UIKitGpuRegistry::set_backend(Self, Int32, String) -> Unit
+pub fn UIKitGpuRegistry::set_surface_callbacks(Self, on_ready? : (UIKitGpuSurfaceEvent) -> Unit, on_resize? : (UIKitGpuSurfaceEvent) -> Unit, on_destroy? : (Int32, Int32) -> Unit) -> Unit
+
+pub(all) struct UIKitGpuSurfaceEvent {
+  host_node_id : Int32
+  handle : Int32
+  metal_layer : @QuartzCore.CAMetalLayer
+  width : Double
+  height : Double
+  pixel_width : Int32
+  pixel_height : Int32
+  scale : Double
+  format : @UiGpu.GpuPixelFormat
+}
+
+pub struct UIKitSurface {
+  // private fields
+}
+pub fn UIKitSurface::attach_device_hub(Self, @UiHostCore.HostDeviceHub) -> Unit
+pub fn UIKitSurface::bounds_mirror_layers_of(Self, Int32) -> Array[@QuartzCore.CALayer]
+pub fn UIKitSurface::capture_window_png(Self, String) -> Bool
+pub fn UIKitSurface::click_testid(Self, String) -> Bool
+pub fn UIKitSurface::close(Self) -> Unit
+pub fn UIKitSurface::create_custom_view(Self, name? : String) -> (Int32, @UIKit.UIView)
+pub fn UIKitSurface::custom_view_names(Self) -> Array[String]
+pub fn UIKitSurface::define_view(Self, String, @UiHostCore.HostCustomViewSpec[Int32]) -> Unit
+pub fn UIKitSurface::dismiss_testid(Self, String) -> Bool
+pub fn UIKitSurface::edit_testid(Self, String, String) -> Bool
+pub fn UIKitSurface::frame_by_testid(Self, String) -> @Taffy.Rect?
+pub fn UIKitSurface::has_custom_view(Self, String) -> Bool
+pub fn UIKitSurface::host_ops(Self) -> @UiHostCore.HostOps[Int32]
+pub fn UIKitSurface::is_dark_mode(Self) -> Bool
+pub fn UIKitSurface::last_clipboard(Self) -> String
+pub fn UIKitSurface::last_shared(Self) -> String
+pub fn UIKitSurface::new(@UIKit.UIWindow) -> Self
+pub fn UIKitSurface::node_by_testid(Self, String) -> Int32?
+pub fn UIKitSurface::press_key_testid(Self, String, String) -> Bool
+pub fn UIKitSurface::register_system_views(Self) -> Unit
+pub fn UIKitSurface::register_view(Self, @UIKit.UIView) -> Int32
+pub fn UIKitSurface::scroll_testid(Self, String, Double, Double) -> Bool
+pub fn UIKitSurface::select_testid(Self, String, String) -> Bool
+pub fn UIKitSurface::send_to_back(Self, Int32) -> Unit
+pub fn UIKitSurface::set_appearance(Self, Bool?) -> Unit
+pub fn UIKitSurface::set_motion_ops(Self, @UiHostCore.HostMotionOps[Int32]?) -> Unit
+pub fn UIKitSurface::set_num_testid(Self, String, Double) -> Bool
+pub fn UIKitSurface::set_share_handler(Self, ((String) -> Bool)?) -> Unit
+pub fn UIKitSurface::snapshot_json(Self) -> @json.Json
+pub fn UIKitSurface::surface_view_of(Self, Int32) -> @UIKit.UIView?
+pub fn UIKitSurface::tap_testid(Self, String) -> Bool
+pub fn UIKitSurface::text_by_testid(Self, String) -> String?
+pub fn UIKitSurface::toggle_testid(Self, String, Bool) -> Bool
+pub fn UIKitSurface::vibrate_count(Self) -> Int32
+pub fn UIKitSurface::view_of(Self, Int32) -> @UIKit.UIView?
+pub fn UIKitSurface::window(Self) -> @UIKit.UIWindow
+pub fn UIKitSurface::window_title(Self) -> String
+pub impl @UiHostCore.NativeViewHost for UIKitSurface
+
+pub struct UIKitVideoRegistry {
+  // private fields
+}
+pub fn UIKitVideoRegistry::node_count(Self) -> Int32
+pub fn UIKitVideoRegistry::player_layer_of(Self, Int32) -> @AVFoundation.AVPlayerLayer?
+pub fn UIKitVideoRegistry::player_of(Self, Int32) -> @AVFoundation.AVPlayer?
+
+pub struct UIKitWebViewRegistry {
+  // private fields
+}
+pub fn UIKitWebViewRegistry::node_count(Self) -> Int32
+pub fn UIKitWebViewRegistry::webview_of(Self, Int32) -> @WebKit.WKWebView?
+
+// Type aliases
+
+// Traits

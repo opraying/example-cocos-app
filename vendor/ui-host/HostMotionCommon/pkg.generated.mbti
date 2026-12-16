@@ -1,0 +1,126 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostMotionCommon"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/fabric/FabricStyle",
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionCurve",
+  "opraying/motion/MotionLower",
+  "opraying/motion/MotionUi",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-host/UiHostCore",
+}
+
+// Values
+pub fn affine_sample_of(Double, Double, @FabricStyle.Transform2D) -> @MotionLower.Sample
+
+pub fn build_dom_flip_changes(@Taffy.Rect, @Taffy.Rect, @MotionCurve.Curve, epsilon? : Double) -> Array[@MotionUi.Change]
+
+pub fn build_frame_changes(@Taffy.Rect, @Taffy.Rect, @MotionCurve.Curve, centered_anchor? : Bool, bounds_mode? : @MotionUi.Mode, epsilon? : Double) -> Array[@MotionUi.Change]
+
+pub fn build_presence_changes(Double, Double, @UiHostCore.PresenceEffect, @MotionCurve.Curve, Bool) -> Array[@MotionUi.Change]
+
+pub fn build_visual_changes(@FabricStyle.NodeVisuals, @FabricStyle.NodeVisuals, @FabricStyle.VisualPatch, @MotionCurve.Curve, () -> (Double, Double)) -> Array[@MotionUi.Change]
+
+pub fn corner_radius_of(@TailwindTokens.CornerRadiiSpec?) -> Double
+
+pub fn curve_of_transition(@UiHostCore.AnimTransition) -> @MotionCurve.Curve
+
+pub fn fit_media_rect(@Taffy.Rect, Double, Double, @UiHostCore.ImageFit) -> @Taffy.Rect
+
+pub fn hero_flight(HeroThumb, @Taffy.Rect, Double, stage_corners? : CornerRadii4, stage_fit? : @UiHostCore.ImageFit, stage_clip? : @Taffy.Rect) -> HeroFlightBox
+
+pub fn parse_tailwind_keyframe(String?) -> TailwindKeyframeKind?
+
+pub fn rgba_sample(@TailwindTokens.RgbaColor) -> @MotionLower.Sample
+
+pub fn uniform_border_of(@TailwindTokens.BorderSides?) -> (Double, @MotionLower.Sample)?
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CornerRadii4 {
+  tl : Double
+  tr : Double
+  br : Double
+  bl : Double
+}
+pub fn CornerRadii4::from_spec(@TailwindTokens.CornerRadiiSpec?) -> Self
+pub fn CornerRadii4::make(tl? : Double, tr? : Double, br? : Double, bl? : Double) -> Self
+pub fn CornerRadii4::to_spec(Self, curve? : @TailwindTokens.CornerCurve) -> @TailwindTokens.CornerRadiiSpec
+pub fn CornerRadii4::uniform(Double) -> Self
+pub fn CornerRadii4::zero() -> Self
+pub impl Show for CornerRadii4
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HandPart {
+  key : String
+  rect : @Taffy.Rect
+  active : Bool
+  left_at_ms : Double?
+  vx : Double
+  vy : Double
+  vw : Double
+  vh : Double
+}
+pub fn HandPart::velocity(Self) -> (Double, Double, Double, Double)
+pub impl Show for HandPart
+
+pub struct Handoff {
+  // private fields
+}
+pub fn Handoff::active_key(Self) -> String?
+pub fn Handoff::enter(Self, String, @Taffy.Rect, Double) -> HandPart
+pub fn Handoff::is_settled(Self, Double, epsilon? : Double) -> Bool
+pub fn Handoff::leave(Self, String, Double) -> Unit
+pub fn Handoff::new(within_ms? : Double, spring? : @MotionCore.Spring) -> Self
+pub fn Handoff::part(Self, String) -> HandPart?
+pub fn Handoff::reset(Self) -> Unit
+pub fn Handoff::sample(Self, Double) -> (@Taffy.Rect, (Double, Double, Double, Double))?
+pub fn Handoff::sample_rect(Self, Double) -> @Taffy.Rect?
+pub fn Handoff::set_spring(Self, @MotionCore.Spring) -> Unit
+pub fn Handoff::set_within_ms(Self, Double) -> Unit
+pub fn Handoff::spring(Self) -> @MotionCore.Spring
+pub fn Handoff::target(Self) -> @Taffy.Rect?
+pub fn Handoff::to_motion_changes(Self, Double, centered_anchor? : Bool, bounds_mode? : @MotionUi.Mode, epsilon? : Double) -> Array[@MotionUi.Change]
+pub fn Handoff::within_ms(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HeroFlightBox {
+  cut : @Taffy.Rect
+  box : @Taffy.Rect
+  corners : CornerRadii4
+  picture : @Taffy.Rect
+  picture_local : @Taffy.Rect
+  progress : Double
+}
+pub impl Show for HeroFlightBox
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HeroThumb {
+  rect : @Taffy.Rect
+  media_w : Double
+  media_h : Double
+  corners : CornerRadii4
+  fit : @UiHostCore.ImageFit
+  clip : @Taffy.Rect?
+}
+pub fn HeroThumb::fly_to(Self, @Taffy.Rect, Double, stage_corners? : CornerRadii4, stage_fit? : @UiHostCore.ImageFit, stage_clip? : @Taffy.Rect) -> HeroFlightBox
+pub fn HeroThumb::make(rect~ : @Taffy.Rect, media_w~ : Double, media_h~ : Double, corners? : CornerRadii4, fit? : @UiHostCore.ImageFit, clip? : @Taffy.Rect) -> Self
+pub impl Show for HeroThumb
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TailwindKeyframeKind {
+  Spin
+  Pulse
+  Bounce
+  Ping
+}
+pub impl Show for TailwindKeyframeKind
+
+// Type aliases
+
+// Traits

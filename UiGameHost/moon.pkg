@@ -1,0 +1,14 @@
+import {
+  "bobzhang/cocos2d/input",
+  "opraying/cocos-app/UiCore" @core,
+  "opraying/cocos-app/BackendMacos" @backend_macos,
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/HostAppKit",
+  "opraying/objc2/AppKit",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/QuartzCore",
+}
+
+supported_targets = "native"

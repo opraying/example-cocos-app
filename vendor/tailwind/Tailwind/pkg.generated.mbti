@@ -1,0 +1,855 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/tailwind/Tailwind"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/ColorsDesign",
+  "opraying/tailwind/TailwindTokens",
+}
+
+// Values
+pub const OWN_TEXT_ALIGN : Int32 = 128
+
+pub const OWN_TEXT_COLOR : Int32 = 1
+
+pub const OWN_TEXT_DECORATION : Int32 = 512
+
+pub const OWN_TEXT_FONT_FAMILY : Int32 = 8
+
+pub const OWN_TEXT_FONT_SIZE : Int32 = 2
+
+pub const OWN_TEXT_FONT_WEIGHT : Int32 = 4
+
+pub const OWN_TEXT_ITALIC : Int32 = 16
+
+pub const OWN_TEXT_LETTER_SPACING : Int32 = 64
+
+pub const OWN_TEXT_LINE_HEIGHT : Int32 = 32
+
+pub const OWN_TEXT_MAX_LINES : Int32 = 256
+
+pub const TW_DEP_CONTAINER : UInt32 = 2048
+
+pub const TW_DEP_CURRENT_COLOR : UInt32 = 512
+
+pub const TW_DEP_DARK : UInt32 = 1
+
+pub const TW_DEP_DATA : UInt32 = 1024
+
+pub const TW_DEP_ENV : UInt32 = 129
+
+pub const TW_DEP_GROUP : UInt32 = 32
+
+pub const TW_DEP_HEIGHT : UInt32 = 4
+
+pub const TW_DEP_MOTION : UInt32 = 128
+
+pub const TW_DEP_PEER : UInt32 = 4096
+
+pub const TW_DEP_POSITION : UInt32 = 64
+
+pub const TW_DEP_RTL : UInt32 = 8
+
+pub const TW_DEP_SAFE_AREA : UInt32 = 8192
+
+pub const TW_DEP_STATE : UInt32 = 16
+
+pub const TW_DEP_THEME : UInt32 = 256
+
+pub const TW_DEP_WIDTH : UInt32 = 2
+
+pub const TW_DEP_WINDOW_ACTIVE : UInt32 = 16384
+
+pub const TW_POS_EVEN : UInt32 = 8
+
+pub const TW_POS_FIRST : UInt32 = 1
+
+pub const TW_POS_LAST : UInt32 = 2
+
+pub const TW_POS_ODD : UInt32 = 4
+
+pub const TW_POS_ONLY : UInt32 = 16
+
+pub const TW_STATE_ARIA_PRESSED : UInt32 = 1024
+
+pub const TW_STATE_AUTOFILL : UInt32 = 262144
+
+pub const TW_STATE_BUSY : UInt32 = 2048
+
+pub const TW_STATE_CHECKED : UInt32 = 64
+
+pub const TW_STATE_DISABLED : UInt32 = 8
+
+pub const TW_STATE_EMPTY : UInt32 = 16384
+
+pub const TW_STATE_EXPANDED : UInt32 = 512
+
+pub const TW_STATE_FOCUSED : UInt32 = 4
+
+pub const TW_STATE_FOCUS_VISIBLE : UInt32 = 256
+
+pub const TW_STATE_FOCUS_WITHIN : UInt32 = 16
+
+pub const TW_STATE_HOVERED : UInt32 = 2
+
+pub const TW_STATE_INDETERMINATE : UInt32 = 128
+
+pub const TW_STATE_INERT : UInt32 = 524288
+
+pub const TW_STATE_INTERACTION : UInt32 = 279
+
+pub const TW_STATE_INVALID : UInt32 = 4096
+
+pub const TW_STATE_OPEN : UInt32 = 8192
+
+pub const TW_STATE_PLACEHOLDER_SHOWN : UInt32 = 131072
+
+pub const TW_STATE_PRESSED : UInt32 = 1
+
+pub const TW_STATE_READ_ONLY : UInt32 = 65536
+
+pub const TW_STATE_REQUIRED : UInt32 = 32768
+
+pub const TW_STATE_SELECTED : UInt32 = 32
+
+pub const TW_STATE_WINDOW_INACTIVE : UInt32 = 1048576
+
+pub fn cn_merge(StringView) -> String
+
+pub fn cn_merge_all(ArrayView[String]) -> String
+
+pub fn compile_tw_classes(StringView, design? : @TailwindTokens.DesignSystemSpec) -> CompiledClassList
+
+pub fn css_escape_class(StringView) -> String
+
+pub fn cupertino_glass_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn default_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn eightbit_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn fluent_mica_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn joyful_tactile_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn material_tonal_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn parse_css_gradient_spec(StringView, design? : @TailwindTokens.DesignSystemSpec, dark? : Bool, current_color? : UInt32) -> @TailwindTokens.GradientSpec?
+
+pub fn parse_tw_classes(StringView, design? : @TailwindTokens.DesignSystemSpec) -> CompiledClassList
+
+pub fn preflight_css() -> String
+
+pub fn semantic_design_system(light_scheme~ : @ColorsDesign.SurfaceScheme, dark_scheme~ : @ColorsDesign.SurfaceScheme, light? : @TailwindTokens.SemanticPalette, dark? : @TailwindTokens.SemanticPalette, name? : String, tokens_patch? : @TailwindTokens.DesignTokensPatch, shape? : @TailwindTokens.ThemeShape) -> @TailwindTokens.DesignSystemSpec
+
+pub fn semantic_family_palette(@TailwindTokens.SemanticFamily, dark~ : Bool) -> @TailwindTokens.SemanticPalette
+
+pub fn shadcn_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn style_recipes() -> Array[@TailwindTokens.StyleRecipe]
+
+pub fn vaporwave_pixel_design_system() -> @TailwindTokens.DesignSystemSpec
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BorderSideMask {
+  All
+  Horizontal
+  Vertical
+  Top
+  Right
+  Bottom
+  Left
+  Start
+  End
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ClassProps {
+  mut space_x : @TailwindTokens.CssLength?
+  mut space_y : @TailwindTokens.CssLength?
+  mut space_reverse_x : Bool
+  mut space_reverse_y : Bool
+  mut divide_x : Double?
+  mut divide_y : Double?
+  mut divide_color : UInt32?
+  mut divide_style : @TailwindTokens.BorderLineStyle?
+  mut divide_reverse_x : Bool
+  mut divide_reverse_y : Bool
+  mut user_select : Bool?
+  mut user_select_mode : @TailwindTokens.UserSelect?
+  mut blur_radius : Double?
+}
+pub fn ClassProps::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompiledClassList {
+  rules : Array[CompiledRule]
+  deps : UInt32
+  tracked_states : UInt32
+  groups : Array[String]
+  peers : Array[String]
+  containers : Array[String]
+  unknown : Array[String]
+  has_display_flex : Bool
+  has_text_color : Bool
+  has_default_leading : Bool
+  has_parts : Bool
+}
+pub fn CompiledClassList::apply(Self, TwContext, ResolvedStyle, design? : @TailwindTokens.DesignSystemSpec) -> Unit
+pub fn CompiledClassList::apply_with_props(Self, TwContext, @TailwindTokens.DesignSystemSpec, ResolvedStyle, ClassProps) -> Unit
+pub fn CompiledClassList::apply_with_props_typed(Self, TwContext, @TailwindTokens.DesignSystemSpec, ResolvedStyle, ClassProps) -> Unit
+pub fn CompiledClassList::empty() -> Self
+pub fn CompiledClassList::has_baked_parse_color(Self) -> Bool
+pub fn CompiledClassList::is_fully_static(Self) -> Bool
+pub fn CompiledClassList::own_text_mask(Self, TwContext) -> Int32
+pub fn CompiledClassList::resolve(Self, TwContext, design? : @TailwindTokens.DesignSystemSpec) -> ResolvedStyle
+pub fn CompiledClassList::to_css_for_selector(Self, StringView, design? : @TailwindTokens.DesignSystemSpec) -> String
+pub fn CompiledClassList::to_css_rules(Self, design? : @TailwindTokens.DesignSystemSpec) -> Array[String]
+pub fn CompiledClassList::uses_theme_color(Self) -> Bool
+pub impl Show for CompiledClassList
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompiledRule {
+  cond : VariantCondition
+  rank : VariantRank
+  important : Bool
+  decls : Array[TwDecl]
+  raw_token : String
+}
+pub impl Show for CompiledRule
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ContainerConstraint {
+  name : String
+  min_width : Double?
+  max_width : Double?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CornerMask {
+  All
+  Top
+  Right
+  Bottom
+  Left
+  TopLeft
+  TopRight
+  BottomRight
+  BottomLeft
+  Start
+  End
+  StartStart
+  StartEnd
+  EndStart
+  EndEnd
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DarkStrategy {
+  ClassLegacy
+  ClassWhere
+  Media
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RankKey {
+  order : Int32
+  unit : Int32
+  value : Int64
+  name : String
+}
+pub fn RankKey::compare(Self, Self) -> Int32
+pub fn RankKey::simple(Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ResolvedStyle {
+  mut display : @TailwindTokens.Display?
+  mut position : @TailwindTokens.Position?
+  mut box_sizing : @TailwindTokens.BoxSizing?
+  mut order : Int32?
+  mut z_index : Int32
+  mut width : @TailwindTokens.CssLength?
+  mut height : @TailwindTokens.CssLength?
+  mut min_width : @TailwindTokens.CssLength?
+  mut max_width : @TailwindTokens.CssLength?
+  mut min_height : @TailwindTokens.CssLength?
+  mut max_height : @TailwindTokens.CssLength?
+  mut aspect_ratio : Double?
+  mut margin_top : @TailwindTokens.CssLength?
+  mut margin_right : @TailwindTokens.CssLength?
+  mut margin_bottom : @TailwindTokens.CssLength?
+  mut margin_left : @TailwindTokens.CssLength?
+  mut margin_start : @TailwindTokens.CssLength?
+  mut margin_end : @TailwindTokens.CssLength?
+  mut padding_top : @TailwindTokens.CssLength?
+  mut padding_right : @TailwindTokens.CssLength?
+  mut padding_bottom : @TailwindTokens.CssLength?
+  mut padding_left : @TailwindTokens.CssLength?
+  mut padding_start : @TailwindTokens.CssLength?
+  mut padding_end : @TailwindTokens.CssLength?
+  mut safe_area_top : Bool
+  mut safe_area_right : Bool
+  mut safe_area_bottom : Bool
+  mut safe_area_left : Bool
+  mut row_gap : @TailwindTokens.CssLength?
+  mut column_gap : @TailwindTokens.CssLength?
+  mut top : @TailwindTokens.CssLength?
+  mut right : @TailwindTokens.CssLength?
+  mut bottom : @TailwindTokens.CssLength?
+  mut left : @TailwindTokens.CssLength?
+  mut inset_start : @TailwindTokens.CssLength?
+  mut inset_end : @TailwindTokens.CssLength?
+  mut flex_direction : @TailwindTokens.FlexDirection?
+  mut flex_wrap : @TailwindTokens.FlexWrap?
+  mut flex_grow : Double?
+  mut flex_shrink : Double?
+  mut flex_basis : @TailwindTokens.CssLength?
+  mut align_items : @TailwindTokens.AlignItems?
+  mut align_self : @TailwindTokens.AlignSelf?
+  mut align_content : @TailwindTokens.AlignContent?
+  mut justify_content : @TailwindTokens.JustifyContent?
+  mut justify_items : String?
+  mut justify_self : String?
+  mut place_content : String?
+  mut place_items : String?
+  mut place_self : String?
+  mut grid_cols : Int32?
+  mut grid_rows : Int32?
+  mut grid_cols_subgrid : Bool
+  mut grid_rows_subgrid : Bool
+  mut grid_auto_cols : String?
+  mut grid_auto_rows : String?
+  mut col_span : Int32?
+  mut row_span : Int32?
+  mut grid_col_start : Int32?
+  mut grid_row_start : Int32?
+  mut grid_col_end : Int32?
+  mut grid_row_end : Int32?
+  mut grid_auto_flow : @TailwindTokens.GridAutoFlowSpec?
+  mut grid_col_tracks : Array[@TailwindTokens.GridTrackSpec]?
+  mut grid_row_tracks : Array[@TailwindTokens.GridTrackSpec]?
+  mut text_color : @TailwindTokens.RgbaColor?
+  mut font_size : Double?
+  mut font_weight : Int32?
+  mut font_family : String?
+  mut font_variant_numeric : String?
+  mut italic : Bool?
+  mut line_height : Double?
+  mut line_height_points : Double?
+  mut line_height_em : Double?
+  mut letter_spacing : Double?
+  mut letter_spacing_em : Double?
+  mut own_text_mask : Int32
+  mut text_align : @TailwindTokens.TextAlign?
+  mut text_decoration : @TailwindTokens.TextDecoration?
+  mut text_decoration_color : @TailwindTokens.RgbaColor?
+  mut text_decoration_style : String?
+  mut text_decoration_thickness : String?
+  mut underline_offset : String?
+  mut text_indent : @TailwindTokens.CssLength?
+  mut vertical_align : String?
+  mut overflow_wrap : String?
+  mut word_break : String?
+  mut text_wrap : String?
+  mut text_transform : @TailwindTokens.TextTransform?
+  mut truncate : Bool
+  mut ellipsize : @TailwindTokens.EllipsizeMode?
+  mut white_space : @TailwindTokens.WhiteSpace?
+  mut number_of_lines : Int32?
+  mut background_color : @TailwindTokens.RgbaColor
+  mut gradient : @TailwindTokens.GradientSpec?
+  mut background_image : String?
+  mut border_sides : @TailwindTokens.BorderSides?
+  mut border_width : Double
+  mut border_color : @TailwindTokens.RgbaColor
+  mut corner_radii : @TailwindTokens.CornerRadiiSpec?
+  mut border_radius : Double
+  mut outline : @TailwindTokens.OutlineSpec?
+  mut outline_width : Double
+  mut outline_offset : Double
+  mut outline_color : @TailwindTokens.RgbaColor
+  mut box_shadows : Array[@TailwindTokens.BoxShadowSpec]
+  mut box_shadow : String?
+  mut text_shadow : String?
+  mut mask_image : String?
+  mut filter : @TailwindTokens.FilterSpec?
+  mut filter_css : String?
+  mut backdrop_filter : @TailwindTokens.FilterSpec?
+  mut backdrop_filter_css : String?
+  mut backdrop_blur : Double?
+  mut opacity : Double
+  mut transforms : Array[@TailwindTokens.TransformOp]
+  mut transform_origin : String?
+  mut transition : @TailwindTokens.TransitionSpec?
+  mut transition_property : String?
+  mut transition_timing : String?
+  mut animation : String?
+  mut fill : String?
+  mut stroke : String?
+  mut stroke_width : String?
+  mut object_fit : String?
+  mut object_position : String?
+  mut mix_blend_mode : String?
+  mut isolation : String?
+  mut accent_color : String?
+  mut caret_color : String?
+  mut overflow_x : @TailwindTokens.OverflowMode?
+  mut overflow_y : @TailwindTokens.OverflowMode?
+  mut overflow_hidden : Bool
+  mut hidden : Bool
+  mut cursor : @TailwindTokens.CursorStyleSpec?
+  mut pointer_events : @TailwindTokens.PointerEvents?
+  mut user_select : Bool?
+  mut user_select_mode : @TailwindTokens.UserSelect?
+  mut appearance : String?
+  mut resize : String?
+  mut will_change : String?
+  mut is_container : Bool
+  mut container_name : String?
+  custom_props : Map[String, String]
+}
+pub fn ResolvedStyle::default() -> Self
+pub fn ResolvedStyle::has_safe_area_padding(Self) -> Bool
+pub fn ResolvedStyle::resolved_letter_spacing_points(Self, fallback_font_size? : Double) -> Double?
+pub fn ResolvedStyle::resolved_line_height_points(Self, fallback_font_size? : Double) -> Double?
+pub impl Show for ResolvedStyle
+
+pub struct TailwindCompiler {
+  mut design : @TailwindTokens.DesignSystemSpec
+  mut hit_count : Int64
+  mut miss_count : Int64
+  // private fields
+}
+pub fn TailwindCompiler::cache_len(Self) -> Int32
+pub fn TailwindCompiler::clear_cache(Self) -> Unit
+pub fn TailwindCompiler::compile(Self, StringView) -> CompiledClassList
+pub fn TailwindCompiler::design(Self) -> @TailwindTokens.DesignSystemSpec
+pub fn TailwindCompiler::hits(Self) -> Int64
+pub fn TailwindCompiler::misses(Self) -> Int64
+pub fn TailwindCompiler::new(design? : @TailwindTokens.DesignSystemSpec, max_entries? : Int32) -> Self
+pub fn TailwindCompiler::resolve(Self, StringView, TwContext) -> ResolvedStyle
+pub fn TailwindCompiler::set_design(Self, @TailwindTokens.DesignSystemSpec) -> Unit
+
+pub struct TailwindSheet {
+  compiler : TailwindCompiler
+  seen : Map[String, CompiledRule]
+  tokens : Array[String]
+}
+pub fn TailwindSheet::add_classes(Self, StringView) -> Unit
+pub fn TailwindSheet::add_compiled(Self, CompiledClassList) -> Unit
+pub fn TailwindSheet::clear(Self) -> Unit
+pub fn TailwindSheet::new(design? : @TailwindTokens.DesignSystemSpec) -> Self
+pub fn TailwindSheet::rule_count(Self) -> Int32
+pub fn TailwindSheet::to_css(Self, include_theme_vars? : Bool) -> String
+pub fn TailwindSheet::to_css_with_options(Self, TailwindSheetOptions) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TailwindSheetOptions {
+  include_theme_vars : Bool
+  include_preflight : Bool
+  use_layers : Bool
+  include_properties : Bool
+  dark_strategy : DarkStrategy
+  hover_media : Bool
+}
+pub fn TailwindSheetOptions::default() -> Self
+pub fn TailwindSheetOptions::tailwind_v4() -> Self
+pub fn TailwindSheetOptions::tailwind_v4_with_preflight() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TwContext {
+  dark : Bool
+  window_width : Double
+  window_height : Double
+  container_width : Double
+  container_widths : Map[String, Double]
+  rtl : Bool
+  reduce_motion : Bool
+  states : UInt32
+  position : UInt32
+  group_states : Map[String, UInt32]
+  group_attrs : Map[String, Map[String, String]]
+  peer_states : Map[String, UInt32]
+  peer_attrs : Map[String, Map[String, String]]
+  data_attrs : Map[String, String]
+  aria_attrs : Map[String, String]
+  current_color : UInt32
+  safe_area : (Double, Double, Double, Double)
+}
+pub fn TwContext::default() -> Self
+pub fn TwContext::diff_deps(Self, Self) -> UInt32
+pub impl Show for TwContext
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TwDecl {
+  SetDisplay(@TailwindTokens.Display)
+  SetPosition(@TailwindTokens.Position)
+  SetBoxSizing(@TailwindTokens.BoxSizing)
+  SetOrder(Int32)
+  SetZIndex(Int32)
+  SetOverflow(@TailwindTokens.OverflowMode)
+  SetOverflowX(@TailwindTokens.OverflowMode)
+  SetOverflowY(@TailwindTokens.OverflowMode)
+  SetVisibilityHidden(Bool)
+  SetFlexDir(@TailwindTokens.FlexDirection)
+  SetFlexWrap(@TailwindTokens.FlexWrap)
+  SetFlexGrow(Double)
+  SetFlexShrink(Double)
+  SetFlexBasis(@TailwindTokens.CssLength)
+  SetAlignItems(@TailwindTokens.AlignItems)
+  SetAlignSelf(@TailwindTokens.AlignSelf)
+  SetAlignContent(@TailwindTokens.AlignContent)
+  SetJustifyContent(@TailwindTokens.JustifyContent)
+  SetJustifyItems(String)
+  SetJustifySelf(String)
+  SetPlaceContent(String)
+  SetPlaceItems(String)
+  SetPlaceSelf(String)
+  SetWidth(@TailwindTokens.CssLength)
+  SetHeight(@TailwindTokens.CssLength)
+  SetMinWidth(@TailwindTokens.CssLength)
+  SetMaxWidth(@TailwindTokens.CssLength)
+  SetMinHeight(@TailwindTokens.CssLength)
+  SetMaxHeight(@TailwindTokens.CssLength)
+  SetAspectRatio(Double?)
+  SetAspectRatioFraction(Int32, Int32)
+  SetGridCols(Int32?)
+  SetGridRows(Int32?)
+  SetGridColsSubgrid
+  SetGridRowsSubgrid
+  SetGridAutoCols(String)
+  SetGridAutoRows(String)
+  SetColSpan(Int32?)
+  SetRowSpan(Int32?)
+  SetGridColStart(Int32?)
+  SetGridRowStart(Int32?)
+  SetGridColEnd(Int32?)
+  SetGridRowEnd(Int32?)
+  SetGridAutoFlow(@TailwindTokens.GridAutoFlowSpec)
+  SetGridColTracks(Array[@TailwindTokens.GridTrackSpec])
+  SetGridRowTracks(Array[@TailwindTokens.GridTrackSpec])
+  SetMarginTop(@TailwindTokens.CssLength)
+  SetMarginRight(@TailwindTokens.CssLength)
+  SetMarginBottom(@TailwindTokens.CssLength)
+  SetMarginLeft(@TailwindTokens.CssLength)
+  SetMarginStart(@TailwindTokens.CssLength)
+  SetMarginEnd(@TailwindTokens.CssLength)
+  SetPaddingTop(@TailwindTokens.CssLength)
+  SetPaddingRight(@TailwindTokens.CssLength)
+  SetPaddingBottom(@TailwindTokens.CssLength)
+  SetPaddingLeft(@TailwindTokens.CssLength)
+  SetPaddingStart(@TailwindTokens.CssLength)
+  SetPaddingEnd(@TailwindTokens.CssLength)
+  SetSafeAreaPadding(BorderSideMask, Bool)
+  SetRowGap(@TailwindTokens.CssLength)
+  SetColumnGap(@TailwindTokens.CssLength)
+  SetTop(@TailwindTokens.CssLength)
+  SetRight(@TailwindTokens.CssLength)
+  SetBottom(@TailwindTokens.CssLength)
+  SetLeft(@TailwindTokens.CssLength)
+  SetInsetStart(@TailwindTokens.CssLength)
+  SetInsetEnd(@TailwindTokens.CssLength)
+  SetBgColor(UInt32)
+  SetBgCurrent(Double)
+  SetBgTheme(String, Double)
+  SetTextColor(UInt32?)
+  SetTextTheme(String, Double)
+  SetFontSize(Double)
+  SetDefaultLineHeightPoints(Double)
+  SetLineHeightMult(Double)
+  SetLineHeightPoints(Double)
+  SetLineHeightEm(Double)
+  SetFontFamily(String?)
+  SetFontWeight(Int32)
+  SetFontVariantNumeric(String)
+  SetItalic(Bool)
+  SetLetterSpacing(Double)
+  SetLetterSpacingEm(Double)
+  SetTextAlign(@TailwindTokens.TextAlign)
+  SetTextDecoration(@TailwindTokens.TextDecoration)
+  SetTextDecorationColor(UInt32)
+  SetTextDecorationColorCurrent(Double)
+  SetTextDecorationColorTheme(String, Double)
+  SetTextDecorationStyle(String)
+  SetTextDecorationThickness(String)
+  SetUnderlineOffset(String)
+  SetTextIndent(@TailwindTokens.CssLength)
+  SetVerticalAlign(String)
+  SetOverflowWrap(String)
+  SetWordBreak(String)
+  SetTextWrap(String)
+  SetTextTransform(@TailwindTokens.TextTransform)
+  SetTruncate(Bool)
+  SetEllipsize(@TailwindTokens.EllipsizeMode)
+  SetWhiteSpace(@TailwindTokens.WhiteSpace)
+  SetNumberOfLines(Int32)
+  SetOpacity(Double)
+  SetCornerRadius(CornerMask, Double)
+  SetCornerCurve(@TailwindTokens.CornerCurve)
+  SetBorderWidth(BorderSideMask, Double)
+  SetBorderColor(BorderSideMask, UInt32)
+  SetBorderCurrent(BorderSideMask, Double)
+  SetBorderTheme(BorderSideMask, String, Double)
+  SetBorderStyle(@TailwindTokens.BorderLineStyle)
+  SetOutlineWidth(Double)
+  SetOutlineOffset(Double)
+  SetOutlineColor(UInt32)
+  SetOutlineCurrent(Double)
+  SetOutlineTheme(String, Double)
+  SetOutlineStyle(@TailwindTokens.BorderLineStyle)
+  SetShadow(Array[@TailwindTokens.BoxShadowSpec])
+  SetShadowColor(UInt32)
+  SetShadowColorTheme(String, Double)
+  SetInsetShadow(Array[@TailwindTokens.BoxShadowSpec])
+  SetInsetShadowColor(UInt32)
+  SetInsetShadowColorTheme(String, Double)
+  SetRingWidth(Double)
+  SetRingInset(Bool)
+  SetRingColor(UInt32)
+  SetRingCurrent(Double)
+  SetRingTheme(String, Double)
+  SetRingOffset(Double)
+  SetRingOffsetColor(UInt32)
+  SetRingOffsetColorTheme(String, Double)
+  SetInsetRingWidth(Double)
+  SetInsetRingColor(UInt32)
+  SetInsetRingCurrent(Double)
+  SetInsetRingTheme(String, Double)
+  SetGradientKind(@TailwindTokens.GradientKindSpec?)
+  SetGradientSpec(@TailwindTokens.GradientSpec)
+  SetGradientCss(String, UInt32)
+  SetGradientFrom(UInt32, Double?)
+  SetGradientFromTheme(String, Double)
+  SetGradientFromCurrent(Double)
+  SetGradientVia(UInt32, Double?)
+  SetGradientViaTheme(String, Double)
+  SetGradientViaCurrent(Double)
+  SetGradientTo(UInt32, Double?)
+  SetGradientToTheme(String, Double)
+  SetGradientToCurrent(Double)
+  SetGradientFromPos(Double)
+  SetGradientViaPos(Double)
+  SetGradientToPos(Double)
+  SetTextShadow(String)
+  SetTextShadowColor(String)
+  SetTextShadowColorTheme(String, Double)
+  SetMaskImage(String)
+  SetDropShadow(String)
+  SetDropShadowColor(String)
+  SetDropShadowColorTheme(String, Double)
+  SetBackdropBlur(Double)
+  SetBackdropBrightness(Double)
+  SetBackdropContrast(Double)
+  SetBackdropGrayscale(Double)
+  SetBackdropHueRotate(Double)
+  SetBackdropInvert(Double)
+  SetBackdropOpacity(Double)
+  SetBackdropSaturate(Double)
+  SetBackdropSepia(Double)
+  SetBlur(Double)
+  SetFilterBrightness(Double)
+  SetFilterContrast(Double)
+  SetFilterGrayscale(Double)
+  SetFilterSaturate(Double)
+  SetFilterSepia(Double)
+  SetFilterHueRotate(Double)
+  SetFilterInvert(Double)
+  SetCursor(@TailwindTokens.CursorStyleSpec)
+  SetPointerEvents(@TailwindTokens.PointerEvents)
+  SetUserSelect(Bool?)
+  SetUserSelectMode(@TailwindTokens.UserSelect)
+  SetTransformOp(@TailwindTokens.TransformOp)
+  SetTransformOrigin(String)
+  SetTransformNone
+  SetTransition(Double, Double, (Double, Double, Double)?)
+  SetTransitionProperty(String)
+  SetTransitionDuration(Double)
+  SetTransitionDelay(Double)
+  SetTransitionTiming(String)
+  SetAnimation(String)
+  SetFill(String)
+  SetFillTheme(String, Double)
+  SetStroke(String)
+  SetStrokeTheme(String, Double)
+  SetStrokeWidth(String)
+  SetObjectFit(String)
+  SetObjectPosition(String)
+  SetMixBlendMode(String)
+  SetIsolation(String)
+  SetAccentColor(String)
+  SetAccentColorTheme(String, Double)
+  SetCaretColor(String)
+  SetCaretColorTheme(String, Double)
+  SetAppearance(String)
+  SetResize(String)
+  SetWillChange(String)
+  SetCssProp(String, String)
+  SetSpaceX(@TailwindTokens.CssLength)
+  SetSpaceY(@TailwindTokens.CssLength)
+  SetSpaceReverse(Bool, Bool)
+  SetDivideX(Double)
+  SetDivideY(Double)
+  SetDivideColor(UInt32)
+  SetDivideColorTheme(String, Double)
+  SetDivideStyle(@TailwindTokens.BorderLineStyle)
+  SetDivideReverse(Bool, Bool)
+  SetContainer(String)
+}
+pub fn TwDecl::is_literal_color(Self) -> Bool
+pub fn TwDecl::is_theme_color(Self) -> Bool
+pub impl Show for TwDecl
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VariantCondition {
+  mut dark : Bool?
+  mut min_width : Double?
+  mut max_width : Double?
+  mut container_min_width : Double?
+  mut container_max_width : Double?
+  container_queries : Array[ContainerConstraint]
+  mut landscape : Bool?
+  mut rtl : Bool?
+  mut reduce_motion : Bool?
+  mut states : UInt32
+  mut not_states : UInt32
+  mut position : UInt32
+  mut group : (String, UInt32)?
+  group_selectors : Array[(String, String)]
+  mut peer : (String, UInt32)?
+  peer_selectors : Array[(String, String)]
+  data_attrs : Array[(String, String?)]
+  aria_attrs : Array[(String, String?)]
+  mut child_scope : Int32
+  mut print_media : Bool
+  mut contrast_more : Bool?
+  mut forced_colors : Bool
+  mut starting_style : Bool
+  extra_pseudos : Array[String]
+  ancestor_selectors : Array[String]
+  arbitrary_variants : Array[String]
+  at_rules : Array[String]
+}
+pub fn VariantCondition::copy(Self) -> Self
+pub fn VariantCondition::default() -> Self
+pub fn VariantCondition::deps(Self) -> UInt32
+pub fn VariantCondition::matches(Self, TwContext) -> Bool
+pub impl Show for VariantCondition
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VariantRank {
+  keys : Array[RankKey]
+}
+pub fn VariantRank::add(Self, RankKey) -> Unit
+pub fn VariantRank::compare(Self, Self) -> Int32
+pub fn VariantRank::empty() -> Self
+pub impl Show for VariantRank
+
+// Type aliases
+pub using @TailwindTokens {type AlignContent}
+
+pub using @TailwindTokens {type AlignItems}
+
+pub using @TailwindTokens {type AlignSelf}
+
+pub using @TailwindTokens {type BorderLineStyle}
+
+pub using @TailwindTokens {type BorderSides}
+
+pub using @TailwindTokens {type BoxShadowSpec}
+
+pub using @TailwindTokens {type BoxSizing}
+
+pub using @TailwindTokens {type ContrastTarget}
+
+pub using @TailwindTokens {type ContrastThresholds}
+
+pub using @TailwindTokens {type CornerCurve}
+
+pub using @TailwindTokens {type CornerRadiiSpec}
+
+pub using @TailwindTokens {type CssLength}
+
+pub using @TailwindTokens {type CursorStyleSpec}
+
+pub using @TailwindTokens {type DesignSystemSpec}
+
+pub using @TailwindTokens {type DesignTokens}
+
+pub using @TailwindTokens {type DesignTokensPatch}
+
+pub using @TailwindTokens {type Display}
+
+pub using @TailwindTokens {type EllipsizeMode}
+
+pub using @TailwindTokens {type FilterOp}
+
+pub using @TailwindTokens {type FilterSpec}
+
+pub using @TailwindTokens {type FlexDirection}
+
+pub using @TailwindTokens {type FlexWrap}
+
+pub using @TailwindTokens {type GradientKindSpec}
+
+pub using @TailwindTokens {type GradientSpec}
+
+pub using @TailwindTokens {type GradientStop}
+
+pub using @TailwindTokens {type GridAutoFlowSpec}
+
+pub using @TailwindTokens {type GridTrackSpec}
+
+pub using @TailwindTokens {type JustifyContent}
+
+pub using @TailwindTokens {type LinearGradientSpec}
+
+pub using @TailwindTokens {type OutlineSpec}
+
+pub using @TailwindTokens {type OverflowMode}
+
+pub using @TailwindTokens {type PointerEvents}
+
+pub using @TailwindTokens {type Position}
+
+pub using @TailwindTokens {type RadialGradientSpec}
+
+pub using @TailwindTokens {type RadiusStyle}
+
+pub using @TailwindTokens {type RgbaColor}
+
+pub using @TailwindTokens {type SemanticFamily}
+
+pub using @TailwindTokens {type SemanticPalette}
+
+pub using @TailwindTokens {type StyleRecipe}
+
+pub using @TailwindTokens {type SurfaceStyle}
+
+pub using @TailwindTokens {type SurfaceTexture}
+
+pub using @TailwindTokens {type TextAlign}
+
+pub using @TailwindTokens {type TextDecoration}
+
+pub using @TailwindTokens {type TextScaleEntry}
+
+pub using @TailwindTokens {type TextTransform}
+
+pub using @TailwindTokens {type ThemeShape}
+
+pub using @TailwindTokens {type TransformOp}
+
+pub using @TailwindTokens {type TransformSpec}
+
+pub using @TailwindTokens {type TransitionSpec}
+
+pub using @TailwindTokens {type UserSelect}
+
+pub using @TailwindTokens {type WhiteSpace}
+
+// Traits

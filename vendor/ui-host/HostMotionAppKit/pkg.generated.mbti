@@ -1,0 +1,58 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostMotionAppKit"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/motion/MotionCa",
+  "opraying/motion/MotionCurve",
+  "opraying/motion/MotionWidget",
+  "opraying/ui-host/HostAppKit",
+  "opraying/ui-host/UiHostCore",
+}
+
+// Values
+pub fn curve_of_transition(@UiHostCore.AnimTransition) -> @MotionCurve.Curve
+
+pub fn register_motion_controller(@MotionWidget.Controller) -> Unit
+
+pub let view_name : String
+
+// Errors
+
+// Types and methods
+pub struct AppKitMotion {
+  surface : @HostAppKit.AppKitSurface
+  backend : @MotionCa.CABackend
+  // private fields
+}
+pub fn AppKitMotion::attach(@HostAppKit.AppKitSurface, clock_origin? : Double) -> Self
+pub fn AppKitMotion::motion_ops(Self) -> @UiHostCore.HostMotionOps[Int32]
+pub fn AppKitMotion::set_clock_origin(Self, Double?) -> Unit
+pub fn AppKitMotion::set_speed(Self, Double) -> Unit
+pub fn AppKitMotion::stats(Self) -> MotionStats
+
+pub struct MotionHost {
+  surface : @HostAppKit.AppKitSurface
+  // private fields
+}
+pub fn MotionHost::attach(@HostAppKit.AppKitSurface) -> Self
+pub fn MotionHost::has_active_views(Self) -> Bool
+pub fn MotionHost::override_reduce_motion(Self, Bool?) -> Unit
+pub fn MotionHost::override_visibility(Self, Bool?) -> Unit
+pub fn MotionHost::start(Self) -> Unit
+pub fn MotionHost::step(Self, Double) -> Unit
+pub fn MotionHost::stop(Self) -> Unit
+pub fn MotionHost::wake(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MotionStats {
+  frame_anims : Int32
+  visual_anims : Int32
+  enter_anims : Int32
+  retire_anims : Int32
+}
+pub impl Show for MotionStats
+
+// Type aliases
+
+// Traits

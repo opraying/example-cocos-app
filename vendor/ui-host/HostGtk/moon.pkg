@@ -1,0 +1,25 @@
+import {
+  "moonbitlang/core/env",
+  "opraying/linux/Cairo",
+  "opraying/linux/Gdk",
+  "opraying/linux/GLib",
+  "opraying/linux/Gsk",
+  "opraying/linux/Gtk",
+  "opraying/linux/LinuxRuntime",
+  "opraying/linux/Pango",
+  "opraying/linux/PangoCairo",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/fabric/FabricStyle",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiGpuView",
+}
+
+import {
+  "opraying/ui-host/HostWebGPU",
+  "opraying/ui-host/UiCanvasWebGPU",
+} for "test"
+
+supported_targets = "native"

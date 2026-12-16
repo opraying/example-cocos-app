@@ -1,0 +1,43 @@
+// Pure mathematical color channel, alpha-percent, and RGBA32 packing
+// specifications for `TailwindKernel` (matching `TailwindTokens/color.mbt`
+// delegated clamping/packing semantics and `opraying/colors` RGBA32 layout).
+
+fn clamp_channel_logic(x : Int) -> Int {
+  if x < 0 {
+    0
+  } else {
+    if x > 255 {
+      255
+    } else {
+      x
+    }
+  }
+}
+
+fn clamp_pct_logic(x : Int) -> Int {
+  if x < 0 {
+    0
+  } else {
+    if x > 100 {
+      100
+    } else {
+      x
+    }
+  }
+}
+
+fn alpha_byte_logic(pct : Int) -> Int {
+  (pct * 255) / 100
+}
+
+fn clamp_channel64_logic(x : Int64) -> Int64 {
+  if x < 0L {
+    0L
+  } else {
+    if x > 255L {
+      255L
+    } else {
+      x
+    }
+  }
+}

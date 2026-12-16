@@ -1,0 +1,131 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/colors/ColorsBlend"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/Colors",
+}
+
+// Values
+pub fn alpha_over(@Colors.Rgba, @Colors.Rgba) -> @Colors.Rgba
+
+pub fn blend_mode(@Colors.Rgba, @Colors.Rgba, BlendMode) -> @Colors.Rgba
+
+pub fn composite(@Colors.Rgba, @Colors.Rgba, op? : PorterDuff) -> @Colors.Rgba
+
+pub fn darken(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn delta_e_2000(@Colors.Rgba, @Colors.Rgba) -> Double
+
+pub fn delta_e_76(@Colors.Rgba, @Colors.Rgba) -> Double
+
+pub fn delta_e_ok(@Colors.Rgba, @Colors.Rgba) -> Double
+
+pub fn delta_e_ok_oklab(@Colors.Oklab, @Colors.Oklab) -> Double
+
+pub fn desaturate(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn grayscale(@Colors.Rgba) -> @Colors.Rgba
+
+pub fn in_gamut(@Colors.WideColor, @Colors.ColorSpace, eps? : Double) -> Bool
+
+pub fn interpolate_hue(Double, Double, Double, policy? : HueInterpolation) -> Double
+
+pub fn invert(@Colors.Rgba) -> @Colors.Rgba
+
+pub fn lighten(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn mix(@Colors.Rgba, @Colors.Rgba, Double, space? : MixSpace, hue? : HueInterpolation) -> @Colors.Rgba
+
+pub fn rotate_hue(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn saturate(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn shade(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn tint(@Colors.Rgba, Double) -> @Colors.Rgba
+
+pub fn to_gamut(@Colors.WideColor, @Colors.ColorSpace) -> @Colors.WideColor
+
+pub fn to_p3_gamut(@Colors.WideColor) -> @Colors.WideColor
+
+pub fn to_srgb_gamut(@Colors.WideColor) -> @Colors.Rgba
+
+pub fn tone(@Colors.Rgba, Double) -> @Colors.Rgba
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BlendMode {
+  Normal
+  Multiply
+  Screen
+  Overlay
+  Darken
+  Lighten
+  ColorDodge
+  ColorBurn
+  HardLight
+  SoftLight
+  Difference
+  Exclusion
+  Hue
+  Saturation
+  Color
+  Luminosity
+}
+
+pub struct Gradient {
+  stops : Array[GradientStop]
+  space : MixSpace
+  hue : HueInterpolation
+}
+pub fn Gradient::even(Array[@Colors.Rgba], space? : MixSpace, hue? : HueInterpolation) -> Self
+pub fn Gradient::new(Array[GradientStop], space? : MixSpace, hue? : HueInterpolation) -> Self
+pub fn Gradient::sample(Self, Double) -> @Colors.Rgba
+pub fn Gradient::steps(Self, Int32) -> Array[@Colors.Rgba]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GradientStop {
+  position : Double
+  color : @Colors.Rgba
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HueInterpolation {
+  Shorter
+  Longer
+  Increasing
+  Decreasing
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MixSpace {
+  Srgb
+  LinearSrgb
+  Oklab
+  Oklch
+  Hsl
+  Lab
+  Lch
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PorterDuff {
+  Clear
+  Copy
+  SourceOver
+  DestinationOver
+  SourceIn
+  DestinationIn
+  SourceOut
+  DestinationOut
+  SourceAtop
+  DestinationAtop
+  Xor
+}
+
+// Type aliases
+
+// Traits

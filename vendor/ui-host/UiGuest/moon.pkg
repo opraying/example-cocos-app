@@ -1,0 +1,18 @@
+// Engine-neutral guest UI contract (L2) and its reference binding onto the
+// retained kernel `UiHostSession`. Every guest engine (Hermes, browser realm)
+// bridges this surface; layout, style, focus, motion and widgets stay native
+// so guest and pure-native apps have equal capability.
+import {
+  "opraying/host-value/HostValue",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+}
+
+import {
+  "opraying/host-value/HostValue",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/HostTesting",
+} for "test"
+
+supported_targets = "native+js"

@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/math",
+  "moonbitlang/core/set",
+  "moonbitlang/core/string",
+  "opraying/colors/Colors",
+}
+
+import {
+  "moonbitlang/core/cmp",
+} for "test"
+
+supported_targets = "native+js"

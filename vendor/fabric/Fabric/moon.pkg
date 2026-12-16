@@ -1,0 +1,16 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/double",
+  "moonbitlang/core/math",
+  "opraying/colors/Colors",
+  "opraying/fabric/FabricKernel",
+  "opraying/fabric/FabricStyle",
+  "opraying/taffy/TaffyVirtual",
+  "opraying/tailwind/TailwindTokens",
+}
+
+import {
+  "moonbitlang/core/bench",
+} for "test"
+
+supported_targets = "native+js"

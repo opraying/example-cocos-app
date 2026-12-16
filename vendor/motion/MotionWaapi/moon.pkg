@@ -1,0 +1,14 @@
+import {
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionLower",
+  "opraying/motion/MotionUi",
+  "opraying/js/Animation",
+  "opraying/js/Dom",
+  "opraying/js/JsRuntime",
+}
+
+import {
+  "opraying/motion/MotionCurve",
+} for "test"
+
+supported_targets = "js"

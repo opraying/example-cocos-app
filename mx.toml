@@ -1,0 +1,32 @@
+schema_version = 1
+
+[app]
+name = "Cocos MBT Playground"
+slug = "cocos-app"
+id = "com.opraying.cocosapp"
+version = "0.1.0"
+build_number = 1
+publisher = "Opraying"
+copyright = "Copyright 2026 Opraying"
+
+[entry]
+model = "native"
+macos = "cmd/Macos"
+web = "cmd/Web"
+
+[capabilities]
+allow = ["network.client", "fs.user_selected"]
+
+[apple]
+signing = "adhoc"
+
+[apple.macos]
+min_os = "14.0"
+category = "public.app-category.games"
+formats = ["app"]
+hardened_runtime = false
+notarize = false
+
+[web]
+formats = ["web"]
+coop_coep = false

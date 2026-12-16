@@ -1,0 +1,21 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/arena",
+  "bobzhang/cocos2d/render",
+  "bobzhang/cocos2d/text",
+  "bobzhang/cocos2d/input",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/asset",
+  "bobzhang/cocos2d/audio",
+  "opraying/cocos-app/GpuCore" @core,
+  "opraying/cocos-app/Game" @game,
+  "opraying/webgpu/WebGPU" @gpu,
+  "opraying/webgpu/WebGPUBrowser" @browser,
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioBrowser",
+  "opraying/ui-host/HostWebGPUDom",
+  "opraying/js/JsRuntime",
+  "opraying/js/WebGPU" @jsgpu,
+}
+
+supported_targets = "js"

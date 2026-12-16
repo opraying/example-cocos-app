@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionQuery",
+  "opraying/motion/MotionLower",
+  "opraying/motion/examples/MotionExamples",
+}
+
+supported_targets = "native+js"
+
+pkgtype(kind: "executable")

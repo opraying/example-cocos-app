@@ -1,0 +1,32 @@
+#cfg(any(target="js", target="wasm-gc"))
+import {
+  "bobzhang/cocos2d/audio",
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/scene",
+  "bobzhang/cocos2d/asset",
+  "bobzhang/cocos2d/web",
+}
+
+#cfg(target="native")
+import {
+  "bobzhang/cocos2d/audio",
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/scene",
+  "bobzhang/cocos2d/asset",
+  "bobzhang/cocos2d/native",
+}
+
+// One API, two backends: the browser (js / wasm-gc) and the desktop (native).
+
+options(
+  targets: {
+    "app_js.mbt": [ "js", "wasm-gc" ],
+    "app_native.mbt": [ "native" ],
+    "assets_js.mbt": [ "js", "wasm-gc" ],
+    "assets_native.mbt": [ "native" ],
+    "audio_js.mbt": [ "js", "wasm-gc" ],
+    "audio_native.mbt": [ "native" ],
+  },
+)

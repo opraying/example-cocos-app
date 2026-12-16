@@ -1,0 +1,421 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/colors/Colors"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn cmyk_to_rgba(Cmyk) -> Rgba
+
+pub fn hsl_to_rgba(Hsl) -> Rgba
+
+pub fn hsv_to_rgba(Hsv) -> Rgba
+
+pub fn hwb_to_rgba(Hwb) -> Rgba
+
+pub fn lab_to_rgba(Lab) -> Rgba
+
+pub fn lch_to_rgba(Lch) -> Rgba
+
+pub fn linear_rgb(Double, Double, Double) -> LinearRGBColor
+
+pub fn linear_to_srgb(Double) -> Double
+
+pub fn luv(Double, Double, Double) -> LUVColor
+
+pub fn oklab_to_rgba(Oklab) -> Rgba
+
+pub fn oklch_to_rgba(Oklch) -> Rgba
+
+pub fn parse_css_color(StringView) -> UInt32?
+
+pub fn parse_light_dark(StringView, is_dark? : Bool) -> WideColor?
+
+pub fn rgb(Int32, Int32, Int32) -> RGBColor
+
+pub fn rgb_u32(UInt32, a? : Int32) -> UInt32
+
+pub let rgba_black : Rgba
+
+pub let rgba_clear : Rgba
+
+pub fn rgba_to_cmyk(Rgba) -> Cmyk
+
+pub fn rgba_to_hsl(Rgba) -> Hsl
+
+pub fn rgba_to_hsv(Rgba) -> Hsv
+
+pub fn rgba_to_hwb(Rgba) -> Hwb
+
+pub fn rgba_to_lab(Rgba) -> Lab
+
+pub fn rgba_to_lch(Rgba) -> Lch
+
+pub fn rgba_to_oklab(Rgba) -> Oklab
+
+pub fn rgba_to_oklch(Rgba) -> Oklch
+
+pub fn rgba_u32(Int32, Int32, Int32, a? : Int32) -> UInt32
+
+pub fn rgba_u32_to_css(UInt32) -> String
+
+pub fn rgba_u32_to_hex(UInt32) -> String
+
+pub fn rgba_u32_with_alpha(UInt32, Double) -> UInt32
+
+pub let rgba_white : Rgba
+
+pub fn srgb_to_linear(Double) -> Double
+
+pub fn xyz(Double, Double, Double) -> XYZColor
+
+pub fn xyz_d50_to_d65(Double, Double, Double) -> (Double, Double, Double)
+
+pub fn xyz_d65_to_d50(Double, Double, Double) -> (Double, Double, Double)
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Cmyk {
+  c : Double
+  m : Double
+  y : Double
+  k : Double
+  a : Double
+}
+pub fn Cmyk::to_rgba(Self) -> Rgba
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct Color {
+  packed : UInt32
+}
+pub fn Color::a(Self) -> Int32
+pub fn Color::alpha_f(Self) -> Double
+pub fn Color::b(Self) -> Int32
+pub fn Color::black() -> Self
+pub fn Color::blend(Self, Self, Double) -> Self
+pub fn Color::contrast_ratio(Self, Self) -> Double
+pub fn Color::from_packed(UInt32) -> Self
+pub fn Color::from_rgb_color(RGBColor, a? : Int32) -> Self
+pub fn Color::from_rgb_hex(UInt32) -> Self
+pub fn Color::from_rgba(Rgba) -> Self
+pub fn Color::from_rgba_hex(UInt32) -> Self
+pub fn Color::g(Self) -> Int32
+pub fn Color::is_opaque(Self) -> Bool
+pub fn Color::is_transparent(Self) -> Bool
+pub fn Color::lerp(Self, Self, Double) -> Self
+pub fn Color::lerp_oklab(Self, Self, Double) -> Self
+pub fn Color::output(Self, &Logger) -> Unit
+pub fn Color::parse(StringView) -> Self?
+pub fn Color::r(Self) -> Int32
+pub fn Color::relative_luminance(Self) -> Double
+pub fn Color::rgb(r~ : Int32, g~ : Int32, b~ : Int32) -> Self
+pub fn Color::rgba(r~ : Int32, g~ : Int32, b~ : Int32, a? : Int32) -> Self
+pub fn Color::set_alpha(Self, Int32) -> Self
+pub fn Color::to_css(Self) -> String
+pub fn Color::to_hex(Self) -> String
+pub fn Color::to_hex_lower(Self) -> String
+pub fn Color::to_linear_rgb(Self) -> LinearRGBColor
+pub fn Color::to_luv(Self) -> LUVColor
+pub fn Color::to_repr(Self) -> @debug.Repr
+pub fn Color::to_rgb(Self) -> RGBColor
+pub fn Color::to_rgba(Self) -> Rgba
+pub fn Color::to_string(Self) -> String
+pub fn Color::to_xyz(Self) -> XYZColor
+pub fn Color::transparent() -> Self
+pub fn Color::white() -> Self
+pub fn Color::with_alpha(Self, Double) -> Self
+pub impl Show for Color
+pub impl @json.FromJson for Color
+pub impl @json.ToJson for Color
+pub impl Blend for Color
+pub impl ToLUV for Color
+pub impl ToLinearRGB for Color
+pub impl ToRGB for Color
+pub impl ToXYZ for Color
+
+#derive(Eq, @debug.Debug)
+pub struct ColorModel {
+  rgb : Rgba
+  hsv : Hsv
+  hsl : Hsl
+  oklch : Oklch
+}
+pub fn ColorModel::follow_rgba(Self, Rgba) -> Self
+pub fn ColorModel::from_color(Color) -> Self
+pub fn ColorModel::from_rgba(Rgba) -> Self
+pub fn ColorModel::from_u24(UInt32, alpha? : Double) -> Self
+pub fn ColorModel::with_hsl(Self, Hsl) -> Self
+pub fn ColorModel::with_hsv(Self, Hsv) -> Self
+pub fn ColorModel::with_oklch(Self, Oklch) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorSpace {
+  Srgb
+  LinearSrgb
+  ExtendedSrgb
+  DisplayP3
+  LinearDisplayP3
+  A98Rgb
+  ProPhotoRgb
+  Rec2020
+  XyzD65
+  XyzD50
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hsl {
+  h : Double
+  s : Double
+  l : Double
+  a : Double
+}
+pub fn Hsl::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hsv {
+  h : Double
+  s : Double
+  v : Double
+  a : Double
+}
+pub fn Hsv::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hwb {
+  h : Double
+  w : Double
+  b : Double
+  a : Double
+}
+pub fn Hwb::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub struct LUVColor {
+  l : Double
+  u : Double
+  v : Double
+}
+pub fn LUVColor::blend(Self, Self, Double) -> Self
+pub fn LUVColor::output(Self, &Logger) -> Unit
+pub fn LUVColor::to_linear_rgb(Self) -> LinearRGBColor
+pub fn LUVColor::to_luv(Self) -> Self
+pub fn LUVColor::to_repr(Self) -> @debug.Repr
+pub fn LUVColor::to_rgb(Self) -> RGBColor
+pub fn LUVColor::to_string(Self) -> String
+pub fn LUVColor::to_xyz(Self) -> XYZColor
+pub impl Show for LUVColor
+pub impl Blend for LUVColor
+pub impl ToLUV for LUVColor
+pub impl ToLinearRGB for LUVColor
+pub impl ToRGB for LUVColor
+pub impl ToXYZ for LUVColor
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Lab {
+  l : Double
+  a : Double
+  b : Double
+  alpha : Double
+}
+pub fn Lab::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Lch {
+  l : Double
+  c : Double
+  h : Double
+  alpha : Double
+}
+pub fn Lch::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub struct LinearRGBColor {
+  lr : Double
+  lg : Double
+  lb : Double
+}
+pub fn LinearRGBColor::blend(Self, Self, Double) -> Self
+pub fn LinearRGBColor::output(Self, &Logger) -> Unit
+pub fn LinearRGBColor::to_linear_rgb(Self) -> Self
+pub fn LinearRGBColor::to_luv(Self) -> LUVColor
+pub fn LinearRGBColor::to_repr(Self) -> @debug.Repr
+pub fn LinearRGBColor::to_rgb(Self) -> RGBColor
+pub fn LinearRGBColor::to_string(Self) -> String
+pub fn LinearRGBColor::to_xyz(Self) -> XYZColor
+pub impl Show for LinearRGBColor
+pub impl Blend for LinearRGBColor
+pub impl ToLUV for LinearRGBColor
+pub impl ToLinearRGB for LinearRGBColor
+pub impl ToRGB for LinearRGBColor
+pub impl ToXYZ for LinearRGBColor
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Oklab {
+  l : Double
+  a : Double
+  b : Double
+  alpha : Double
+}
+pub fn Oklab::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Oklch {
+  l : Double
+  c : Double
+  h : Double
+  a : Double
+}
+pub fn Oklch::to_rgba(Self) -> Rgba
+
+#derive(Eq, @debug.Debug)
+pub struct RGBColor {
+  r : Int32
+  g : Int32
+  b : Int32
+}
+pub fn RGBColor::blend(Self, Self, Double) -> Self
+pub fn RGBColor::output(Self, &Logger) -> Unit
+pub fn RGBColor::to_linear_rgb(Self) -> LinearRGBColor
+pub fn RGBColor::to_luv(Self) -> LUVColor
+pub fn RGBColor::to_repr(Self) -> @debug.Repr
+pub fn RGBColor::to_rgb(Self) -> Self
+pub fn RGBColor::to_string(Self) -> String
+pub fn RGBColor::to_xyz(Self) -> XYZColor
+pub impl Show for RGBColor
+pub impl Blend for RGBColor
+pub impl ToLUV for RGBColor
+pub impl ToLinearRGB for RGBColor
+pub impl ToRGB for RGBColor
+pub impl ToXYZ for RGBColor
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rgba {
+  r : Double
+  g : Double
+  b : Double
+  a : Double
+}
+pub fn Rgba::black() -> Self
+pub fn Rgba::blend(Self, Self, Double) -> Self
+pub fn Rgba::from_color(Color) -> Self
+pub fn Rgba::from_hex(Int32, alpha? : Double) -> Self
+pub fn Rgba::from_packed(UInt32) -> Self
+pub fn Rgba::from_u24(UInt32, alpha? : Double) -> Self
+pub fn Rgba::lerp(Self, Self, Double) -> Self
+pub fn Rgba::lerp_linear(Self, Self, Double) -> Self
+pub fn Rgba::lerp_oklab(Self, Self, Double) -> Self
+pub fn Rgba::new(Double, Double, Double, a? : Double) -> Self
+pub fn Rgba::output(Self, &Logger) -> Unit
+pub fn Rgba::parse(StringView) -> Self?
+pub fn Rgba::to_cmyk(Self) -> Cmyk
+pub fn Rgba::to_color(Self) -> Color
+pub fn Rgba::to_css(Self) -> String
+pub fn Rgba::to_css_hsl(Self) -> String
+pub fn Rgba::to_css_hwb(Self) -> String
+pub fn Rgba::to_css_lab(Self) -> String
+pub fn Rgba::to_css_lch(Self) -> String
+pub fn Rgba::to_css_oklab(Self) -> String
+pub fn Rgba::to_css_oklch(Self) -> String
+pub fn Rgba::to_hex(Self) -> String
+pub fn Rgba::to_hex_rgb(Self) -> String
+pub fn Rgba::to_hsl(Self) -> Hsl
+pub fn Rgba::to_hsv(Self) -> Hsv
+pub fn Rgba::to_hwb(Self) -> Hwb
+pub fn Rgba::to_lab(Self) -> Lab
+pub fn Rgba::to_lch(Self) -> Lch
+pub fn Rgba::to_linear_rgb(Self) -> LinearRGBColor
+pub fn Rgba::to_luv(Self) -> LUVColor
+pub fn Rgba::to_oklab(Self) -> Oklab
+pub fn Rgba::to_oklch(Self) -> Oklch
+pub fn Rgba::to_packed(Self) -> UInt32
+pub fn Rgba::to_repr(Self) -> @debug.Repr
+pub fn Rgba::to_rgb(Self) -> RGBColor
+pub fn Rgba::to_string(Self) -> String
+pub fn Rgba::to_u24(Self) -> UInt32
+pub fn Rgba::to_xyz(Self) -> XYZColor
+pub fn Rgba::transparent() -> Self
+pub fn Rgba::white() -> Self
+pub fn Rgba::with_alpha(Self, Double) -> Self
+pub impl Show for Rgba
+pub impl @json.FromJson for Rgba
+pub impl @json.ToJson for Rgba
+pub impl Blend for Rgba
+pub impl ToLUV for Rgba
+pub impl ToLinearRGB for Rgba
+pub impl ToRGB for Rgba
+pub impl ToXYZ for Rgba
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WideColor {
+  space : ColorSpace
+  c0 : Double
+  c1 : Double
+  c2 : Double
+  alpha : Double
+}
+pub fn WideColor::display_p3(Double, Double, Double, alpha? : Double) -> Self
+pub fn WideColor::extended_srgb(Double, Double, Double, alpha? : Double) -> Self
+pub fn WideColor::from_color(Color) -> Self
+pub fn WideColor::from_oklab(Oklab, target? : ColorSpace) -> Self
+pub fn WideColor::from_oklch(Oklch, target? : ColorSpace) -> Self
+pub fn WideColor::from_rgba(Rgba) -> Self
+pub fn WideColor::in_gamut(Self, eps? : Double) -> Bool
+pub fn WideColor::new(ColorSpace, Double, Double, Double, alpha? : Double) -> Self
+pub fn WideColor::parse(StringView) -> Self?
+pub fn WideColor::to_color_clipped(Self) -> Color
+pub fn WideColor::to_css(Self) -> String
+pub fn WideColor::to_oklab(Self) -> Oklab
+pub fn WideColor::to_oklch(Self) -> Oklch
+pub fn WideColor::to_rgba_clipped(Self) -> Rgba
+pub fn WideColor::to_space(Self, ColorSpace) -> Self
+pub fn WideColor::to_xyz_d65(Self) -> (Double, Double, Double)
+pub impl @json.FromJson for WideColor
+pub impl @json.ToJson for WideColor
+
+#derive(Eq, @debug.Debug)
+pub struct XYZColor {
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn XYZColor::blend(Self, Self, Double) -> Self
+pub fn XYZColor::output(Self, &Logger) -> Unit
+pub fn XYZColor::to_linear_rgb(Self) -> LinearRGBColor
+pub fn XYZColor::to_luv(Self) -> LUVColor
+pub fn XYZColor::to_repr(Self) -> @debug.Repr
+pub fn XYZColor::to_rgb(Self) -> RGBColor
+pub fn XYZColor::to_string(Self) -> String
+pub fn XYZColor::to_xyz(Self) -> Self
+pub impl Show for XYZColor
+pub impl Blend for XYZColor
+pub impl ToLUV for XYZColor
+pub impl ToLinearRGB for XYZColor
+pub impl ToRGB for XYZColor
+pub impl ToXYZ for XYZColor
+
+// Type aliases
+
+// Traits
+pub trait Blend {
+  fn blend(Self, Self, Double) -> Self
+}
+
+pub trait ToLUV {
+  fn to_luv(Self) -> LUVColor
+}
+
+pub trait ToLinearRGB {
+  fn to_linear_rgb(Self) -> LinearRGBColor
+}
+
+pub trait ToRGB {
+  fn to_rgb(Self) -> RGBColor
+}
+
+pub trait ToXYZ {
+  fn to_xyz(Self) -> XYZColor
+}

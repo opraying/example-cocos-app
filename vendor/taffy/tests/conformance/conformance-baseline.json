@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "corpus": "taffy-v0.16.1-chrome-golden.json.gz",
+  "upstream": "DioxusLabs/taffy@0.16.1",
+  "total_cases": 6840,
+  "pass_count": 6840,
+  "fail_count": 0,
+  "groups": {
+    "block": {
+      "pass": 1156,
+      "fail": 0,
+      "total": 1156
+    },
+    "blockflex": {
+      "pass": 52,
+      "fail": 0,
+      "total": 52
+    },
+    "blockgrid": {
+      "pass": 56,
+      "fail": 0,
+      "total": 56
+    },
+    "contain": {
+      "pass": 32,
+      "fail": 0,
+      "total": 32
+    },
+    "flex": {
+      "pass": 2840,
+      "fail": 0,
+      "total": 2840
+    },
+    "float": {
+      "pass": 200,
+      "fail": 0,
+      "total": 200
+    },
+    "grid": {
+      "pass": 2400,
+      "fail": 0,
+      "total": 2400
+    },
+    "gridflex": {
+      "pass": 44,
+      "fail": 0,
+      "total": 44
+    },
+    "leaf": {
+      "pass": 60,
+      "fail": 0,
+      "total": 60
+    }
+  },
+  "known_failures": []
+}

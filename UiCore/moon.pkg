@@ -1,0 +1,17 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/input",
+  "opraying/cocos-app/BackendWebGpu" @backend,
+  "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/AudioWebAudio" @aaudio,
+  "opraying/cocos-app/GpuCore" @core,
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/QuartzCore",
+  "opraying/objc2/Objc2Runtime",
+  "moonbitlang/core/env",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "native"

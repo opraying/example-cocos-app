@@ -1,0 +1,79 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/tailwind/TailwindKernel"
+
+// Values
+pub fn alpha_byte_monotone_check(Int32, Int32) -> Bool
+
+pub fn alpha_channel(Int64) -> Int64
+
+pub fn alpha_pct_to_byte(Int32) -> Int32
+
+pub fn blue_channel(Int64) -> Int64
+
+pub fn breakpoint_milli(Int32) -> Int32
+
+pub fn breakpoint_order_check(Int32, Int32) -> Bool
+
+pub fn breakpoint_rank_milli(Int32, Bool) -> Int32
+
+pub fn breakpoint_rank_order_check(Int32, Int32) -> Bool
+
+pub fn clamp_alpha_pct(Int32) -> Int32
+
+pub fn clamp_channel(Int32) -> Int32
+
+pub fn clamp_channel64(Int64) -> Int64
+
+pub fn clamp_idempotent_check(Int32) -> Bool
+
+pub fn container_milli(Int32) -> Int32
+
+pub fn container_order_check(Int32, Int32) -> Bool
+
+pub fn green_channel(Int64) -> Int64
+
+pub fn mask_add_bit(Int32, Int32) -> Int32
+
+pub fn mask_add_bit_idempotent_check(Int32, Int32) -> Bool
+
+pub fn mask_add_bit_monotone_check(Int32, Int32) -> Bool
+
+pub fn mask_two_bits_disjoint_check(Int32, Int32) -> Bool
+
+pub fn merge_blocked(Bool, Bool) -> Bool
+
+pub fn merge_laws_check(Int32, Int32, Int32, Bool, Bool, Bool) -> Bool
+
+pub fn merge_value(Int32, Int32, Bool) -> Int32
+
+pub fn pack_rgb32(Int64, Int64) -> Int64
+
+pub fn pack_rgb32_roundtrip_check(Int64, Int64) -> Bool
+
+pub fn pack_rgba32(Int64, Int64, Int64, Int64) -> Int64
+
+pub fn pack_rgba32_roundtrip_check(Int64, Int64, Int64, Int64) -> Bool
+
+pub fn pos_bit(Int32) -> Int32
+
+pub fn pos_bit_order_check(Int32, Int32) -> Bool
+
+pub fn rank_cmp(Int32, Int32, Int64, Int32, Int32, Int32, Int64, Int32) -> Int32
+
+pub fn rank_cmp_antisym_check(Int32, Int32, Int64, Int32, Int32, Int32, Int64, Int32) -> Bool
+
+pub fn rank_cmp_trans_check(Int32, Int32, Int64, Int32, Int32, Int32, Int64, Int32, Int32, Int32, Int64, Int32) -> Bool
+
+pub fn red_channel(Int64) -> Int64
+
+pub fn state_bit(Int32) -> Int32
+
+pub fn state_bit_order_check(Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

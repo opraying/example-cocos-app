@@ -1,0 +1,237 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion/examples/MotionExamples"
+
+import {
+  "opraying/motion/Motion",
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionSvg",
+}
+
+// Values
+pub fn all() -> Array[Example]
+
+pub fn checkmark() -> (@MotionCore.Scene, Checkmark)
+
+pub fn find(String) -> Example?
+
+pub fn gallery() -> @MotionCore.Scene
+
+pub fn glass_card() -> (@MotionCore.Scene, GlassCard)
+
+pub fn hold() -> (@MotionCore.Scene, HoldDelete)
+
+pub fn hold_delete(@Motion.Builder, at~ : (Double, Double), name? : String) -> HoldDelete
+
+pub let hold_script : Array[@MotionCore.Event]
+
+pub fn lab() -> (@MotionCore.Scene, Lab)
+
+pub fn lab_script() -> Array[@MotionCore.Event]
+
+pub fn like() -> (@MotionCore.Scene, LikeButton)
+
+pub fn like_button(@Motion.Builder, at~ : (Double, Double), name? : String) -> LikeButton
+
+pub let like_script : Array[@MotionCore.Event]
+
+pub fn loader(@Motion.Builder, at~ : (Double, Double), name? : String) -> Loader
+
+pub fn loader_scene() -> (@MotionCore.Scene, Loader)
+
+pub fn loader_script(Loader) -> Array[@MotionCore.Event]
+
+pub fn onboarding() -> (@MotionCore.Scene, Onboarding)
+
+pub fn onboarding_script(@Motion.NumberInput) -> Array[@MotionCore.Event]
+
+pub let parallax : Array[(String, (Double, Double))]
+
+pub fn pin_drop(@Motion.Builder, at~ : (Double, Double), name? : String) -> PinDrop
+
+pub fn pin_map() -> (@MotionCore.Scene, PinDrop)
+
+pub let pin_places : Array[(String, (Double, Double))]
+
+pub let pin_script : Array[@MotionCore.Event]
+
+pub fn progress_ring(@Motion.Builder, at~ : (Double, Double), name? : String) -> ProgressRing
+
+pub fn record() -> (@MotionCore.Scene, RecordButton)
+
+pub fn record_button(@Motion.Builder, at~ : (Double, Double), name? : String) -> RecordButton
+
+pub let record_script : Array[@MotionCore.Event]
+
+pub fn ring() -> (@MotionCore.Scene, ProgressRing)
+
+pub fn ring_script(ProgressRing) -> Array[@MotionCore.Event]
+
+pub fn shimmer() -> @MotionCore.Scene
+
+pub fn switch_(@Motion.Builder, at~ : (Double, Double), name? : String) -> Switch
+
+pub fn tab_bar(@Motion.Builder, at~ : (Double, Double), name? : String) -> TabBar
+
+pub fn tabs() -> (@MotionCore.Scene, TabBar)
+
+pub let tabs_script : Array[@MotionCore.Event]
+
+pub fn toggle() -> (@MotionCore.Scene, Switch)
+
+pub let toggle_script : Array[@MotionCore.Event]
+
+pub fn voice_orb() -> (@MotionCore.Scene, VoiceOrb)
+
+pub fn voice_orb_script(VoiceOrb) -> Array[@MotionCore.Event]
+
+pub fn weather() -> (@MotionCore.Scene, Weather)
+
+pub fn weather_glyph(@Motion.Builder, at~ : (Double, Double), name? : String) -> Weather
+
+pub let weather_script : Array[@MotionCore.Event]
+
+// Errors
+
+// Types and methods
+pub struct Checkmark {
+  badge : @Motion.Node
+  disc : @Motion.Node
+  ring : @Motion.Node
+  check : @Motion.Node
+  burst : @Motion.Node
+  dot : @Motion.Node
+  pop : @Motion.TriggerInput
+  period : Double
+}
+
+pub struct Example {
+  name : String
+  about : String
+  scene : @MotionCore.Scene
+  script : Array[@MotionCore.Event]
+  cycle : Double
+}
+
+pub struct GlassCard {
+  card : @Motion.Node
+  glass : @Motion.ShaderNode
+  ripple : @Motion.ShaderNode
+  tap : @Motion.TriggerInput
+  hovered : @Motion.BoolInput
+}
+
+pub struct HoldDelete {
+  pill : @Motion.Node
+  fill : @Motion.Node
+  inverse : @Motion.Node
+  icon : @Motion.Node
+  label : @Motion.Node
+  pressed : @Motion.BoolInput
+}
+
+pub struct Lab {
+  card : @Motion.Node
+  badge : @Motion.Node
+  ring : @Motion.Node
+  blob : @Motion.Node
+  knob : @Motion.Node
+  meter : @Motion.Node
+  hot : @Motion.BoolInput
+  mode : @Motion.ChoiceInput
+  level : @Motion.NumberInput
+  progress : @Motion.NumberInput
+  pop : @Motion.TriggerInput
+}
+
+pub struct LikeButton {
+  heart : @Motion.Node
+  ring : @Motion.Node
+  dot : @Motion.Node
+  spark : @Motion.Node
+  count_old : @Motion.Node
+  count_new : @Motion.Node
+  hit : @Motion.Node
+  liked : @Motion.BoolInput
+  pressed : @Motion.BoolInput
+}
+
+pub struct Loader {
+  body : @Motion.Node
+  glyph : @Motion.Node
+  disc : @Motion.Node
+  label : @Motion.Node
+  result : @Motion.ChoiceInput
+}
+
+pub struct Onboarding {
+  svg : @MotionSvg.Svg
+  headline : @Motion.Node
+  subtitle : @Motion.Node
+  scroll : @Motion.NumberInput
+}
+
+pub struct PinDrop {
+  map : @MotionSvg.Svg
+  pin : @Motion.Node
+  lift : @Motion.Node
+  head : @Motion.Node
+  shadow : @Motion.Node
+  ring : @Motion.Node
+  place : @Motion.ChoiceInput
+}
+
+pub struct ProgressRing {
+  face : @Motion.Node
+  arc : @Motion.Node
+  percent : @Motion.Node
+  check : @Motion.Node
+  pulse : @Motion.Node
+  progress : @Motion.NumberInput
+}
+
+pub struct RecordButton {
+  ring : @Motion.Node
+  core : @Motion.Node
+  bar : @Motion.Node
+  wave : @Motion.Node
+  timer : @Motion.Node
+  recording : @Motion.BoolInput
+  pressed : @Motion.BoolInput
+}
+
+pub struct Switch {
+  track : @Motion.Node
+  knob : @Motion.Node
+  label : @Motion.Node
+  on : @Motion.BoolInput
+  pressed : @Motion.BoolInput
+}
+
+pub struct TabBar {
+  lead : @Motion.Node
+  trail : @Motion.Node
+  icons : Array[@Motion.Node]
+  labels : Array[@Motion.Node]
+  tab : @Motion.ChoiceInput
+  centers : Array[Double]
+}
+
+pub struct VoiceOrb {
+  orb : @Motion.ShaderNode
+  rings : Array[@Motion.Node]
+  level : @Motion.NumberInput
+}
+
+pub struct Weather {
+  body : @Motion.Node
+  ray : @Motion.Node
+  rays : @Motion.Node
+  drop : @Motion.Node
+  rain : @Motion.Node
+  temp : @Motion.Node
+  next : @Motion.TriggerInput
+}
+
+// Type aliases
+
+// Traits

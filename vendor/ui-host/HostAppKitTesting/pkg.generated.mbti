@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostAppKitTesting"
+
+import {
+  "opraying/ui-host/HostAppKit",
+  "opraying/ui-host/HostTesting",
+  "opraying/ui-host/UiHost",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct AppKitFilmRecorder {
+  // private fields
+}
+pub fn AppKitFilmRecorder::capture_frame(Self, String, dt_ms? : Double, force_relayout? : Bool) -> @HostTesting.FilmFrameReport?
+pub fn AppKitFilmRecorder::frames(Self) -> Array[@HostTesting.FilmFrameReport]
+pub fn AppKitFilmRecorder::new(@HostAppKit.AppKitSurface, @UiHost.UiHostSession[Int32], out_dir? : String, include_layout_audit? : Bool, parity_tolerance? : Double) -> Self
+pub fn AppKitFilmRecorder::report(Self) -> @HostTesting.FilmReport
+pub fn AppKitFilmRecorder::resize(Self, Double, Double) -> Unit
+pub fn AppKitFilmRecorder::write_report(Self) -> Bool
+
+// Type aliases
+
+// Traits

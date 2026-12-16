@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion-playground/motion_demo"
+
+import {
+  "opraying/motion/MotionWidget",
+}
+
+// Values
+pub fn model_notes(@MotionWidget.Controller) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

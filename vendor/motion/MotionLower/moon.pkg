@@ -1,0 +1,14 @@
+import {
+  "opraying/motion/MotionCore",
+  "moonbitlang/core/math",
+  "moonbitlang/core/set",
+  "moonbitlang/core/cmp",
+}
+
+import {
+  "opraying/motion/examples/MotionExamples",
+  "opraying/motion/Motion",
+  "moonbitlang/core/double",
+} for "test"
+
+supported_targets = "native+js"

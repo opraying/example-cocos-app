@@ -1,0 +1,18 @@
+import {
+  "moonbitlang/core/math",
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionCurve",
+  "opraying/motion/MotionLower",
+  "opraying/motion/MotionWaapi",
+  "opraying/motion/MotionWidget",
+  "opraying/js/Canvas",
+  "opraying/js/Dom",
+  "opraying/js/Event",
+  "opraying/js/JsRuntime",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/HostDom",
+  "opraying/ui-host/HostMotionCommon",
+  "opraying/taffy/Taffy",
+}
+
+supported_targets = "js"

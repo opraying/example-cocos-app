@@ -1,0 +1,17 @@
+import {
+  "opraying/js/Dom",
+  "opraying/js/JsRuntime",
+  "opraying/ui/Ui",
+  "opraying/motion/Motion",
+  "opraying/motion/MotionWidget",
+  "opraying/motion/examples/MotionExamples",
+  "opraying/ui-native/UiNative",
+  "opraying/ui-native/UiNativeDom",
+  "opraying/ui-native/UiNativeReconciler",
+  "opraying/ui-native/examples/notebook/app",
+  "opraying/ui-native/UiMotionDom",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

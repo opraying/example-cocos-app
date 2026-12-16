@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+  "opraying/motion-film/Film",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/AppKit",
+}
+
+supported_targets = "native"

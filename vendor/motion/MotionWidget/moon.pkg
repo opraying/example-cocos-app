@@ -1,0 +1,9 @@
+import {
+  "opraying/motion/MotionCore",
+}
+
+import {
+  "opraying/motion/examples/MotionExamples",
+} for "wbtest"
+
+supported_targets = "native+js"

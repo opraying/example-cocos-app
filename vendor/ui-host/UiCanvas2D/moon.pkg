@@ -1,0 +1,17 @@
+// The web Canvas 2D API (`CanvasRenderingContext2D`: state stack, transforms,
+// paths with curves and arcs, gradients, dashes, CSS colors and fonts, text)
+// recorded into UiCanvas HDB1 batches, the wire every host replays. The same
+// package backs MoonBit apps and, compiled to JS, guests' getContext("2d").
+import {
+  "moonbitlang/core/double",
+  "moonbitlang/core/math",
+  "opraying/colors/Colors" @color,
+  "opraying/ui-host/UiCanvas",
+}
+
+import {
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiCanvas2D" @c2d,
+} for "test"
+
+supported_targets = "native+js"

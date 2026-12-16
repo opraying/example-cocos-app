@@ -1,0 +1,8 @@
+import {
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native+js"

@@ -1,0 +1,29 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/render",
+  "bobzhang/cocos2d/action",
+  "bobzhang/cocos2d/scene",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/app",
+  "bobzhang/cocos2d/text",
+  "bobzhang/cocos2d/examples/common",
+  "moonbitlang/core/math" @libm,
+}
+
+supported_targets = "js+wasm-gc+native"
+
+pkgtype(kind: "executable")
+
+// The desktop backend (sokol on Metal) needs these macOS frameworks.
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-framework Cocoa -framework QuartzCore -framework Metal -framework MetalKit -framework CoreText -framework CoreGraphics -framework ImageIO -framework CoreFoundation -framework AudioToolbox",
+    },
+    "wasm-gc": {
+      "import-memory": { "module": "cocos_host", "name": "memory" },
+      "use-js-builtin-string": true,
+    },
+  },
+)

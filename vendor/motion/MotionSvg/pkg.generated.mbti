@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion/MotionSvg"
+
+import {
+  "opraying/motion/Motion",
+}
+
+// Values
+pub fn import_svg(@Motion.Builder, String, name? : String, parent? : @Motion.Node, at? : (Double, Double), size? : (Double, Double), prefix? : String, clip? : Bool) -> Svg
+
+// Errors
+
+// Types and methods
+pub struct Svg {
+  root : @Motion.Node
+  size : (Double, Double)
+  warnings : Array[String]
+  // private fields
+}
+pub fn Svg::find(Self, String) -> @Motion.Node?
+pub fn Svg::home(Self, String) -> (Double, Double)
+pub fn Svg::ids(Self) -> Array[String]
+pub fn Svg::node(Self, String) -> @Motion.Node
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,24 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "opraying/motion/Motion",
+  "opraying/motion/examples/MotionExamples",
+  "opraying/motion/MotionWidget",
+  "opraying/ui-native/UiMotionAppKit",
+  "opraying/ui/Ui",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/HostTesting",
+  "opraying/ui-native/UiNative",
+  "opraying/ui-native/UiAppKit",
+  "opraying/ui-native/examples/notebook/app",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/QuartzCore",
+  "opraying/objc2/AppKit",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

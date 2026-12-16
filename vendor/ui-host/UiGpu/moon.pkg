@@ -1,0 +1,6 @@
+// Platform-neutral UIHost GPU Surface plugin protocol (`ui:custom:gpu`).
+import {
+  "moonbitlang/core/json",
+} for "test"
+
+supported_targets = "native+js"

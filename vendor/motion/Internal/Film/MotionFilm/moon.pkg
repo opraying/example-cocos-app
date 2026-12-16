@@ -1,0 +1,20 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/base64",
+  "opraying/motion/MotionCore",
+  "opraying/motion/MotionQuery",
+  "opraying/motion/examples/MotionExamples",
+  "opraying/motion/MotionCa",
+  "opraying/motion-film/FilmAppKit",
+  "opraying/motion-film/Film",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/QuartzCore",
+  "opraying/objc2/AppKit",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

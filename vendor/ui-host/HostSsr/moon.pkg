@@ -1,0 +1,8 @@
+import {
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/UiHost",
+}
+
+supported_targets = "native+js"

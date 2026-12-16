@@ -1,0 +1,145 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion/MotionWidget"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/motion/MotionCore",
+}
+
+// Values
+pub fn effective_scene(@MotionCore.Scene, Plan) -> @MotionCore.Scene
+
+pub fn has_state_timelines(@MotionCore.Scene) -> Bool
+
+pub fn loops_forever(@MotionCore.Timeline) -> Bool
+
+pub fn pass_end(@MotionCore.Timeline) -> Double
+
+pub fn placement(Fit, Alignment, content~ : (Double, Double), bounds~ : (Double, Double)) -> Placement
+
+pub fn settle_time(@MotionCore.Scene) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Alignment {
+  TopLeft
+  Top
+  TopRight
+  Left
+  Center
+  Right
+  BottomLeft
+  Bottom
+  BottomRight
+}
+pub fn Alignment::name(Self) -> String
+pub fn Alignment::parse(String) -> Self?
+pub fn Alignment::unit(Self) -> (Double, Double)
+
+pub struct Controller {
+  id : String
+  scene : @MotionCore.Scene
+  // private fields
+}
+pub fn Controller::advance(Self, Double) -> Unit
+pub fn Controller::bind_bool(Self, String, Bool) -> Unit
+pub fn Controller::bind_choice(Self, String, String) -> Unit
+pub fn Controller::bind_fire(Self, String, Double) -> Unit
+pub fn Controller::bind_number(Self, String, Double) -> Unit
+pub fn Controller::bind_restart(Self, Double) -> Unit
+pub fn Controller::bool_value(Self, String) -> Bool
+pub fn Controller::configure(Self, Props) -> Unit
+pub fn Controller::effective_scene(Self) -> @MotionCore.Scene
+pub fn Controller::event_count(Self) -> Int32
+pub fn Controller::fire(Self, String) -> Unit
+pub fn Controller::frame(Self) -> @MotionCore.Frame
+pub fn Controller::is_running(Self) -> Bool
+pub fn Controller::is_visible(Self) -> Bool
+pub fn Controller::loops_indefinitely(Self) -> Bool
+pub fn Controller::mark_drawn(Self) -> Unit
+pub fn Controller::needs_frame(Self) -> Bool
+pub fn Controller::new(@MotionCore.Scene, id? : String) -> Self
+pub fn Controller::number_value(Self, String) -> Double
+pub fn Controller::on_complete(Self, () -> Unit) -> Unit
+pub fn Controller::on_state_change(Self, (String, String, String) -> Unit) -> Unit
+pub fn Controller::pause(Self) -> Unit
+pub fn Controller::play(Self) -> Unit
+pub fn Controller::player(Self) -> @MotionCore.Player
+pub fn Controller::pointer(Self, @MotionCore.PointerKind, Double, Double) -> Unit
+pub fn Controller::preference(Self) -> MotionPreference
+pub fn Controller::restart(Self) -> Unit
+pub fn Controller::seek(Self, Double) -> Unit
+pub fn Controller::send(Self, @MotionCore.Action) -> Unit
+pub fn Controller::set_bool(Self, String, Bool) -> Unit
+pub fn Controller::set_choice(Self, String, String) -> Unit
+pub fn Controller::set_motion(Self, MotionPreference) -> Unit
+pub fn Controller::set_number(Self, String, Double) -> Unit
+pub fn Controller::set_visible(Self, Bool) -> Unit
+pub fn Controller::time(Self) -> Double
+pub fn Controller::toggle(Self, String) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Fit {
+  Contain
+  Cover
+  Fill
+  Natural
+}
+pub fn Fit::name(Self) -> String
+pub fn Fit::parse(String) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LoopMode {
+  Authored
+  Once
+  Forever
+}
+pub fn LoopMode::name(Self) -> String
+pub fn LoopMode::parse(String) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MotionPreference {
+  Full
+  Reduced
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Placement {
+  x : Double
+  y : Double
+  scale_x : Double
+  scale_y : Double
+  clip : Bool
+}
+pub fn Placement::to_scene(Self, Double, Double) -> (Double, Double)?
+pub fn Placement::to_view(Self, Double, Double) -> (Double, Double)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Plan {
+  loop_ : LoopMode
+  started : Double?
+  preference : MotionPreference
+  essential : Bool
+  rest_at : Double?
+}
+pub fn Plan::new(loop_? : LoopMode, started? : Double, preference? : MotionPreference, essential? : Bool, rest_at? : Double) -> Self
+pub fn Plan::reduced(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Props {
+  fit : Fit
+  alignment : Alignment
+  autoplay : Bool
+  loop_ : LoopMode
+  paused : Bool
+  rate : Double
+  essential : Bool
+  rest_at : Double?
+}
+pub fn Props::new(fit? : Fit, alignment? : Alignment, autoplay? : Bool, loop_? : LoopMode, paused? : Bool, rate? : Double, essential? : Bool, rest_at? : Double) -> Self
+
+// Type aliases
+
+// Traits

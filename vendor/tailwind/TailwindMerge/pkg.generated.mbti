@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/tailwind/TailwindMerge"
+
+// Values
+pub fn cn_merge(StringView) -> String
+
+pub fn cn_merge_all(ArrayView[String]) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

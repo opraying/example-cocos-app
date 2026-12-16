@@ -1,0 +1,2 @@
+// Platform-neutral UIHost Video plugin protocol (`ui:custom:video`).
+supported_targets = "native+js"

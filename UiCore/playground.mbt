@@ -1,0 +1,474 @@
+///|
+/// `UiPlayground` core — platform-neutral state machine for the embedded
+/// playground (Menu -> Game page, engine attach/reattach, input routing,
+/// frame stepping). Host shells (UiGameHost on macOS AppKit,
+/// UiGameHostIos on iOS UIKit) own the window/runloop and forward
+/// surface callbacks (`on_surface_ready`/`on_resize_dims`/
+/// `on_destroy_surface`) and display-link ticks (`tick_at`) here.
+///
+/// Ownership follows the platform-view pattern (MTKView / Flutter
+/// PlatformView): the UI host owns the window, runloop, layout, and the
+/// `CAMetalLayer` surface lifecycle; the engine owns exactly one frame
+/// of work per host tick and all GPU resources scoped to the surface.
+///
+/// Lifecycle notes:
+/// - Surface destroy freezes the retained `Director` (`set_paused`);
+///   the next surface rebinds fresh textures (`@game.rebind`) and
+///   resumes in place — scene, actions, and scripts survive.
+/// - Frame pacing comes from the host's display link (`tick_at`
+///   timestamps), not a timer.
+/// - Keyboard events are forwarded to the director (Esc also returns
+///   to the menu).
+pub enum Page {
+  Menu
+  Game
+}
+
+///|
+pub struct UiPlayground {
+  priv session : @UiHost.UiHostSession[Int32]
+  page : Ref[Page]
+  priv container : Ref[Int32]
+  priv start_btn : Ref[Int32]
+  priv back_btn : Ref[Int32]
+  priv pause_btn : Ref[Int32]
+  priv gpu_node : Ref[Int32]
+  priv gpu : Ref[@backend.CocosGpu?]
+  game_session : Ref[@game.Session?]
+  priv audio : Ref[@aaudio.Driver?]
+  priv paused : Ref[Bool]
+  priv last : Ref[Double]
+  priv started : Ref[Double]
+  priv frames : Ref[Int32]
+  priv seconds : Double
+  priv on_quit : Ref[(() -> Unit)?]
+  priv display_sub : Ref[@Objc2Runtime.Subscription?]
+  priv debug_path : String
+  priv debug_lines : Ref[Array[String]]
+}
+
+///|
+/// Append-only debug log to `$COCOS_APP_DEBUG_LOG` (no-op when unset).
+/// stdout is block-buffered in this process, so lifecycle diagnostics go
+/// to a file instead.
+pub fn UiPlayground::dbg(self : UiPlayground, msg : String) -> Unit {
+  if self.debug_path.is_empty() {
+    return
+  }
+  self.debug_lines.val.push(msg)
+  let text = self.debug_lines.val.join("\n") + "\n"
+  let bytes = @utf8.encode(text)
+  let data = @Foundation.NSData::data_with_bytes(
+    bytes,
+    length=bytes.length().to_uint64(),
+  )
+  ignore(data.write_to_file(self.debug_path, atomically=true))
+}
+
+///|
+fn label(
+  session : @UiHost.UiHostSession[Int32],
+  text : String,
+  class : String,
+) -> Int32 {
+  let id = session.create_node(Label)
+  session.set_prop(id, Text(text))
+  session.set_class(id, class)
+  id
+}
+
+///|
+fn button(
+  session : @UiHost.UiHostSession[Int32],
+  title : String,
+  class : String,
+) -> Int32 {
+  let id = session.create_node(Button)
+  session.set_prop(id, Title(title))
+  session.set_class(id, class)
+  session.set_node_events(id, true)
+  id
+}
+
+///|
+fn UiPlayground::remove_container(self : UiPlayground) -> Unit {
+  let cid = self.container.val
+  if cid >= 0 {
+    let root = self.session.root_node()
+    match self.session.get_node(cid) {
+      Some(node) => self.session.remove_child_nodes(root, node)
+      None => ()
+    }
+    self.container.val = -1
+  }
+}
+
+///|
+pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
+  let session = self.session
+  session.begin_batch()
+  let root_id = session.root_node().id
+  let container = session.create_node(VStack)
+  session.set_class(
+    container, "w-full h-full flex flex-col items-center justify-center gap-6 pt-12",
+  )
+  let title = label(session, "Cocos MBT Playground", "text-3xl font-bold")
+  let sub = label(
+    session, "Fireworks as a ui:custom:gpu component", "text-base text-neutral-500",
+  )
+  let start = button(session, "Start Fireworks", "px-8 py-3")
+  let hint = label(
+    session, "Click Start, then tap the sky to launch rockets.", "text-sm text-neutral-400",
+  )
+  session.insert_before(root_id, container)
+  session.insert_before(container, title)
+  session.insert_before(container, sub)
+  session.insert_before(container, start)
+  session.insert_before(container, hint)
+  session.end_batch()
+  self.container.val = container
+  self.start_btn.val = start
+  self.back_btn.val = -1
+  self.pause_btn.val = -1
+  self.gpu_node.val = -1
+  self.page.val = Menu
+}
+
+///|
+fn UiPlayground::build_game_page(self : UiPlayground) -> Unit {
+  let session = self.session
+  session.begin_batch()
+  let root_id = session.root_node().id
+  let container = session.create_node(VStack)
+  session.set_class(container, "w-full h-full flex flex-col pt-12")
+  let overlay = session.create_node(HStack)
+  session.set_class(
+    overlay, "w-full h-14 flex flex-row items-center gap-3 px-4",
+  )
+  let back = button(session, "Back", "px-4 py-2")
+  let pause = button(session, "Pause", "px-4 py-2")
+  let status = label(session, "Tap the sky to launch rockets", "text-sm")
+  session.insert_before(overlay, back)
+  session.insert_before(overlay, pause)
+  session.insert_before(overlay, status)
+  let gpu_node = session.create_node(Custom("gpu"))
+  session.set_class(gpu_node, "w-full flex-1")
+  session.set_node_events(gpu_node, true)
+  session.insert_before(container, overlay)
+  session.insert_before(container, gpu_node)
+  session.insert_before(root_id, container)
+  // NOTE: surface ready/resize callbacks fire synchronously during the
+  // end_batch flush below — page/node state must be visible before it.
+  self.container.val = container
+  self.back_btn.val = back
+  self.pause_btn.val = pause
+  self.gpu_node.val = gpu_node
+  self.page.val = Game
+  session.end_batch()
+}
+
+///|
+pub fn UiPlayground::show_game(self : UiPlayground) -> Unit {
+  self.dbg("show_game: mounting canvas page")
+  self.remove_container()
+  self.paused.val = false
+  self.build_game_page()
+  println("UiPlayground: game page mounted, waiting for surface…")
+}
+
+///|
+pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
+  // Detach the GPU surface but retain the session: the director freezes
+  // (paused) and resumes on the next mount after texture rebind.
+  match self.game_session.val {
+    Some(sess) => sess.director().set_paused(true)
+    None => ()
+  }
+  self.gpu.val = None
+  self.remove_container()
+  self.build_menu()
+  println("UiPlayground: back to menu")
+}
+
+///|
+fn UiPlayground::attach(
+  self : UiPlayground,
+  layer : @QuartzCore.CAMetalLayer,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.gpu.val {
+    Some(_) => ()
+    None => {
+      let gpu = @backend.CocosGpu::new_with_layer(
+        layer,
+        px_w.reinterpret_as_uint(),
+        px_h.reinterpret_as_uint(),
+        scale~,
+      )
+      match self.game_session.val {
+        Some(sess) => {
+          @game.rebind(sess, gpu)
+          sess.director().set_paused(self.paused.val)
+          self.dbg("rebind: session retained, textures re-uploaded")
+        }
+        None => {
+          let audio = match self.audio.val {
+            Some(a) => a
+            None => {
+              let a = @aaudio.Driver::new()
+              self.audio.val = Some(a)
+              a
+            }
+          }
+          let sess = @game.build(gpu, audio)
+          @core.prepare_with(
+            gpu.viewport(),
+            sess.director(),
+            design=@game.design,
+          )
+          self.game_session.val = Some(sess)
+        }
+      }
+      self.gpu.val = Some(gpu)
+      println(
+        "UiPlayground: surface ready \{px_w}x\{px_h} @\{scale}x, engine attached",
+      )
+      self.dbg("attach: px=\{px_w}x\{px_h} scale=\{scale}")
+    }
+  }
+}
+
+///|
+pub fn UiPlayground::on_surface_ready(
+  self : UiPlayground,
+  layer : @QuartzCore.CAMetalLayer,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.page.val {
+    Game => self.attach(layer, px_w, px_h, scale)
+    Menu => ()
+  }
+}
+
+///|
+pub fn UiPlayground::set_display_sub(
+  self : UiPlayground,
+  sub : @Objc2Runtime.Subscription,
+) -> Unit {
+  self.display_sub.val = Some(sub)
+}
+
+///|
+pub fn UiPlayground::on_resize_dims(
+  self : UiPlayground,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.page.val {
+    Game =>
+      match self.gpu.val {
+        Some(gpu) =>
+          gpu.sync_size(
+            px_w.to_double() / scale,
+            px_h.to_double() / scale,
+            scale,
+          )
+        // Resize without a ready callback cannot attach (no layer);
+        // the preceding ready callback always carries it.
+        None => ()
+      }
+    Menu => ()
+  }
+}
+
+///|
+pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
+  self.dbg("surface destroyed: freezing director, retaining session")
+  // Surface loss freezes the game in place; the session (director,
+  // scene, scripts) is retained and rebinds on the next surface.
+  match self.game_session.val {
+    Some(sess) => sess.director().set_paused(true)
+    None => ()
+  }
+  self.gpu.val = None
+  println("UiPlayground: surface destroyed, engine detached")
+}
+
+///|
+fn UiPlayground::post_pointer(
+  self : UiPlayground,
+  kind : Int32,
+  x : Double,
+  y : Double,
+) -> Unit {
+  match (self.gpu.val, self.game_session.val) {
+    (Some(gpu), Some(sess)) => {
+      let director = sess.director()
+      // Host coords are y-down (flipped AppKit container); cocos input
+      // expects y-up viewport points. The Director converts to world.
+      let pos = @math.Vec2(x, gpu.viewport().height - y)
+      let event = match kind {
+        0 => @input.PointerDown(id=0, pos~)
+        1 => @input.PointerMove(id=0, pos~)
+        _ => @input.PointerUp(id=0, pos~)
+      }
+      director.post(event)
+    }
+    _ => ()
+  }
+}
+
+///|
+pub fn UiPlayground::on_event(
+  self : UiPlayground,
+  id : Int32,
+  ev : @UiHostCore.HostEvent,
+) -> Unit {
+  match ev {
+    Press =>
+      if id == self.start_btn.val {
+        self.show_game()
+      } else if id == self.back_btn.val {
+        self.show_menu()
+      } else if id == self.pause_btn.val {
+        self.paused.val = !self.paused.val
+        match self.game_session.val {
+          Some(sess) => sess.director().set_paused(self.paused.val)
+          None => ()
+        }
+        let session = self.session
+        session.begin_batch()
+        session.set_prop(
+          self.pause_btn.val,
+          Title(if self.paused.val { "Resume" } else { "Pause" }),
+        )
+        session.end_batch()
+        println("UiPlayground: paused=\{self.paused.val}")
+      }
+    PointerDown(x, y, _) if id == self.gpu_node.val =>
+      self.post_pointer(0, x, y)
+    PointerMove(x, y, _) if id == self.gpu_node.val =>
+      self.post_pointer(1, x, y)
+    PointerUp(x, y, _) if id == self.gpu_node.val => self.post_pointer(2, x, y)
+    KeyDown(name) => {
+      self.dbg("keydown id=\{id} name=\{name}")
+      match self.page.val {
+        Game =>
+          match self.game_session.val {
+            Some(sess) => {
+              let key = key_from_name(name)
+              sess.director().post(@input.KeyDown(key, repeat=false))
+              if key == @input.Escape {
+                self.show_menu()
+              }
+            }
+            None => ()
+          }
+        Menu => ()
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
+pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
+  if self.started.val == 0.0 {
+    self.started.val = ts_ms
+    self.last.val = ts_ms
+  }
+  let dt = ((ts_ms - self.last.val) / 1000.0).min(0.25).max(0.0)
+  self.last.val = ts_ms
+  match (self.page.val, self.gpu.val, self.game_session.val) {
+    (Game, Some(gpu), Some(sess)) => {
+      ignore(
+        @core.frame_with(
+          gpu.viewport(),
+          sess.director(),
+          design=@game.design,
+          dt~,
+          submit=plan => gpu.submit(plan),
+        ),
+      )
+      self.frames.val += 1
+      if self.frames.val % 120 == 0 {
+        self.dbg("tick frame=\{self.frames.val} page=Game attached=true")
+      }
+    }
+    (Game, _, _) => {
+      if self.frames.val % 120 == 0 {
+        self.dbg("tick frame=\{self.frames.val} page=Game attached=false")
+      }
+      self.frames.val += 1
+    }
+    _ => ()
+  }
+  if self.seconds > 0.0 && (ts_ms - self.started.val) / 1000.0 >= self.seconds {
+    println(
+      "UiPlayground: auto-quit after \{self.frames.val} engine frames (\{self.seconds}s limit)",
+    )
+    match self.on_quit.val {
+      Some(f) => f()
+      None => ()
+    }
+  }
+}
+
+///|
+fn key_from_name(name : String) -> @input.Key {
+  match name {
+    "Escape" => @input.Escape
+    "Enter" => @input.Enter
+    "ArrowLeft" => @input.Left
+    "ArrowRight" => @input.Right
+    "ArrowUp" => @input.Up
+    "ArrowDown" => @input.Down
+    "Tab" => @input.Tab
+    "Backspace" => @input.Backspace
+    "Shift" => @input.Shift
+    "Control" => @input.Control
+    "Alt" => @input.Alt
+    " " => @input.Space
+    _ =>
+      match name.to_lower().iter().next() {
+        Some(ch) if name.length() == 1 => @input.Char(ch)
+        _ => @input.Other(name)
+      }
+  }
+}
+
+///|
+
+///|
+pub fn UiPlayground::new(
+  session : @UiHost.UiHostSession[Int32],
+  seconds~ : Double = 0.0,
+  on_quit? : () -> Unit,
+) -> UiPlayground {
+  {
+    session,
+    page: { val: Menu, },
+    container: { val: -1, },
+    start_btn: { val: -1, },
+    back_btn: { val: -1, },
+    pause_btn: { val: -1, },
+    gpu_node: { val: -1, },
+    gpu: { val: None, },
+    game_session: { val: None, },
+    audio: { val: None, },
+    paused: { val: false, },
+    last: { val: 0.0, },
+    started: { val: 0.0, },
+    frames: { val: 0, },
+    seconds,
+    on_quit: { val: on_quit, },
+    display_sub: { val: None, },
+    debug_path: @env.get_env_var("COCOS_APP_DEBUG_LOG").unwrap_or(""),
+    debug_lines: { val: [], },
+  }
+}

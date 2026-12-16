@@ -1,0 +1,98 @@
+///|
+/// Native `TextureHost` implementation for `CocosGpu` (CoreText fonts).
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn create_texture(
+  self,
+  width,
+  height,
+  pixels,
+) {
+  CocosGpu::create_texture(self, width, height, pixels)
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn font_face(
+  self,
+  family,
+  size,
+  weight,
+  resolution,
+  chars,
+) {
+  self.system_font(family~, size~, weight~, resolution~, chars~)
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn register_shader(
+  self,
+  name,
+  wgsl,
+  uniform_size,
+  vertex_entry,
+  fragment_entry,
+) {
+  self.core.register_shader(
+    name,
+    wgsl,
+    uniform_size~,
+    vertex_entry~,
+    fragment_entry~,
+  )
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn set_shader_uniforms(
+  self,
+  handle,
+  data,
+) {
+  self.core.set_shader_uniforms(handle, data)
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn storage_buffer(
+  self,
+  size_bytes,
+  initial,
+) {
+  self.core.storage_buffer(size_bytes, initial)
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn uniform_buffer(
+  self,
+  size_bytes,
+  initial,
+) {
+  self.core.uniform_buffer(size_bytes, initial)
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn create_storage_texture(
+  self,
+  width,
+  height,
+) {
+  self.core.create_storage_texture(width, height)
+}
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn dispatch_compute(
+  self,
+  wgsl,
+  entry,
+  groups_x,
+  groups_y,
+  groups_z,
+  bindings,
+) {
+  self.core.dispatch_compute(
+    wgsl,
+    entry,
+    groups_x,
+    groups_y~,
+    groups_z~,
+    bindings,
+  )
+}

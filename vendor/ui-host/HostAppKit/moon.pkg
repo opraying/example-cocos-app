@@ -1,0 +1,34 @@
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/fabric/FabricStyle",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/UiHost",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/QuartzCore",
+  "opraying/objc2/IOSurface",
+  "opraying/objc2/Metal",
+  "opraying/objc2/WebKit",
+  "opraying/objc2/AVFoundation",
+  "opraying/objc2/CoreMedia",
+  "opraying/objc2/AppKit",
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiGpuView",
+  "opraying/ui-host/UiWebView",
+  "opraying/ui-host/UiVideo",
+  "opraying/ui-host/HostAppleCg",
+}
+
+import {
+  "opraying/ui-host/HostTesting",
+  "opraying/ui-host/HostMotionCommon",
+  "opraying/ui-host/HostWebGPU",
+} for "test"
+
+supported_targets = "native"

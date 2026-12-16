@@ -1,0 +1,17 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/arena",
+  "bobzhang/cocos2d/render",
+  "bobzhang/cocos2d/scene",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/audio",
+  "bobzhang/cocos2d/ui",
+  "bobzhang/cocos2d/action",
+  "bobzhang/cocos2d/examples/common",
+  "opraying/cocos-app/GpuCore" @core,
+  "opraying/typegpu/TypeGpu",
+  "moonbitlang/core/math" @libm,
+  "moonbitlang/core/random",
+}
+
+supported_targets = "native+js"

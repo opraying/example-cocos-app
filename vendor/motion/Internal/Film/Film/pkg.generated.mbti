@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion-film/Film"
+
+// Values
+pub fn pixel_extent(Double, Double) -> Int64
+
+pub fn png_size(Bytes) -> (Int32, Int32)?
+
+// Errors
+
+// Types and methods
+pub(all) struct Frame {
+  name : String
+  png : Bytes
+  hold : Double
+  fade : Double
+  cursor : (Double, Double)?
+  click : Bool
+  tick : Bool
+}
+
+pub struct Reel {
+  title : String
+  scale : Double
+  burst_frames : Int32
+  frames : Array[Frame]
+}
+pub fn Reel::new(title~ : String, scale? : Double, burst_frames? : Int32) -> Self
+pub fn Reel::push(Self, Frame) -> Unit
+pub fn Reel::snap(Self, String, Bytes, hold? : Double, fade? : Double, cursor? : (Double, Double), click? : Bool) -> Unit
+pub fn Reel::tick(Self, Bytes, fps? : Int32, cursor? : (Double, Double)) -> Unit
+pub fn Reel::to_svg(Self) -> String
+pub fn Reel::video_frames(Self, Int32) -> Array[(Int32, Int32)]
+pub fn Reel::video_size(Self) -> (Int32, Int32)
+
+// Type aliases
+
+// Traits

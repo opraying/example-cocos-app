@@ -1,0 +1,11 @@
+// Portable WebGPU renderer for canonical "HDB1" draw batches (UiCanvas):
+// instanced SDF primitives with analytic AA, analytic clips, a glyph atlas fed
+// by a host CanvasTextRasterizer, and bitmap textures. Zero FFI (native + js):
+// runs on any @WebGPU executor (wgpu-native, browser navigator.gpu, FakeExecutor).
+import {
+  "moonbitlang/core/math",
+  "opraying/ui-host/UiCanvas",
+  "opraying/webgpu/WebGPU" @gpu,
+}
+
+supported_targets = "native+js"

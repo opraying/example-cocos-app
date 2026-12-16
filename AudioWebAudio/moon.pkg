@@ -1,0 +1,9 @@
+import {
+  "bobzhang/cocos2d/arena",
+  "bobzhang/cocos2d/audio",
+  "opraying/webaudio/WebAudio",
+  "opraying/webaudio/WebAudioApple",
+  "opraying/cocos-app/Game" @game,
+}
+
+supported_targets = "native"

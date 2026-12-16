@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/colors/ColorsTerm"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/Colors",
+}
+
+// Values
+pub fn ansi_bg(@Colors.Color, mode? : TermColorMode) -> String
+
+pub fn ansi_fg(@Colors.Color, mode? : TermColorMode) -> String
+
+pub let ansi_reset : String
+
+pub fn to_ansi16(@Colors.Color) -> Int32
+
+pub fn to_xterm256(@Colors.Color) -> Int32
+
+pub fn xterm256_to_color(Int32) -> @Colors.Color
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum TermColorMode {
+  TrueColor
+  Ansi256
+  Ansi16
+}
+
+// Type aliases
+
+// Traits

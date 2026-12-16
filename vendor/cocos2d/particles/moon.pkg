@@ -1,0 +1,13 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/render",
+  "bobzhang/cocos2d/scene",
+  "moonbitlang/core/math" @libm,
+  "moonbitlang/core/random",
+  "moonbitlang/core/cmp",
+}
+
+import {
+  "bobzhang/cocos2d/arena",
+  "bobzhang/cocos2d/director",
+} for "test"

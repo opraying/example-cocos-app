@@ -1,0 +1,9 @@
+import {
+  "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/BackendWebGPUWeb" @browser_backend,
+  "opraying/webgpu/WebGPUBrowser" @browser,
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

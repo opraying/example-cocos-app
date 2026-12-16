@@ -1,0 +1,90 @@
+// Formal verification specifications & machine-checked inductive lemmas for
+// `TaffyKernel` Fenwick prefix-sum & O(log N) lower-bound offset search.
+// Zero axioms: every theorem is machine-proved from pure first-order definitions.
+
+predicate array_all_nonneg(arr : ReadOnlyArray[Int]) {
+  ∀ i : Int, 0 <= i && i < arr.length() → arr[i] >= 0
+}
+
+predicate is_prefix_sums(sizes : ReadOnlyArray[Int], ps : ReadOnlyArray[Int]) {
+  ps.length() == sizes.length() + 1 && ps[0] == 0 && (∀ k : Int, 0 <= k && k < sizes.length() → ps[k + 1] == ps[k] + sizes[k])
+}
+
+lemma prefix_sums_nonneg(sizes : ReadOnlyArray[Int], ps : ReadOnlyArray[Int], k : Int) where {
+  proof_require: array_all_nonneg(sizes),
+  proof_require: is_prefix_sums(sizes, ps),
+  proof_require: 0 <= k,
+  proof_require: k <= sizes.length(),
+  proof_ensure: ps[k] >= 0,
+  proof_decrease: k,
+} {
+  if k > 0 {
+    prefix_sums_nonneg(sizes, ps, k - 1)
+  }
+}
+
+lemma prefix_sums_monotone(sizes : ReadOnlyArray[Int], ps : ReadOnlyArray[Int], i : Int, j : Int) where {
+  proof_require: array_all_nonneg(sizes),
+  proof_require: is_prefix_sums(sizes, ps),
+  proof_require: 0 <= i,
+  proof_require: i <= j,
+  proof_require: j <= sizes.length(),
+  proof_ensure: ps[i] <= ps[j],
+  proof_decrease: j,
+} {
+  if i < j {
+    prefix_sums_monotone(sizes, ps, i, j - 1)
+  }
+}
+
+predicate array_point_updated(a : ReadOnlyArray[Int], b : ReadOnlyArray[Int], idx : Int, delta : Int) {
+  a.length() == b.length() && 0 <= idx && idx < a.length() && b[idx] == a[idx] + delta && (∀ j : Int, 0 <= j && j < a.length() && j != idx → b[j] == a[j])
+}
+
+fn delta_contrib(idx : Int, k : Int, delta : Int) -> Int {
+  if idx < k {
+    delta
+  } else {
+    0
+  }
+}
+
+lemma prefix_sums_point_update_delta(a : ReadOnlyArray[Int], b : ReadOnlyArray[Int], ps_a : ReadOnlyArray[Int], ps_b : ReadOnlyArray[Int], idx : Int, delta : Int, k : Int) where {
+  proof_require: array_point_updated(a, b, idx, delta),
+  proof_require: is_prefix_sums(a, ps_a),
+  proof_require: is_prefix_sums(b, ps_b),
+  proof_require: 0 <= k,
+  proof_require: k <= a.length(),
+  proof_ensure: ps_b[k] == ps_a[k] + delta_contrib(idx, k, delta),
+  proof_decrease: k,
+} {
+  if k > 0 {
+    prefix_sums_point_update_delta(a, b, ps_a, ps_b, idx, delta, k - 1)
+  }
+}
+
+predicate is_lower_bound_upper(ps : ReadOnlyArray[Int], n : Int, target : Int, i : Int) {
+  i < n → ps[i + 1] > target
+}
+
+lemma prefix_sums_lower_bound_unique(sizes : ReadOnlyArray[Int], ps : ReadOnlyArray[Int], target : Int, i : Int, j : Int) where {
+  proof_require: array_all_nonneg(sizes),
+  proof_require: is_prefix_sums(sizes, ps),
+  proof_require: 0 <= i,
+  proof_require: i <= sizes.length(),
+  proof_require: ps[i] <= target,
+  proof_require: is_lower_bound_upper(ps, sizes.length(), target, i),
+  proof_require: 0 <= j,
+  proof_require: j <= sizes.length(),
+  proof_require: ps[j] <= target,
+  proof_require: is_lower_bound_upper(ps, sizes.length(), target, j),
+  proof_ensure: i == j,
+} {
+  if i < j {
+    prefix_sums_monotone(sizes, ps, i + 1, j)
+  } else {
+    if j < i {
+      prefix_sums_monotone(sizes, ps, j + 1, i)
+    }
+  }
+}

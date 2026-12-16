@@ -1,0 +1,85 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostMotionSampler"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/motion/MotionCurve",
+  "opraying/motion/MotionUi",
+  "opraying/taffy/Taffy",
+  "opraying/ui-host/UiHostCore",
+}
+
+// Values
+pub fn curve_of_transition(@UiHostCore.AnimTransition) -> @MotionCurve.Curve
+
+pub fn[S : @UiHostCore.PresentationHost] presentation_target(S) -> PresentationTarget
+
+// Errors
+
+// Types and methods
+pub struct PresentationMotion {
+  backend : @MotionUi.SamplerBackend
+  // private fields
+}
+pub fn PresentationMotion::active_keyframe_animation(Self, Int32) -> String?
+pub fn PresentationMotion::advance(Self, Double) -> Bool
+pub fn[S : @UiHostCore.PresentationHost] PresentationMotion::attach(S) -> Self
+pub fn PresentationMotion::has_active(Self) -> Bool
+pub fn PresentationMotion::motion_ops(Self) -> @UiHostCore.HostMotionOps[Int32]
+pub fn PresentationMotion::new(PresentationTarget) -> Self
+pub fn PresentationMotion::set_speed(Self, Double) -> Unit
+pub fn PresentationMotion::speed(Self) -> Double
+pub fn PresentationMotion::stats(Self) -> PresentationMotionStats
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PresentationMotionStats {
+  frame_anims : Int32
+  visual_anims : Int32
+  enter_anims : Int32
+  retire_anims : Int32
+  frames : Int32
+  samples : Int32
+  active : Int32
+  peak_active : Int32
+}
+pub impl Show for PresentationMotionStats
+
+pub(all) struct PresentationTarget {
+  model_frame : (Int32) -> (Double, Double, Double, Double)?
+  set_opacity : (Int32, Double?) -> Unit
+  set_transform : (Int32, (Double, Double, Double, Double, Double, Double)?) -> Unit
+  set_size : (Int32, (Double, Double)?) -> Unit
+  set_paint : (Int32, (Double, Double, Double, Double)?, Double?, Double?, (Double, Double, Double, Double)?) -> Unit
+  reset_paint : (Int32) -> Unit
+  set_interactive : (Int32, Bool) -> Unit
+  request_frame : ((Double) -> Unit) -> Unit
+  reduce_motion : () -> Bool
+}
+
+pub struct SamplerMotion {
+  backend : @MotionUi.SamplerBackend
+  // private fields
+}
+pub fn SamplerMotion::active_keyframe_animation(Self, Int32) -> String?
+pub fn SamplerMotion::advance_to(Self, Double) -> Array[@MotionUi.SampledUpdate]
+pub fn SamplerMotion::clock(Self) -> Double
+pub fn SamplerMotion::has_active(Self) -> Bool
+pub fn SamplerMotion::motion_ops(Self) -> @UiHostCore.HostMotionOps[Int32]
+pub fn SamplerMotion::new(resolve_size? : (Int32) -> (Double, Double), resolve_frame? : (Int32) -> @Taffy.Rect?, on_retire_start? : (Int32) -> Unit) -> Self
+pub fn SamplerMotion::playback_rate(Self) -> Double
+pub fn SamplerMotion::set_playback_rate(Self, Double) -> Unit
+pub fn SamplerMotion::stats(Self) -> SamplerMotionStats
+pub fn SamplerMotion::step(Self, Double) -> Array[@MotionUi.SampledUpdate]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SamplerMotionStats {
+  frame_anims : Int32
+  visual_anims : Int32
+  enter_anims : Int32
+  retire_anims : Int32
+}
+pub impl Show for SamplerMotionStats
+
+// Type aliases
+
+// Traits

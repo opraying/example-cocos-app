@@ -1,0 +1,10 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/arena",
+  "bobzhang/cocos2d/render",
+  "bobzhang/cocos2d/action",
+}
+
+import {
+  "moonbitlang/core/math" @libm,
+} for "test"

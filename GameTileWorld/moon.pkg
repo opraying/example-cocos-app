@@ -1,0 +1,14 @@
+import {
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/render",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/asset",
+  "bobzhang/cocos2d/tilemap",
+  "bobzhang/cocos2d/particles",
+  "bobzhang/cocos2d/examples/common",
+  "opraying/cocos-app/BackendWebGpu" @backend,
+  "moonbitlang/core/math" @libm,
+  "moonbitlang/core/cmp",
+}
+
+supported_targets = "native"

@@ -1,0 +1,5 @@
+import {
+  "opraying/colors/Colors",
+}
+
+supported_targets = "native+wasm+js"

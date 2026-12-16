@@ -1,0 +1,6 @@
+import {
+  "opraying/ui-host/HostMotionSampler",
+  "opraying/ui-host/HostGtk",
+}
+
+supported_targets = "native"

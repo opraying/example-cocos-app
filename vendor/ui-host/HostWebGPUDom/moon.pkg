@@ -1,0 +1,16 @@
+// Browser (navigator.gpu) host glue for the portable UiCanvasWebGPU renderer:
+// one shared GPUDevice whose canvas contexts are the DOM gpu / canvas views'
+// <canvas> elements (HostDom, GpuNativeSurface::DomCanvas), exposed to HostDom
+// as a @UiGpu.GpuBatchRenderer, plus a Canvas 2D glyph rasterizer for text.
+import {
+  "opraying/js/JsRuntime",
+  "opraying/js/WebGPU" @jsgpu,
+  "opraying/webgpu/WebGPU" @gpu,
+  "opraying/webgpu/WebGPUBrowser" @browser,
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiCanvasWebGPU",
+  "opraying/ui-host/HostDom",
+}
+
+supported_targets = "js"

@@ -1,0 +1,216 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion/MotionLower"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/motion/MotionCore",
+}
+
+// Values
+pub fn ca_mix(@MotionCore.Path, @MotionCore.Path, Double) -> @MotionCore.Path
+
+pub fn ca_report(@MotionCore.Scene, Double) -> EmitReport
+
+pub fn channel_props(@MotionCore.Kind, Channel) -> Array[@MotionCore.Prop]
+
+pub fn channels_of(@MotionCore.Kind, Bool) -> Array[Channel]
+
+pub fn expected(@MotionCore.NodeFrame) -> Array[(Channel, Sample)]
+
+pub fn fit((Double) -> Array[Double], Double, Double, Double) -> (Array[Double], Array[Array[Double]], Array[Timing])
+
+pub fn gradient_nodes(@MotionCore.Scene) -> Array[Int32]
+
+pub let instant : Double
+
+pub fn keyframes(@MotionCore.Prop, Array[@MotionCore.Key], @MotionCore.Value, Array[Level]) -> Curve?
+
+pub fn lottie_report(@MotionCore.Scene, Double) -> EmitReport
+
+pub fn plan(@MotionCore.Scene) -> Plan
+
+pub fn polar_error(@MotionCore.Path, @MotionCore.Path) -> Double
+
+pub fn sample_of(Channel, @MotionCore.Value) -> Sample
+
+pub fn spring_tail(@MotionCore.Spring, Double, Double, Double) -> Double
+
+pub fn sub_curve(Double, Double, Double, Double, Double, Double) -> Timing?
+
+pub fn sub_ease(Double, Double, Double, Double, Double, Double) -> Timing?
+
+pub fn subdivide(Track) -> Track
+
+pub fn svg_report(@MotionCore.Scene, Double) -> EmitReport
+
+pub fn target_reports(@MotionCore.Scene, Double) -> Array[EmitReport]
+
+pub fn tolerance(Channel) -> Double
+
+pub fn web_canvas_report(@MotionCore.Scene, Double) -> EmitReport
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Anim {
+  track : Track
+  additive : Bool
+  hold : Bool
+  paused : Double?
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum Channel {
+  Position
+  Anchor
+  Rotation
+  ScaleX
+  ScaleY
+  Opacity
+  Hidden
+  Bounds
+  Outline
+  Fill
+  Gradient
+  Stroke
+  LineWidth
+  StrokeStart
+  StrokeEnd
+  Dashes
+  DashPhase
+  ShadowColor
+  ShadowOpacity
+  ShadowRadius
+  ShadowOffset
+  Words
+  BackgroundColor
+  CornerRadius
+  BorderWidth
+  BorderColor
+  AffineTransform
+}
+pub fn Channel::key_path(Self, @MotionCore.Kind) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Curve {
+  levels : Array[Level]
+  discrete : Bool
+  times : Array[Double]
+  values : Array[@MotionCore.Value]
+  timings : Array[Timing]
+}
+
+pub(all) struct EmitReport {
+  target : String
+  duration : Double
+  size : (Double, Double)
+  counts : HandlingCounts
+  notes : Array[FeatureNote]
+  ok : Bool
+}
+pub fn EmitReport::text(Self) -> String
+
+pub(all) struct FeatureNote {
+  feature : String
+  handling : Handling
+  layer : String
+  detail : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Geometry {
+  RoundRect(Double, Double, Double)
+  Oval(Double, Double)
+  Curve(@MotionCore.Path)
+}
+pub fn Geometry::path(Self) -> @MotionCore.Path
+
+pub(all) enum Handling {
+  Native
+  Baked
+  Approximated
+  Dropped
+}
+pub fn Handling::name(Self) -> String
+
+pub(all) struct HandlingCounts {
+  native : Int32
+  baked : Int32
+  approximated : Int32
+  dropped : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Level {
+  Span(Double, Double)
+  Repeat(Double, Double, Double, Bool)
+  From(Double)
+}
+pub fn Level::duration(Self) -> Double
+pub fn Level::read(Self, Double) -> Double
+
+pub struct Native {
+  scene : @MotionCore.Scene
+  plan : Plan
+  live : Array[(Int32, Channel)]
+  replicators : Array[Int32]
+  gradients : Array[Int32]
+  // private fields
+}
+pub fn Native::new(@MotionCore.Scene) -> Self
+pub fn Native::owns(Self, Int32, Channel) -> Bool
+pub fn Native::react(Self, @MotionCore.Player, Double) -> Array[Op]
+pub fn Native::reset(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Op {
+  node : Int32
+  channel : Channel
+  at : Double
+  model : Sample?
+  anims : Array[Anim]
+}
+
+pub(all) struct Plan {
+  tracks : Array[Track]
+  sampled : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Sample {
+  Scalar(Double)
+  Point(Double, Double)
+  Rgba(Double, Double, Double, Double)
+  Flag(Bool)
+  Text(String)
+  Shape(Geometry)
+  Paint(@MotionCore.Paint)
+  List(Array[Double])
+  Affine(@MotionCore.Matrix)
+}
+pub fn Sample::ca_lerp(Self, Self, Double) -> Self
+pub fn Sample::components(Self) -> Array[Double]
+pub fn Sample::lerp(Self, Self, Double) -> Self
+pub fn Sample::with_components(Self, Array[Double]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Timing {
+  Linear
+  Cubic(Double, Double, Double, Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Track {
+  node : Int32
+  channel : Channel
+  levels : Array[Level]
+  discrete : Bool
+  times : Array[Double]
+  values : Array[Sample]
+  timings : Array[Timing]
+}
+
+// Type aliases
+
+// Traits

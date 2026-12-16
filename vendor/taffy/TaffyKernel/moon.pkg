@@ -1,0 +1,8 @@
+// Ring-0 formally verified discrete geometry, indexing, caching, and pixel-rounding kernel (`moon prove`, `native+js`, zero FFI).
+
+import {
+}
+
+supported_targets = "native+js"
+
+proof_enabled = true

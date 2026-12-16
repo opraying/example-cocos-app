@@ -1,0 +1,9 @@
+import {
+  "opraying/motion/MotionCore",
+}
+
+import {
+  "moonbitlang/core/cmp",
+} for "test"
+
+supported_targets = "native+js"

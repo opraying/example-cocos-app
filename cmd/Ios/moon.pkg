@@ -1,0 +1,9 @@
+import {
+  "opraying/cocos-app/UiGameHostIos" @uihost_ios,
+  "opraying/objc2/UIKit",
+  "moonbitlang/core/env",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

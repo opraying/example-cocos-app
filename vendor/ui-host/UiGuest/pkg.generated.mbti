@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/UiGuest"
+
+import {
+  "opraying/host-value/HostValue",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+}
+
+// Values
+pub fn lower_event(Int32, @UiHostCore.HostEvent) -> GuestEvent
+
+pub fn parse_kind(String) -> @UiHostCore.NativeKind?
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) struct GuestEvent {
+  node : Int32
+  name : String
+  args : Array[@HostValue.HostArg]
+}
+
+pub struct HostGuestUi[Node] {
+  session : @UiHost.UiHostSession[Node]
+  // private fields
+}
+pub fn[Node] HostGuestUi::detach_events(Self[Node]) -> Unit
+pub fn[Node] HostGuestUi::new(@UiHost.UiHostSession[Node]) -> Self[Node]
+pub fn[Node] HostGuestUi::session(Self[Node]) -> @UiHost.UiHostSession[Node]
+pub fn[Node] HostGuestUi::set_component_host(Self[Node], &ComponentHost) -> Unit
+pub impl[Node] GuestUi for HostGuestUi[Node]
+
+// Type aliases
+
+// Traits
+pub(open) trait ComponentHost {
+  fn create(Self, String) -> Result[Int32, @HostValue.HostError]
+  fn is_component(Self, Int32) -> Bool
+  fn set_prop(Self, Int32, String, @HostValue.HostArg) -> Result[Unit, @HostValue.HostError]
+  fn unset_prop(Self, Int32, String) -> Result[Unit, @HostValue.HostError]
+  fn insert(Self, Int32, Int32, String?, Int32?) -> Result[Unit, @HostValue.HostError]
+  fn remove(Self, Int32, Int32) -> Result[Unit, @HostValue.HostError]
+  fn command(Self, Int32, String, @HostValue.HostArg) -> Result[@HostValue.HostRet, @HostValue.HostError]
+  fn destroy(Self, Int32) -> Unit
+  fn drain_events(Self) -> Array[GuestEvent]
+}
+
+pub(open) trait GuestUi {
+  fn root(Self) -> Int32
+  fn create(Self, String) -> Result[Int32, @HostValue.HostError]
+  fn set_prop(Self, Int32, String, @HostValue.HostArg) -> Result[Unit, @HostValue.HostError]
+  fn unset_prop(Self, Int32, String) -> Result[Unit, @HostValue.HostError]
+  fn insert_before(Self, Int32, Int32, Int32?) -> Result[Unit, @HostValue.HostError]
+  fn detach(Self, Int32) -> Result[Unit, @HostValue.HostError]
+  fn destroy(Self, Int32) -> Result[Unit, @HostValue.HostError]
+  fn listen(Self, Int32, Bool) -> Result[Unit, @HostValue.HostError]
+  fn command(Self, String, Int32?, String) -> Result[String, @HostValue.HostError]
+  fn run_op(Self, String, Int32?, @HostValue.HostArg) -> Result[@HostValue.HostRet, @HostValue.HostError]
+  fn drain_events(Self) -> Array[GuestEvent]
+  fn flush(Self) -> Unit
+}

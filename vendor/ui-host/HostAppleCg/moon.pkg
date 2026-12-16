@@ -1,0 +1,21 @@
+import {
+  "moonbitlang/core/math",
+  "moonbitlang/core/encoding/utf8",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/CoreFoundation",
+  "opraying/objc2/CoreGraphics",
+  "opraying/objc2/IOSurface",
+  "opraying/objc2/CoreText",
+  "opraying/ui-host/UiCanvas",
+}
+
+import {
+  "opraying/ui-host/HostWebGPU",
+  "opraying/ui-host/UiCanvasWebGPU",
+} for "test"
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "ct_glyphs.c" ],
+)

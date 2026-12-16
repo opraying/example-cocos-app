@@ -1,0 +1,285 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/colors/ColorsDesign"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/colors/Colors",
+}
+
+// Values
+pub fn cam16_jch_to_xyz(Double, Double, Double, vc? : ViewingConditions) -> (Double, Double, Double)
+
+pub fn contrast_apca(text~ : @Colors.Rgba, bg~ : @Colors.Rgba) -> Double
+
+pub fn contrast_matrix(Array[@Colors.Color]) -> Array[Array[Double]]
+
+pub fn default_accessible_targets() -> Array[(String, Double)]
+
+pub fn ensure_contrast(@Colors.Rgba, @Colors.Rgba, min_ratio? : Double) -> @Colors.Rgba
+
+pub fn generate_accessible_scale(@Colors.Rgba, @Colors.Rgba, targets? : Array[(String, Double)], name? : String) -> AccessibleScale
+
+pub fn generate_scale_50_950(@Colors.Rgba) -> Scale50To950
+
+pub fn generate_surface_scheme(ThemeSeed) -> SurfaceScheme
+
+pub fn generate_tonal_scale(@Colors.Rgba, Array[Double]) -> Array[@Colors.Color]
+
+pub fn harmony(@Colors.Rgba, Harmony) -> Array[@Colors.Rgba]
+
+pub fn hsl_naive_scale(@Colors.Rgba, steps? : Int32) -> Array[@Colors.Color]
+
+pub fn lstar_from_y(Double) -> Double
+
+pub fn meets_wcag_aa(@Colors.Rgba, @Colors.Rgba, large_text? : Bool) -> Bool
+
+pub fn meets_wcag_aaa(@Colors.Rgba, @Colors.Rgba, large_text? : Bool) -> Bool
+
+pub let on_fill_dark_text_min_apca_gain : Double
+
+pub let on_fill_dark_text_min_oklch_l : Double
+
+pub fn pick_on_fill(@Colors.Color) -> @Colors.Color
+
+pub fn prefers_dark_on_fill(@Colors.Rgba) -> Bool
+
+pub fn relative_luminance(@Colors.Rgba) -> Double
+
+pub fn simulate_cvd(@Colors.Rgba, ColorVisionDeficiency, severity? : Double) -> @Colors.Rgba
+
+pub fn solve_fill_pair(@Colors.Color, min_ratio? : Double, min_apca? : Double) -> FillPair
+
+pub fn solve_for_contrast(@Colors.Rgba, @Colors.Rgba, Double, prefer_darker? : Bool) -> @Colors.Rgba
+
+pub fn wcag_contrast(@Colors.Rgba, @Colors.Rgba) -> Double
+
+pub fn wcag_level(@Colors.Rgba, @Colors.Rgba) -> WcagLevel
+
+pub fn y_from_lstar(Double) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AccessibleScale {
+  name : String
+  seed : @Colors.Color
+  background : @Colors.Color
+  steps : Array[AccessibleScaleStep]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AccessibleScaleStep {
+  name : String
+  target_contrast : Double
+  color : @Colors.Color
+  oklch_l : Double
+  oklch_c : Double
+  oklch_h : Double
+  lab_l : Double
+  wcag_vs_bg : Double
+  apca_vs_bg : Double
+  level : WcagLevel
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Cam16 {
+  hue : Double
+  chroma : Double
+  j : Double
+  q : Double
+  m : Double
+  s : Double
+  jstar : Double
+  astar : Double
+  bstar : Double
+}
+pub fn Cam16::distance(Self, Self) -> Double
+pub fn Cam16::from_color(@Colors.Color, vc? : ViewingConditions) -> Self
+pub fn Cam16::from_rgba(@Colors.Rgba, vc? : ViewingConditions) -> Self
+pub fn Cam16::from_xyz(Double, Double, Double, vc? : ViewingConditions) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorVisionDeficiency {
+  Protanopia
+  Deuteranopia
+  Tritanopia
+  Achromatopsia
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ContrastAuditEntry {
+  pair : String
+  fg : @Colors.Color
+  bg : @Colors.Color
+  wcag : Double
+  apca : Double
+  level : WcagLevel
+  required : Double
+  passed : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DynamicColor {
+  light : @Colors.Color
+  dark : @Colors.Color
+  high_contrast_light : @Colors.Color?
+  high_contrast_dark : @Colors.Color?
+}
+pub fn DynamicColor::fixed(@Colors.Color) -> Self
+pub fn DynamicColor::new(light~ : @Colors.Color, dark~ : @Colors.Color, high_contrast_light? : @Colors.Color, high_contrast_dark? : @Colors.Color) -> Self
+pub fn DynamicColor::resolve(Self, is_dark? : Bool, high_contrast? : Bool) -> @Colors.Color
+pub impl @json.FromJson for DynamicColor
+pub impl @json.ToJson for DynamicColor
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FillPair {
+  fill : @Colors.Color
+  on : @Colors.Color
+  adjusted : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Harmony {
+  Complementary
+  Analogous
+  Triadic
+  SplitComplementary
+  Tetradic
+  Square
+  Monochromatic
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hct {
+  hue : Double
+  chroma : Double
+  tone : Double
+}
+pub fn Hct::from_color(@Colors.Color) -> Self
+pub fn Hct::from_rgba(@Colors.Rgba) -> Self
+pub fn Hct::new(Double, Double, Double) -> Self
+pub fn Hct::to_color(Self) -> @Colors.Color
+pub fn Hct::to_rgba(Self) -> @Colors.Rgba
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Scale50To950 {
+  s50 : @Colors.Color
+  s100 : @Colors.Color
+  s200 : @Colors.Color
+  s300 : @Colors.Color
+  s400 : @Colors.Color
+  s500 : @Colors.Color
+  s600 : @Colors.Color
+  s700 : @Colors.Color
+  s800 : @Colors.Color
+  s900 : @Colors.Color
+  s950 : @Colors.Color
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SurfaceScheme {
+  seed : ThemeSeed
+  surface : @Colors.Color
+  surface_under : @Colors.Color
+  panel : @Colors.Color
+  elevated_primary : @Colors.Color
+  elevated_secondary : @Colors.Color
+  control : @Colors.Color
+  editor : @Colors.Color
+  text_primary : @Colors.Color
+  text_secondary : @Colors.Color
+  text_tertiary : @Colors.Color
+  text_accent : @Colors.Color
+  icon_primary : @Colors.Color
+  icon_secondary : @Colors.Color
+  icon_tertiary : @Colors.Color
+  icon_accent : @Colors.Color
+  border_light : @Colors.Color
+  border : @Colors.Color
+  border_heavy : @Colors.Color
+  border_focus : @Colors.Color
+  scrim : @Colors.Color
+  accent : @Colors.Color
+  on_accent : @Colors.Color
+  accent_bg : @Colors.Color
+  accent_bg_hover : @Colors.Color
+  accent_bg_active : @Colors.Color
+  button_primary : @Colors.Color
+  on_button_primary : @Colors.Color
+  button_secondary : @Colors.Color
+  on_button_secondary : @Colors.Color
+  success : @Colors.Color
+  on_success : @Colors.Color
+  success_soft : @Colors.Color
+  warning : @Colors.Color
+  on_warning : @Colors.Color
+  warning_soft : @Colors.Color
+  danger : @Colors.Color
+  on_danger : @Colors.Color
+  danger_soft : @Colors.Color
+  info : @Colors.Color
+  on_info : @Colors.Color
+  info_soft : @Colors.Color
+  selection : @Colors.Color
+  accent_scale : AccessibleScale
+  neutral_scale : AccessibleScale
+  success_scale : AccessibleScale
+  warning_scale : AccessibleScale
+  danger_scale : AccessibleScale
+}
+pub fn SurfaceScheme::audit(Self) -> Array[ContrastAuditEntry]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ThemeSeed {
+  accent : @Colors.Color
+  surface : @Colors.Color
+  ink : @Colors.Color
+  contrast : Double
+  is_dark : Bool
+  success : @Colors.Color
+  warning : @Colors.Color
+  danger : @Colors.Color
+  info : @Colors.Color
+  enforce_wcag : Bool
+}
+pub fn ThemeSeed::dark(accent~ : @Colors.Color, surface? : @Colors.Color, ink? : @Colors.Color, contrast? : Double, success? : @Colors.Color, warning? : @Colors.Color, danger? : @Colors.Color, info? : @Colors.Color, enforce_wcag? : Bool) -> Self
+pub fn ThemeSeed::light(accent~ : @Colors.Color, surface? : @Colors.Color, ink? : @Colors.Color, contrast? : Double, success? : @Colors.Color, warning? : @Colors.Color, danger? : @Colors.Color, info? : @Colors.Color, enforce_wcag? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct TonalPalette {
+  hue : Double
+  chroma : Double
+}
+pub fn TonalPalette::from_color(@Colors.Color) -> Self
+pub fn TonalPalette::from_hue_and_chroma(Double, Double) -> Self
+pub fn TonalPalette::tone(Self, Double) -> @Colors.Color
+
+#derive(Eq, @debug.Debug)
+pub struct ViewingConditions {
+  n : Double
+  aw : Double
+  nbb : Double
+  ncb : Double
+  c : Double
+  nc : Double
+  rgb_d : (Double, Double, Double)
+  fl : Double
+  fl_root : Double
+  z : Double
+}
+pub fn ViewingConditions::default() -> Self
+pub fn ViewingConditions::make(white_point~ : (Double, Double, Double), adapting_luminance~ : Double, background_lstar~ : Double, surround~ : Double, discounting_illuminant~ : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WcagLevel {
+  Fail
+  AaLarge
+  Aa
+  Aaa
+}
+
+// Type aliases
+
+// Traits

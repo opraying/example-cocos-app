@@ -1,0 +1,82 @@
+name: film
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: film-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: macos-15
+    timeout-minutes: 30
+    outputs:
+      names: ${{ steps.names.outputs.names }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: saiashirwad/mbt-film/.github/actions/setup@9cb651a29a698e87e12f1b9c4b8019cba5c3cff3
+
+      - name: Fetch vendored modules
+        # moon.work lists vendor/* members that don't exist yet, so run the
+        # script without the workspace file.
+        run: |
+          mv moon.work moon.work.off
+          moon run dev.mbtx fetch-vendor
+          mv moon.work.off moon.work
+
+      - name: Restore naga-cli
+        # Pinned in dev.mbtx (naga_version); keep the key in step.
+        uses: actions/cache@v4
+        with:
+          path: _tools
+          key: naga-cli-31.0.1-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Check generated shaders are up to date
+        # The MSL is committed (shaders_generated.mbt); naga is only needed
+        # to prove it matches the WGSL. Installed on a cache miss.
+        run: |
+          test -x _tools/bin/naga || cargo install naga-cli --version 31.0.1 --locked --root "$PWD/_tools"
+          moon run dev.mbtx shaders --check
+
+      - name: Record every example
+        run: moon run dev.mbtx film
+
+      - name: List recordings
+        id: names
+        run: |
+          names=$(ls docs/film/*.webp | xargs -n1 basename | sed 's/\.webp$//' | jq -R . | jq -sc .)
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: film
+          path: docs/film
+          if-no-files-found: error
+
+  preview:
+    if: github.event_name == 'pull_request'
+    needs: record
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.record.outputs.names) }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: film
+          path: docs/film
+
+      - uses: saiashirwad/mbt-film/.github/actions/preview@9cb651a29a698e87e12f1b9c4b8019cba5c3cff3
+        with:
+          webp: docs/film/${{ matrix.name }}.webp
+          mp4: docs/film/${{ matrix.name }}.mp4
+          name: ${{ matrix.name }}
+          comment-title: "Film: ${{ matrix.name }}"
+          artifact-name: film-${{ matrix.name }}

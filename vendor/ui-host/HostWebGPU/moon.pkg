@@ -1,0 +1,13 @@
+// Native (wgpu-native: Metal / D3D12 / Vulkan) host glue for the portable
+// UiCanvasWebGPU renderer: one shared WgpuRuntime whose surfaces are the gpu /
+// canvas views' native layers (CAMetalLayer, WinUI 3 SwapChainPanel, HWND),
+// exposed to hosts as a @UiGpu.GpuBatchRenderer, plus an offscreen renderer.
+import {
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiCanvasWebGPU",
+  "opraying/webgpu/WebGPU" @gpu,
+  "opraying/webgpu/WebGPUNative" @native,
+}
+
+supported_targets = "native"

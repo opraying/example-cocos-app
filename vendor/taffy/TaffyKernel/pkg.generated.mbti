@@ -1,0 +1,128 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/taffy/TaffyKernel"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const BOUNDARY_BACKOFF_TICKS : Int32 = 3
+
+pub const CACHE_MEASURE_SLOT_COUNT : Int32 = 8
+
+pub const GRID_MAX_TRACKS : Int32 = 10000
+
+pub fn boundary_backoff_consume(Int32) -> IntRange
+
+pub fn boundary_output_stands(Bool, Bool, Bool, Bool, Bool, Bool, Bool) -> Bool
+
+pub fn cache_axis_compatible(Int32, Int32) -> Bool
+
+pub fn cache_axis_preorder_check(Int32, Int32, Int32) -> Bool
+
+pub fn cache_clock_advance(Int32) -> Int32
+
+pub fn cache_mode_shift(Int32) -> Int32
+
+pub fn cache_overflow_key_offset(Int32) -> Int32
+
+pub fn cache_overflow_val_offset(Int32) -> Int32
+
+pub fn cache_pack_mode(Bool, Bool, Bool) -> Int32
+
+pub fn cache_pack_mode_injective_check(Bool, Bool, Bool, Bool, Bool, Bool) -> Bool
+
+pub fn ceil_div64(Int32) -> Int32
+
+pub fn dirty_walk_should_stop(Bool, Bool, Bool, Bool) -> Bool
+
+pub fn fenwick_clamp_index(Int32, Int32) -> Int32
+
+pub fn fenwick_lower_bound_int(ReadOnlyArray[Int32], ReadOnlyArray[Int32], Int32) -> Int32
+
+pub fn flex_boundary_eligible(Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool) -> Bool
+
+pub fn floor_div64(Int32) -> Int32
+
+pub fn frac64_int(Int32) -> Int32
+
+pub fn grid_clamp_oz_line(Int32) -> Int32
+
+pub fn grid_clamp_oz_line_laws_check(Int32, Int32) -> Bool
+
+pub fn grid_clamp_oz_span_range(Int32, Int32) -> IntRange
+
+pub fn grid_expand_negative_preserves_check(Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn grid_matrix_index_in_bounds_check(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn grid_normalize_span(Int32) -> Int32
+
+pub fn grid_oz_to_matrix_index(Int32, Int32) -> Int32
+
+pub fn grid_resolve_explicit_index(Int32, Int32) -> Int32
+
+pub fn grid_resolve_line_pair(Int32, Int32) -> IntRange
+
+pub fn grid_resolve_line_span_backward(Int32, Int32) -> IntRange
+
+pub fn grid_resolve_line_span_forward(Int32, Int32) -> IntRange
+
+pub fn grid_track_total(Int32, Int32, Int32) -> Int32
+
+pub fn list_col_of(Int32, Int32) -> Int32
+
+pub fn list_row_col_invariants_check(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn list_row_count(Int32, Int32) -> Int32
+
+pub fn list_row_of(Int32, Int32) -> Int32
+
+pub fn list_window_item_bounds(Int32, Int32, Int32, Int32) -> IntRange
+
+pub fn matrix_flat_index(Int32, Int32, Int32) -> Int32
+
+pub fn matrix_flat_index_row_order_check(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn oof_cb_claims_accepts(Bool, Bool, Int32) -> Bool
+
+pub fn oof_cb_hierarchy_check(Bool, Bool, Bool, Int32) -> Bool
+
+pub fn overlay_side_is_horizontal_code(Int32) -> Bool
+
+pub fn overlay_side_laws_check(Int32) -> Bool
+
+pub fn overlay_side_opposite_code(Int32) -> Int32
+
+pub fn rounding_idempotence_and_shift_check(Int32, Int32) -> Bool
+
+pub fn rounding_zero_seam_and_monotone_check(Int32, Int32, Int32) -> Bool
+
+pub fn same_snap_soundness_check(Int32, Int32, Int32) -> Bool
+
+pub fn snap_pixel64(Int32) -> Int32
+
+pub fn sorted_binary_search(ReadOnlyArray[Int32], Int32) -> Bool
+
+pub fn span64(Int32, Int32) -> Int32
+
+pub fn sticky_travel_int(Int32, Int32, Int32) -> Int32
+
+pub fn table_slot_key(Int64, Int64) -> Int64
+
+pub fn table_slot_key_injective_check(Int64, Int64, Int64, Int64) -> Bool
+
+pub fn text_span64(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct IntRange {
+  first : Int32
+  last : Int32
+}
+
+// Type aliases
+
+// Traits

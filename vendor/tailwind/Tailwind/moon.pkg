@@ -1,0 +1,15 @@
+// Full Tailwind v4 utility and variant compiler, bounded-LRU cache, ResolvedStyle evaluator, and CSS sheet emitter (`native + js`).
+
+import {
+  "opraying/tailwind/TailwindTokens" @tokens,
+  "opraying/tailwind/TailwindMerge" @merge,
+  "opraying/tailwind/TailwindKernel",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/string",
+}
+
+import {
+  "moonbitlang/core/bench",
+} for "test"
+
+supported_targets = "native+js"

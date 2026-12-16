@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/GpuCore"
+
+import {
+  "bobzhang/cocos2d/arena",
+  "bobzhang/cocos2d/director",
+  "bobzhang/cocos2d/math",
+  "bobzhang/cocos2d/render",
+  "opraying/webgpu/WebGPU",
+}
+
+// Values
+pub let ascii_chars : String
+
+pub fn blend_index(@render.Blend) -> Int32
+
+pub fn blend_state_for(Int32) -> @WebGPU.BlendState?
+
+pub fn depth_stencil_state(@WebGPU.TextureFormat, Int32, Int32) -> @WebGPU.DepthStencilState
+
+pub fn filter_index(@render.Filter) -> Int32
+
+pub fn frame_with(@math.Size, @director.Director[Unit], design~ : @math.Size, clear? : @math.Color, dt~ : Double, submit~ : (@render.RenderPlan) -> Unit) -> Unit
+
+pub fn prepare_with(@math.Size, @director.Director[Unit], design~ : @math.Size) -> Unit
+
+pub fn wgsl_shader() -> String
+
+// Errors
+
+// Types and methods
+pub struct GpuCore {
+  // private fields
+}
+pub fn GpuCore::create_texture(Self, Int32, Int32, Bytes) -> @arena.Handle[@render.Texture]
+pub fn GpuCore::destroy_texture(Self, @arena.Handle[@render.Texture]) -> Unit
+pub fn GpuCore::placeholder_texture(Self) -> @arena.Handle[@render.Texture]
+pub fn GpuCore::texture(Self, @arena.Handle[@render.Texture]) -> @render.Texture?
+
+// Type aliases
+
+// Traits

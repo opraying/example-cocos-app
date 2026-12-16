@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/QuartzCore",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/HostAppKit",
+  "opraying/ui-host/HostTesting",
+}
+
+supported_targets = "native"

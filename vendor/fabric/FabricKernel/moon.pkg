@@ -1,0 +1,8 @@
+// Ring-0 formally verified discrete state-machine, scheduling, pool, cascade, and diff kernel (`moon prove`, `native+js`, zero FFI).
+
+import {
+}
+
+supported_targets = "native+js"
+
+proof_enabled = true

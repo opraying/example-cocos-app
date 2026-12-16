@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+  "opraying/motion/MotionCore",
+  "opraying/motion/Motion",
+}
+
+supported_targets = "native+js"

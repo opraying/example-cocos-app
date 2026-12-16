@@ -1,0 +1,103 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostWinUI3"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-host/UiCanvas",
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiHost",
+  "opraying/ui-host/UiHostCore",
+  "opraying/win32/Microsoft_UI_Xaml",
+  "opraying/win32/Win32Runtime",
+}
+
+// Values
+pub fn bind_window_lifecycle(WinUI3Surface, on_relayout~ : () -> Unit, on_dark_mode~ : (Bool) -> Unit, on_reduce_motion~ : (Bool) -> Unit) -> (Bool, Bool)
+
+pub fn mount_session(@Microsoft_UI_Xaml.IWindow, width? : Double, height? : Double, dark? : Bool, device_hub? : @UiHostCore.HostDeviceHub, design? : @TailwindTokens.DesignSystemSpec, setup? : (WinUI3Surface) -> Unit) -> (WinUI3Surface, @UiHost.UiHostSession[Int32]) raise @Win32Runtime.Win32Failure
+
+pub fn register_canvas_view(WinUI3Surface, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_default_plugins(WinUI3Surface, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_gpu_view(WinUI3Surface, @UiHost.UiHostSession[Int32], on_surface_ready? : (WinUI3GpuSurfaceEvent) -> Unit, on_surface_resize? : (WinUI3GpuSurfaceEvent) -> Unit, on_surface_destroy? : (Int32, Int32) -> Unit) -> WinUI3GpuRegistry
+
+pub let surface_slot : @UiHostCore.SurfaceSlot[WinUI3Surface]
+
+// Errors
+
+// Types and methods
+pub struct DirectWriteCanvasText {
+  // private fields
+}
+pub fn DirectWriteCanvasText::new() -> Self
+pub impl @UiCanvas.CanvasTextRasterizer for DirectWriteCanvasText
+
+pub struct WinUI3GpuRegistry {
+  // private fields
+}
+pub fn WinUI3GpuRegistry::adapter_name(Self) -> String
+pub fn WinUI3GpuRegistry::has_device(Self) -> Bool
+pub fn WinUI3GpuRegistry::is_warp(Self) -> Bool
+pub fn WinUI3GpuRegistry::last_present_ms_of(Self, Int32) -> Double
+pub fn WinUI3GpuRegistry::node_count(Self) -> Int32
+pub fn WinUI3GpuRegistry::present_batch(Self, Int32, Bytes) -> Result[Int32, String]
+pub fn WinUI3GpuRegistry::present_rgba(Self, Int32, Bytes) -> Result[Unit, String]
+pub fn WinUI3GpuRegistry::presents_of(Self, Int32) -> Int64
+pub fn WinUI3GpuRegistry::renderer_error_of(Self, Int32) -> String
+pub fn WinUI3GpuRegistry::renderer_of(Self, Int32) -> String?
+pub fn WinUI3GpuRegistry::set_backend(Self, Int32, String) -> Unit
+pub fn WinUI3GpuRegistry::set_surface_callbacks(Self, on_ready? : (WinUI3GpuSurfaceEvent) -> Unit, on_resize? : (WinUI3GpuSurfaceEvent) -> Unit, on_destroy? : (Int32, Int32) -> Unit) -> Unit
+pub fn WinUI3GpuRegistry::surface_size_of(Self, Int32) -> (Int32, Int32, Double)?
+pub fn WinUI3GpuRegistry::total_present_ms_of(Self, Int32) -> Double
+
+pub(all) struct WinUI3GpuSurfaceEvent {
+  host_node_id : Int32
+  handle : Int32
+  width : Double
+  height : Double
+  pixel_width : Int32
+  pixel_height : Int32
+  scale : Double
+  format : @UiGpu.GpuPixelFormat
+}
+
+pub struct WinUI3Surface {
+  // private fields
+}
+pub fn WinUI3Surface::attach_device_hub(Self, @UiHostCore.HostDeviceHub) -> Unit
+pub fn WinUI3Surface::click_testid(Self, String) -> Bool
+pub fn WinUI3Surface::close(Self) -> Unit
+pub fn WinUI3Surface::custom_view_names(Self) -> Array[String]
+pub fn WinUI3Surface::define_view(Self, String, @UiHostCore.HostCustomViewSpec[Int32]) -> Unit
+pub fn WinUI3Surface::dpi_scale(Self) -> Double
+pub fn WinUI3Surface::frame_clock(Self) -> String
+pub fn WinUI3Surface::has_custom_view(Self, String) -> Bool
+pub fn WinUI3Surface::host_ops(Self) -> @UiHostCore.HostOps[Int32]
+pub fn WinUI3Surface::is_dark_mode(Self) -> Bool
+pub fn WinUI3Surface::model_frame_of(Self, Int32) -> (Double, Double, Double, Double)?
+pub fn WinUI3Surface::new(@Microsoft_UI_Xaml.IWindow, width? : Double, height? : Double, dark? : Bool) -> Self raise @Win32Runtime.Win32Failure
+pub fn WinUI3Surface::node_by_testid(Self, String) -> Int32?
+pub fn WinUI3Surface::reduce_motion(Self) -> Bool
+pub fn WinUI3Surface::request_frame(Self, (Double) -> Unit) -> Unit
+pub fn WinUI3Surface::reset_presentation_paint(Self, Int32) -> Unit
+pub fn WinUI3Surface::set_appearance(Self, Bool?) -> Unit
+pub fn WinUI3Surface::set_dark_theme(Self, Bool) -> Unit
+pub fn WinUI3Surface::set_motion_ops(Self, @UiHostCore.HostMotionOps[Int32]?) -> Unit
+pub fn WinUI3Surface::set_on_closed(Self, (() -> Unit)?) -> Unit
+pub fn WinUI3Surface::set_presentation_interactive(Self, Int32, Bool) -> Unit
+pub fn WinUI3Surface::set_presentation_opacity(Self, Int32, Double?) -> Unit
+pub fn WinUI3Surface::set_presentation_paint(Self, Int32, background? : (Double, Double, Double, Double), corner_radius? : Double, border_width? : Double, border_color? : (Double, Double, Double, Double)) -> Unit
+pub fn WinUI3Surface::set_presentation_size(Self, Int32, (Double, Double)?) -> Unit
+pub fn WinUI3Surface::set_presentation_transform(Self, Int32, (Double, Double, Double, Double, Double, Double)?) -> Unit
+pub fn WinUI3Surface::set_relayout_callback(Self, (() -> Unit)?) -> Unit
+pub fn WinUI3Surface::set_viewport_size(Self, Double, Double) -> Unit
+pub fn WinUI3Surface::snapshot_json(Self) -> @json.Json
+pub fn WinUI3Surface::text_by_testid(Self, String) -> String?
+pub impl @UiHostCore.NativeViewHost for WinUI3Surface
+pub impl @UiHostCore.PresentationHost for WinUI3Surface
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,8 @@
+import {
+  "opraying/taffy/Taffy",
+  "opraying/taffy/TaffyVirtual",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native+js"

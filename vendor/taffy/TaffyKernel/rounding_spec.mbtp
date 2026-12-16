@@ -1,0 +1,18 @@
+// Pure mathematical 1/64-px cumulative device-pixel rounding specifications
+// for `TaffyKernel` (matching `Taffy/round_layout.mbt` exact half-up snapping).
+
+fn floor64_logic(q : Int) -> Int {
+  if q >= 0 {
+    q / 64
+  } else {
+    -((-q + 63) / 64)
+  }
+}
+
+fn snap64_logic(q : Int) -> Int {
+  floor64_logic(q + 32)
+}
+
+fn frac64_logic(q : Int) -> Int {
+  q - floor64_logic(q) * 64
+}

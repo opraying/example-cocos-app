@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/UiVideo"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const VIDEO_OP_PREFIX : String = "video:"
+
+pub const VIDEO_VIEW_NAME : String = "video"
+
+pub fn clamp_rate(Double) -> Double
+
+pub fn clamp_volume(Double) -> Double
+
+pub fn parse_video_fit(String) -> VideoFit
+
+pub fn sanitize_nonneg_time(Double) -> Double
+
+pub fn validate_video_src(String) -> Result[String, String]
+
+pub fn video_effective_size(Double, Double, Double, Double) -> (Double, Double)
+
+pub fn video_fit_name(VideoFit) -> String
+
+pub fn video_info_json(String, Int32, String, VideoPlaybackState, Bool, Bool, Bool, Double, Double, Double, Double, VideoFit, Double, Double) -> String
+
+pub fn video_plugin_info_json(String, Int32) -> String
+
+pub fn video_state_name(VideoPlaybackState) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum VideoFit {
+  Contain
+  Cover
+  Fill
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VideoPlaybackState {
+  Idle
+  Loading
+  Ready
+  Playing
+  Paused
+  Ended
+  Error
+}
+
+// Type aliases
+
+// Traits

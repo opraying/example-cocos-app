@@ -1,0 +1,12 @@
+import {
+  "opraying/motion/Motion",
+  "opraying/motion/MotionSvg",
+  "moonbitlang/core/math",
+}
+
+import {
+  "opraying/motion/MotionCore",
+  "moonbitlang/core/cmp",
+} for "test"
+
+supported_targets = "native+js"

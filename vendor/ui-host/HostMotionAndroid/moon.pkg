@@ -1,0 +1,6 @@
+import {
+  "opraying/ui-host/HostMotionSampler",
+  "opraying/ui-host/HostAndroid",
+}
+
+supported_targets = "native"

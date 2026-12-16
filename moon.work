@@ -1,0 +1,29 @@
+// Vendor wiring: upstream checkouts are vendored under vendor/ and
+// resolved by this workspace file, so experiments can patch them freely
+// without touching the live checkouts other work depends on:
+//   vendor/cocos2d    bobzhang/cocos2d.mbt engine core (MIT)
+//   vendor/ui-host    opraying/ui-host (HostAppKit/UiHost/UiGpuView, …)
+//   vendor/fabric     opraying/fabric (style engine used by ui-host)
+//   vendor/taffy      opraying/taffy (layout)
+//   vendor/reactive   opraying/reactive
+//   vendor/host-value opraying/host-value
+//   vendor/motion     opraying/motion (HostMotion* bridges)
+//   vendor/tailwind   opraying/tailwind (class-name styles)
+//   vendor/colors     opraying/colors
+//   ../../github/mbt-typegpu  opraying/typegpu (sibling checkout, shader authoring)
+// Remaining opraying/* dependencies (objc2, webgpu, jni, linux, win32,
+// js, …) are pinned in each member's moon.mod and resolved from the
+// local registry (see scripts/ci.sh, which exports MOON_HOME).
+members = [
+  "vendor/cocos2d",
+  "vendor/ui-host",
+  "vendor/fabric",
+  "vendor/taffy",
+  "vendor/reactive",
+  "vendor/host-value",
+  "vendor/motion",
+  "vendor/tailwind",
+  "vendor/colors",
+  "../../github/mbt-typegpu",
+  ".",
+]

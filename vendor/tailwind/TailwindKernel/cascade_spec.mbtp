@@ -1,0 +1,120 @@
+// Pure mathematical responsive-breakpoint and cascade rank specifications
+// for `TailwindKernel` (matching `TailwindTokens.breakpoint_px` /
+// `container_px` tables and `Tailwind` `RankKey` lexicographic ordering in
+// `Tailwind/types.mbt` + `Tailwind/variants.mbt` signed milli values).
+
+fn breakpoint_milli_logic(code : Int) -> Int {
+  if code == 1 {
+    640000
+  } else {
+    if code == 2 {
+      768000
+    } else {
+      if code == 3 {
+        1024000
+      } else {
+        if code == 4 {
+          1280000
+        } else {
+          if code == 5 {
+            1536000
+          } else {
+            0
+          }
+        }
+      }
+    }
+  }
+}
+
+fn container_milli_logic(code : Int) -> Int {
+  if code == 1 {
+    256000
+  } else {
+    if code == 2 {
+      288000
+    } else {
+      if code == 3 {
+        320000
+      } else {
+        if code == 4 {
+          384000
+        } else {
+          if code == 5 {
+            448000
+          } else {
+            if code == 6 {
+              512000
+            } else {
+              if code == 7 {
+                576000
+              } else {
+                if code == 8 {
+                  672000
+                } else {
+                  if code == 9 {
+                    768000
+                  } else {
+                    if code == 10 {
+                      896000
+                    } else {
+                      if code == 11 {
+                        1024000
+                      } else {
+                        if code == 12 {
+                          1152000
+                        } else {
+                          if code == 13 {
+                            1280000
+                          } else {
+                            0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+fn rank_cmp_logic(o1 : Int, u1 : Int, v1 : Int64, n1 : Int, o2 : Int, u2 : Int, v2 : Int64, n2 : Int) -> Int {
+  if o1 < o2 {
+    -1
+  } else {
+    if o2 < o1 {
+      1
+    } else {
+      if u1 < u2 {
+        -1
+      } else {
+        if u2 < u1 {
+          1
+        } else {
+          if v1 < v2 {
+            -1
+          } else {
+            if v2 < v1 {
+              1
+            } else {
+              if n1 < n2 {
+                -1
+              } else {
+                if n2 < n1 {
+                  1
+                } else {
+                  0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

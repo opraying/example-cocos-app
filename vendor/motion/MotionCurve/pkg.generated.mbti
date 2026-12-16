@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion/MotionCurve"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/motion/MotionCore",
+}
+
+// Values
+pub fn settle(@MotionCore.Spring, epsilon? : Double) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Curve {
+  Instant
+  Timing(duration~ : Double, ease~ : @MotionCore.Ease, delay~ : Double)
+  Spring(spring~ : @MotionCore.Spring, play_in~ : Double?, delay~ : Double)
+}
+pub fn Curve::bounce(response? : Double, bounce? : Double, play_in? : Double, delay? : Double) -> Self
+pub fn Curve::bouncy() -> Self
+pub fn Curve::delay(Self) -> Double
+pub fn Curve::delayed(Self, Double) -> Self
+pub fn Curve::duration(Self) -> Double
+pub fn Curve::gentle() -> Self
+pub fn Curve::in_out() -> Self
+pub fn Curve::interactive() -> Self
+pub fn Curve::is_instant(Self) -> Bool
+pub fn Curve::named(String) -> Self?
+pub fn Curve::played_in(Self, Double) -> Self
+pub fn Curve::pop(seconds? : Double) -> Self
+pub fn Curve::progress(Self, Double) -> Double
+pub fn Curve::relaxed() -> Self
+pub fn Curve::smooth() -> Self
+pub fn Curve::snappy() -> Self
+pub fn Curve::soft(seconds? : Double) -> Self
+pub fn Curve::spring(@MotionCore.Spring, play_in? : Double, delay? : Double) -> Self
+pub fn Curve::standard() -> Self
+pub fn Curve::timing(Double, ease? : @MotionCore.Ease, delay? : Double) -> Self
+pub fn Curve::total(Self) -> Double
+pub fn Curve::velocity(Self, Double) -> Double
+
+// Type aliases
+
+// Traits

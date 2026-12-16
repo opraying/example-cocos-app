@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/UiWebView"
+
+// Values
+pub const WEBVIEW_OP_PREFIX : String = "webview:"
+
+pub const WEBVIEW_VIEW_NAME : String = "webview"
+
+pub fn json_escape_str(String) -> String
+
+pub fn validate_webview_url(String) -> Result[String, String]
+
+pub fn webview_effective_size(Double, Double, Double, Double) -> (Double, Double)
+
+pub fn webview_info_json(String, Int32, String, String, Bool, Bool, Bool, Bool, Double, Double) -> String
+
+pub fn webview_plugin_info_json(String, Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

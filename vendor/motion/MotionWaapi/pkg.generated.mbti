@@ -1,0 +1,52 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/motion-web/MotionWaapi"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/js/Dom",
+  "opraying/motion/MotionLower",
+  "opraying/motion/MotionUi",
+}
+
+// Values
+pub fn format_channel_value(@MotionLower.Channel, @MotionLower.Sample) -> Array[(String, String)]
+
+pub fn format_timing(@MotionLower.Timing) -> String
+
+pub fn lower_to_waapi_plans(@MotionUi.Change, hold_forwards? : Bool) -> Array[WaapiKeyframePlan]
+
+// Errors
+
+// Types and methods
+pub struct WaapiBackend {
+  // private fields
+}
+pub fn WaapiBackend::apply(Self, Int32, ArrayView[@MotionUi.Change]) -> Unit
+pub fn WaapiBackend::cancel(Self, Int32) -> Unit
+pub fn WaapiBackend::new((Int32, @MotionLower.Channel) -> @Dom.Element?, resolve_rect? : (Int32) -> (Double, Double, Double, Double)?) -> Self
+pub fn WaapiBackend::playback_rate(Self) -> Double
+pub fn WaapiBackend::presentation_rect(Self, Int32) -> (Double, Double, Double, Double)?
+pub fn WaapiBackend::retire(Self, Int32, ArrayView[@MotionUi.Change], () -> Unit) -> Bool
+pub fn WaapiBackend::set_playback_rate(Self, Double) -> Unit
+pub impl @MotionUi.Backend for WaapiBackend
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WaapiKeyframe {
+  offset : Double
+  value : String
+  easing : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WaapiKeyframePlan {
+  property : String
+  keyframes : Array[WaapiKeyframe]
+  duration_ms : Double
+  delay_ms : Double
+  composite : String
+  fill : String
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-host/HostMotionAndroid"
+
+import {
+  "opraying/ui-host/HostAndroid",
+  "opraying/ui-host/HostMotionSampler",
+}
+
+// Values
+pub fn surface_target(@HostAndroid.AndroidSurface) -> @HostMotionSampler.PresentationTarget
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @HostMotionSampler {type PresentationMotion as AndroidMotion}
+
+pub using @HostMotionSampler {type PresentationMotionStats as AndroidMotionStats}
+
+pub using @HostMotionSampler {type PresentationTarget as AndroidMotionTarget}
+
+// Traits

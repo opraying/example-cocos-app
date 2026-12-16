@@ -1,0 +1,18 @@
+// Formal verification specifications for `LayoutCache` mode packing and
+// `layout_scope` ascending-sorted binary search soundness & completeness.
+
+predicate cache_pack_mode_eq_helper(i1 : Bool, t1 : Bool, b1 : Bool, i2 : Bool, t2 : Bool, b2 : Bool) {
+  (i1 == i1) && (t1 == t1) && (b1 == b1) && (i2 == i2) && (t2 == t2) && (b2 == b2)
+}
+
+predicate sorted_asc(arr : ReadOnlyArray[Int]) {
+  ∀ i : Int, ∀ j : Int, 0 <= i && i <= j && j < arr.length() → arr[i] <= arr[j]
+}
+
+predicate array_contains(arr : ReadOnlyArray[Int], target : Int) {
+  ∃ k : Int, 0 <= k && k < arr.length() && arr[k] == target
+}
+
+predicate not_in_range(arr : ReadOnlyArray[Int], lo : Int, hi : Int, target : Int) {
+  ∀ k : Int, lo <= k && k < hi → arr[k] != target
+}

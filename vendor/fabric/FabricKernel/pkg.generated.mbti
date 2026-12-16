@@ -1,0 +1,103 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/fabric/FabricKernel"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const RUNTIME_READY_PENDING : Int32 = 0
+
+pub const RUNTIME_READY_READY : Int32 = 1
+
+pub const RUNTIME_READY_TIMED_OUT : Int32 = 2
+
+pub fn runtime_clamp_cap_i32(Int32) -> Int32
+
+pub fn runtime_clamp_nonneg_i64(Int64) -> Int64
+
+pub fn runtime_counter_bump(Int64, Int64) -> Int64
+
+pub fn runtime_hover_event(Bool, Bool) -> Int32
+
+pub fn runtime_phase_after_begin(Int32, Int32, Int32) -> RuntimePhaseDepth
+
+pub fn runtime_phase_after_end(Int32, Int32, Int32) -> RuntimePhaseDepth
+
+pub fn runtime_phase_roundtrip_check(Int32, Int32, Int32) -> Bool
+
+pub fn runtime_pool_recycle(Int32, Int32, Bool) -> RuntimePoolStep
+
+pub fn runtime_ready_latch_check(Int32) -> Bool
+
+pub fn runtime_ready_step(Int32, Bool) -> RuntimeReadyStep
+
+pub fn runtime_register_accepts(Bool) -> Bool
+
+pub fn runtime_steps_remaining(Int32, Int32) -> Int32
+
+pub fn runtime_window_clamp(Int32, Int32, Int32) -> RuntimeWindow
+
+pub fn style_chrome_decision(Int32, Bool, Bool, Bool) -> Int32
+
+pub fn style_mask_intersects(Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool, Bool) -> Bool
+
+pub fn style_own_bit_present(Bool, Int32, Bool) -> Bool
+
+pub fn style_patch_apply(Bool, Int32, StylePatchOutcome) -> StyleOptValue
+
+pub fn style_patch_diff(Bool, Int32, Bool, Int32) -> StylePatchOutcome
+
+pub fn style_patch_roundtrip_check(Bool, Int32, Bool, Int32) -> Bool
+
+pub fn style_patch_self_diff_check(Bool, Int32) -> Bool
+
+pub fn style_transition_permille(Int32, Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct RuntimePhaseDepth {
+  tracked : Int32
+  overflow : Int32
+  credit_top : Int32
+  resume_top : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RuntimePoolStep {
+  len : Int32
+  evicted : Int32
+  accepted : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RuntimeReadyStep {
+  phase : Int32
+  visibility : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RuntimeWindow {
+  start : Int32
+  end : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StyleOptValue {
+  has_value : Bool
+  value : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StylePatchOutcome {
+  is_set : Bool
+  has_value : Bool
+  value : Int32
+  changed : Bool
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,13 @@
+import {
+  "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/GameTileWorld" @gametile,
+  "opraying/cocos-app/AudioWebAudio" @aaudio,
+  "opraying/cocos-app/BackendWebGpu" @gpu_backend,
+  "opraying/cocos-app/BackendMacos" @backend,
+  "bobzhang/cocos2d/math",
+  "moonbitlang/core/env",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

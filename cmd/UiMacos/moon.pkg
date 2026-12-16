@@ -1,0 +1,8 @@
+import {
+  "opraying/cocos-app/UiGameHost" @uihost,
+  "moonbitlang/core/env",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

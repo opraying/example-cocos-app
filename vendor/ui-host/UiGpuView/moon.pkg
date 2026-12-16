@@ -1,0 +1,15 @@
+// Host-neutral `ui:custom:gpu` view: props, sizing, ready / resize events,
+// renderer selection, stats and the command protocol shared by every host.
+import {
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/UiHost",
+}
+
+import {
+  "opraying/ui-host/UiGpu",
+  "opraying/ui-host/UiHostCore",
+  "opraying/ui-host/UiGpuView" @gv,
+} for "test"
+
+supported_targets = "native+js"
