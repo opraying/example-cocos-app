@@ -40,4 +40,6 @@ pub(open) trait TextureHost {
     UInt32,
     Array[ComputeBinding],
   ) -> Unit
+  /// Rewrite a uniform buffer's contents (per-dispatch compute params).
+  fn update_uniform_buffer(Self, @gpu.GpuBuffer, BytesView) -> Unit
 }

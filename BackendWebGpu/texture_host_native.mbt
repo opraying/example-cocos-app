@@ -96,3 +96,12 @@ pub impl @core.TextureHost for CocosGpu with fn dispatch_compute(
     bindings,
   )
 }
+
+///|
+pub impl @core.TextureHost for CocosGpu with fn update_uniform_buffer(
+  self,
+  buf,
+  data,
+) {
+  self.core.update_uniform_buffer(buf, data)
+}

@@ -242,21 +242,6 @@ pub fn build_shader_gallery(
     #|  let c = textureSample(tex, samp, in.uv) * in.color;
     #|  return vec4<f32>(c.rgb * (0.35 + 0.65 * m), c.a);
     #|}
-  let disco_frag : String =
-    #|@fragment
-    #|fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
-    #|  let p = workbench_disco(in.uv.x, in.uv.y, u_custom.t, 1.04);
-    #|  let c1 = vec3<f32>(0.08, 0.04, 0.22);
-    #|  let c2 = vec3<f32>(0.95, 0.30, 0.55);
-    #|  let c3 = vec3<f32>(0.15, 0.85, 0.95);
-    #|  var col = mix(c1, c2, p);
-    #|  col = mix(col, c3, p * p * 0.75);
-    #|  return vec4<f32>(col * in.color.rgb, in.color.a);
-    #|}
-
-  // --- Game of Life (compute): ping-pong storage buffers rendered
-  // through a storage texture. The step kernel is TypeGPU-generated
-  // (life_compute.mbt); cells_to_tex is hand-written glue WGSL.
   let gol_w = 64
   let gol_h = 64
   let cells_init : Array[UInt32] = []
@@ -300,6 +285,53 @@ pub fn build_shader_gallery(
     #|    col = vec4<f32>(0.30, 0.95, 0.55, 1.0);
     #|  }
     #|  textureStore(tex, vec2<i32>(i32(gid.x), i32(gid.y)), col);
+    #|}
+
+  // --- Wave pond (compute): damped wave-equation step (Holt kit
+  // port, examples/holt_wave_step.mbt) ping-ponging three storage
+  // buffers; a Lissajous cursor splashes ripples; the height field
+  // is blitted to a storage texture by a glue kernel.
+  let wave_size = 64 * 64
+  let wave_zeros : Array[Double] = []
+  for _ in 0..<wave_size {
+    wave_zeros.push(0.0)
+  }
+  let wave_bufs = [
+    gpu.storage_buffer(wave_size * 4, @core.pack_f32s(wave_zeros)),
+    gpu.storage_buffer(wave_size * 4, @core.pack_f32s(wave_zeros)),
+    gpu.storage_buffer(wave_size * 4, @core.pack_f32s(wave_zeros)),
+  ]
+  let (wave_tex, wave_view) = gpu.create_storage_texture(256, 256)
+  let wave_params = gpu.uniform_buffer(
+    64,
+    @core.pack_scalar_words([
+      @core.ScalarWord::I(64),
+      @core.ScalarWord::I(64),
+      @core.ScalarWord::F(0.05),
+      @core.ScalarWord::F(1.5),
+      @core.ScalarWord::F(0.5),
+      @core.ScalarWord::F(0.5),
+      @core.ScalarWord::F(2.0),
+      @core.ScalarWord::F(0.07),
+      @core.ScalarWord::F(1.0),
+    ]),
+  )
+  let wave_wgsl = @TypeGpu.lower_module([
+    @examples.holt_wave_step_holt_wave_step_gpu_fn,
+  ])
+  let wave_display_wgsl : String =
+    #|@group(0) @binding(0) var<storage, read> wave: array<f32>;
+    #|@group(0) @binding(1) var tex: texture_storage_2d<rgba8unorm, write>;
+    #|@compute @workgroup_size(8, 8, 1)
+    #|fn wave_to_tex(@builtin(global_invocation_id) gid: vec3<u32>) {
+    #|  let cx = gid.x / 4u;
+    #|  let cy = gid.y / 4u;
+    #|  let h = wave[cy * 64u + cx];
+    #|  let v = clamp(h * 0.8 + 0.5, 0.0, 1.0);
+    #|  let deep = vec3<f32>(0.02, 0.05, 0.12);
+    #|  let crest = vec3<f32>(0.25, 0.95, 0.95);
+    #|  let col = mix(deep, crest, v);
+    #|  textureStore(tex, vec2<i32>(i32(gid.x), i32(gid.y)), vec4<f32>(col, 1.0));
     #|}
 
   let register = (name : String, frag : String, gen : @TypeGpu.GpuFn) => {
@@ -353,9 +385,6 @@ pub fn build_shader_gallery(
   )
   let h_angular = register(
     "gallery-angular", angular_frag, @examples.holt_reveal_angular_holt_reveal_angular_gpu_fn,
-  )
-  let h_disco = register(
-    "gallery-disco", disco_frag, @examples.workbench_disco_workbench_disco_gpu_fn,
   )
   let tiles : Array[Tile] = [
     {
@@ -414,9 +443,9 @@ pub fn build_shader_gallery(
       shader: Some(h_angular),
     },
     {
-      label: "Disco",
-      image: @scene.Image(tex, @math.Size(256, 256), shader=h_disco),
-      shader: Some(h_disco),
+      label: "Wave Pond",
+      image: @scene.Image(wave_tex, @math.Size(256, 256)),
+      shader: None,
     },
   ]
 
@@ -451,6 +480,7 @@ pub fn build_shader_gallery(
 
   let time = Ref(0.0)
   let gol_front = Ref(true)
+  let wave_role = Ref(0)
   let gol_ticks = Ref(0)
   let _sys = d.add_fixed_system(
     dt => {
@@ -482,6 +512,40 @@ pub fn build_shader_gallery(
           @core.ComputeBinding::StorageTexture(gol_view),
         ])
         gol_front.val = !gol_front.val
+      }
+      if gol_ticks.val % 2 == 0 {
+        let wt = time.val
+        let wcx = 0.5 + 0.28 * sin(wt * 0.6)
+        let wcy = 0.5 + 0.28 * sin(wt * 0.9 + 1.7)
+        gpu.update_uniform_buffer(
+          wave_params,
+          @core.pack_scalar_words([
+            @core.ScalarWord::I(64),
+            @core.ScalarWord::I(64),
+            @core.ScalarWord::F(0.05),
+            @core.ScalarWord::F(1.5),
+            @core.ScalarWord::F(wcx),
+            @core.ScalarWord::F(wcy),
+            @core.ScalarWord::F(2.0),
+            @core.ScalarWord::F(0.07),
+            @core.ScalarWord::F(1.0),
+          ]),
+        )
+        let wrole = wave_role.val
+        let wprev = wave_bufs[wrole]
+        let wcurr = wave_bufs[(wrole + 1) % 3]
+        let wnext = wave_bufs[(wrole + 2) % 3]
+        gpu.dispatch_compute(wave_wgsl, "holt_wave_step", 8U, 8U, 1U, [
+          @core.ComputeBinding::Storage(wprev),
+          @core.ComputeBinding::Storage(wcurr),
+          @core.ComputeBinding::Storage(wnext),
+          @core.ComputeBinding::Uniform(wave_params),
+        ])
+        gpu.dispatch_compute(wave_display_wgsl, "wave_to_tex", 32U, 32U, 1U, [
+          @core.ComputeBinding::Storage(wnext),
+          @core.ComputeBinding::StorageTexture(wave_view),
+        ])
+        wave_role.val = (wrole + 1) % 3
       }
     },
     global=true,

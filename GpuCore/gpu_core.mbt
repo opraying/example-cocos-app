@@ -1181,6 +1181,20 @@ pub fn GpuCore::storage_buffer(
 ///|
 /// Allocate a uniform buffer (`UNIFORM | COPY_DST`) for compute
 /// params (e.g. the `{width, height}` struct TypeGPU lowering bundles).
+
+///|
+/// Rewrite a uniform buffer's contents (e.g. per-dispatch compute params).
+pub fn GpuCore::update_uniform_buffer(
+  _self : GpuCore,
+  buf : @gpu.GpuBuffer,
+  data : BytesView,
+) -> Unit {
+  buf.write(data) catch {
+    @gpu.GpuError(msg) => println("uniform buffer update failed: \{msg}")
+  }
+}
+
+///|
 pub fn GpuCore::uniform_buffer(
   self : GpuCore,
   size_bytes : Int32,
@@ -1302,4 +1316,27 @@ pub fn GpuCore::dispatch_compute(
   } catch {
     @gpu.GpuError(msg) => println("compute dispatch skipped: \{msg}")
   }
+}
+
+///|
+/// One word of a mixed scalar uniform payload (compute params).
+pub(all) enum ScalarWord {
+  I(Int32)
+  U(UInt32)
+  F(Double)
+}
+
+///|
+/// Pack mixed scalar words little-endian (`I`/`U` as u32/i32 bits,
+/// `F` as f32) — e.g. a compute kernel's bundled uniform params.
+pub fn pack_scalar_words(words : Array[ScalarWord]) -> BytesView {
+  let bw = @gpu.ByteWriter::new(capacity=words.length() * 4)
+  for w in words {
+    match w {
+      I(v) => bw.put_i32(v)
+      U(v) => bw.put_u32(v)
+      F(v) => bw.put_f32_double(v)
+    }
+  }
+  bw.bytes_view()
 }

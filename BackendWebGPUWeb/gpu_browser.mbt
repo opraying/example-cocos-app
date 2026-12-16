@@ -326,3 +326,12 @@ pub fn create_canvas() -> @JsRuntime.Any {
 pub fn window_size(cb : (Double, Double, Double) -> Unit) -> Unit {
   bw_window_size(cb)
 }
+
+///|
+pub impl @core.TextureHost for GpuBrowser with fn update_uniform_buffer(
+  self,
+  buf,
+  data,
+) {
+  self.core.update_uniform_buffer(buf, data)
+}
