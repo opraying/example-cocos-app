@@ -1249,6 +1249,17 @@ pub fn GpuCore::create_storage_texture(
 /// layout) is created lazily and cached per (WGSL, entry, binding
 /// signature); `bindings` are bound at indices 0, 1, 2, ... in order
 /// and must match the shader's `@group(0)` layout.
+///
+/// WARNING (auto-layout pruning): because the pipeline uses the
+/// backend auto layout, bindings the WGSL does not statically
+/// reference may be pruned from the reflected layout, while the bind
+/// group built here always carries every entry in `bindings`. Keep
+/// every declared resource statically reachable from the entry point
+/// (or pin the layout with an explicit bind group layout) — a pruned
+/// binding surfaces only as a backend validation error at encode
+/// time. `opraying/typegpu`'s `create_compute_pipeline2` derives an
+/// explicit layout from the fn's storage declarations for callers
+/// that need deterministic binding.
 pub fn GpuCore::dispatch_compute(
   self : GpuCore,
   wgsl : String,
