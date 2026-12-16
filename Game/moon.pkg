@@ -10,6 +10,7 @@ import {
   "bobzhang/cocos2d/examples/common",
   "opraying/cocos-app/GpuCore" @core,
   "opraying/typegpu/TypeGpu",
+  "opraying/typegpu/examples",
   "moonbitlang/core/math" @libm,
   "moonbitlang/core/random",
 }

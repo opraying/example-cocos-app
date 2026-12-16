@@ -1,5 +1,5 @@
 ///|
-/// Shader Gallery: TypeGPU effects on a 4x2 grid — seven fragment
+/// Shader Gallery: TypeGPU effects on a 4x3 grid — eleven fragment
 /// shaders sharing the engine vertex entry and the `{ t, phase }`
 /// binding-4 uniform, plus a compute Game-of-Life tile (TypeGPU
 /// compute kernel ping-ponging storage buffers into a storage
@@ -112,7 +112,7 @@ priv struct Tile {
 }
 
 ///|
-pub let gallery_design : @math.Size = { width: 960, height: 640, }
+pub let gallery_design : @math.Size = { width: 960, height: 900, }
 
 ///|
 /// Distortion-revealing test pattern: checker / diagonal stripes /
@@ -179,7 +179,7 @@ pub fn build_shader_gallery(
   )
   let _bg = s.spawn(
     visual=Solid,
-    pos=wv(480, 320),
+    pos=wv(480, 450),
     anchor=wv(0.5, 0.5),
     size=gallery_design,
     color=@math.Color::rgb8(14, 18, 34),
@@ -187,7 +187,7 @@ pub fn build_shader_gallery(
   let _title = title_font.spawn(
     s,
     "Shader Gallery - TypeGPU effects in Cocos",
-    pos=wv(480, 614),
+    pos=wv(480, 876),
     anchor=wv(0.5, 0.5),
     color=@math.Color::rgb8(236, 242, 255),
   )
@@ -218,6 +218,40 @@ pub fn build_shader_gallery(
     #|fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     #|  let src = pixelate_uv(in.uv.x, in.uv.y, u_custom.phase);
     #|  return textureSample(tex, samp, src) * in.color;
+    #|}
+
+  let uv_frag : String =
+    #|@fragment
+    #|fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+    #|  let src = holt_uv_transform(in.uv.x, in.uv.y, 0.0, 0.0, u_custom.t * 45.0, 1.15, 0.5, 0.5, 1.04);
+    #|  return textureSample(tex, samp, src) * in.color;
+    #|}
+  let bulge_frag : String =
+    #|@fragment
+    #|fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+    #|  let src = holt_warp_bulge(in.uv.x, in.uv.y, 0.5, 0.5, sin(u_custom.t * 0.9) * 0.8, 0.55, 1.0, 1.04);
+    #|  return textureSample(tex, samp, src) * in.color;
+    #|}
+  let angular_frag : String =
+    #|@fragment
+    #|fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+    #|  let m = holt_reveal_angular(in.uv.x, in.uv.y, 1.04, 0.5, 0.5, u_custom.phase * 360.0, 0.0);
+    #|  if (m < 0.02) {
+    #|    discard;
+    #|  }
+    #|  let c = textureSample(tex, samp, in.uv) * in.color;
+    #|  return vec4<f32>(c.rgb * (0.35 + 0.65 * m), c.a);
+    #|}
+  let disco_frag : String =
+    #|@fragment
+    #|fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
+    #|  let p = workbench_disco(in.uv.x, in.uv.y, u_custom.t, 1.04);
+    #|  let c1 = vec3<f32>(0.08, 0.04, 0.22);
+    #|  let c2 = vec3<f32>(0.95, 0.30, 0.55);
+    #|  let c3 = vec3<f32>(0.15, 0.85, 0.95);
+    #|  var col = mix(c1, c2, p);
+    #|  col = mix(col, c3, p * p * 0.75);
+    #|  return vec4<f32>(col * in.color.rgb, in.color.a);
     #|}
 
   // --- Game of Life (compute): ping-pong storage buffers rendered
@@ -311,6 +345,18 @@ pub fn build_shader_gallery(
   let h_pixelate = register(
     "gallery-pixelate", pixelate_frag, gallery_shaders_pixelate_uv_gpu_fn,
   )
+  let h_uv = register(
+    "gallery-uv", uv_frag, @examples.holt_uv_transform_holt_uv_transform_gpu_fn,
+  )
+  let h_bulge = register(
+    "gallery-bulge", bulge_frag, @examples.holt_warp_bulge_holt_warp_bulge_gpu_fn,
+  )
+  let h_angular = register(
+    "gallery-angular", angular_frag, @examples.holt_reveal_angular_holt_reveal_angular_gpu_fn,
+  )
+  let h_disco = register(
+    "gallery-disco", disco_frag, @examples.workbench_disco_workbench_disco_gpu_fn,
+  )
   let tiles : Array[Tile] = [
     {
       label: "Cell Dissolve",
@@ -352,6 +398,26 @@ pub fn build_shader_gallery(
       image: @scene.Image(gol_tex, @math.Size(256, 256)),
       shader: None,
     },
+    {
+      label: "UV Transform",
+      image: @scene.Image(tex, @math.Size(256, 256), shader=h_uv),
+      shader: Some(h_uv),
+    },
+    {
+      label: "Bulge Warp",
+      image: @scene.Image(tex, @math.Size(256, 256), shader=h_bulge),
+      shader: Some(h_bulge),
+    },
+    {
+      label: "Angular Reveal",
+      image: @scene.Image(tex, @math.Size(256, 256), shader=h_angular),
+      shader: Some(h_angular),
+    },
+    {
+      label: "Disco",
+      image: @scene.Image(tex, @math.Size(256, 256), shader=h_disco),
+      shader: Some(h_disco),
+    },
   ]
 
   let tile_w = 220.0
@@ -360,7 +426,7 @@ pub fn build_shader_gallery(
     let col = (i % 4).to_double()
     let row = (i / 4).to_double()
     let cx = 126.0 + col * 236.0
-    let cy = 466.0 - row * 276.0
+    let cy = 726.0 - row * 276.0
     let tile = tiles[i]
     let _card = s.spawn(
       visual=Solid,

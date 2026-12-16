@@ -19,7 +19,7 @@ WebGPU (Chrome).
 | Scenes | system font, procedural, transitions | ✅ code-ready |
 | Tile World | `@asset.Assets` (tmj + PNG), system font | ✅ verified on macOS standalone (`--demo tile_world`) |
 | Widgets | stencil masks, NineSlice, Button/ProgressBar, Animate, Parallax, fonts | ✅ verified on macOS standalone (`--demo widgets`) |
-| Shader Gallery | custom shaders (TypeGPU), compute, procedural textures, fonts | ✅ verified on macOS standalone (`--demo shaders`): 7 fragment effects (cell dissolve, radial wipe, ripple/swirl/flag warps, mirror kaleido, pixelate) + compute Game of Life (ping-pong storage buffers → storage texture) |
+| Shader Gallery | custom shaders (TypeGPU), compute, procedural textures, fonts | ✅ verified on macOS standalone (`--demo shaders`): 11 fragment effects (cell dissolve, radial wipe, ripple/swirl/flag/bulge warps, mirror kaleido, pixelate, UV transform, angular reveal, disco) + compute Game of Life (ping-pong storage buffers → storage texture) |
 | Web Demo (Playground) | PNG load, clipping, font | ✅ services exist (`load_texture` both platforms); not yet adapted as a Game entry |
 
 ## Subsystem audit

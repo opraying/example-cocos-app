@@ -59,11 +59,12 @@ Interactivity: click/tap anywhere to launch a rocket; `Esc` quits,
 - The bundled app runs Fireworks in a real AppKit/Metal window:
   additive glow sprites, vertex-color buildings, gradient sky, pixel-font
   hint, timed auto-show — visually equivalent to the upstream JS demo.
-- Shader Gallery (`--demo shaders`): all 8 tiles verified live on
-  macOS standalone — 7 TypeGPU fragment effects (dissolve/radial
-  wipes, ripple/swirl/flag warps, mirror kaleido, pixelate) plus a
-  compute Game of Life (TypeGPU `@compute` kernel, ping-pong storage
-  buffers, storage-texture display), animated from the fixed step.
+- Shader Gallery (`--demo shaders`): all 12 tiles verified live on
+  macOS standalone — 11 TypeGPU fragment effects (dissolve/radial/
+  angular reveals, ripple/swirl/flag/bulge warps, mirror kaleido,
+  pixelate, UV transform, disco) plus a compute Game of Life
+  (TypeGPU `@compute` kernel, ping-pong storage buffers,
+  storage-texture display), animated from the fixed step.
 - Per-frame CPU: ~1–3 ms director tick + ~3–4 ms batch/submit. Frame
   pacing is `CADisplayLink`-driven in both hosts (60–120 Hz target
   range); measured ~49 fps for the standalone binary in a cluttered
