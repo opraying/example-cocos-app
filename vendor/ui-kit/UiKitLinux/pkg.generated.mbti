@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitLinux"
+
+import {
+  "opraying/ui-kit/UiKitSystem",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] adw_action_row(String, subtitle? : String, suffix? : ArrayView[@Ui.ViewNode[Msg, R]], on_press? : Msg, on_click? : () -> Unit, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] adw_preferences_group(String, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] adw_toast_banner(String, action_label? : String, on_action? : Msg, on_click? : () -> Unit, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_button(String, on_press? : Msg, on_click? : () -> Unit, bezel? : @UiKitSystem.SystemBezel, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_check_button(String, checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_drop_down(ArrayView[(String, String)], title? : String, on_select? : (String) -> Msg, on_pick? : (String) -> Unit, disabled? : Bool, width? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_entry(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_password_entry(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_progress_bar(value? : Double, min? : Double, max? : Double, indeterminate? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_scale(value? : Double, min? : Double, max? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_search_entry(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_spin_button(value? : Double, min? : Double, max? : Double, step? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] gtk_switch(checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] header_bar(String, start? : ArrayView[@Ui.ViewNode[Msg, R]], end? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn is_available(String) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

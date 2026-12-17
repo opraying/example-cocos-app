@@ -21,11 +21,12 @@ import {
   "opraying/jni/JniRuntime",
   "opraying/tailwind/TailwindTokens",
   "opraying/fabric/FabricStyle",
-  "opraying/ui-host/UiHostCore",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiGpuView",
-  "opraying/ui-host/UiHost",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiGpuView",
+  "opraying/ui-runtime/UiHost",
 }
 
 supported_targets = "native"

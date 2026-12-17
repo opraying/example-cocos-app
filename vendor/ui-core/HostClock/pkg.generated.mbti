@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/HostClock"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn ms_to_us(Double) -> Int64
+
+// Errors
+
+// Types and methods
+pub struct HostClock {
+  // private fields
+}
+pub fn HostClock::advance_to(Self, Int64) -> Int32
+pub fn HostClock::cancel(Self, TimerId) -> Bool
+pub fn HostClock::drain_completions(Self) -> Int32
+pub fn HostClock::enqueue_completion(Self, () -> Unit) -> Unit
+pub fn HostClock::has_pending_completions(Self) -> Bool
+pub fn HostClock::new(initial_us? : Int64) -> Self
+pub fn HostClock::next_due_us(Self) -> Int64?
+pub fn HostClock::next_wake_ms(Self, Double) -> Double?
+pub fn HostClock::now_ms(Self) -> Double
+pub fn HostClock::now_us(Self) -> Int64
+pub fn HostClock::pending_timer_count(Self) -> Int32
+pub fn HostClock::reset(Self, initial_us? : Int64) -> Unit
+pub fn HostClock::schedule_after(Self, Int64, () -> Unit) -> TimerId
+pub fn HostClock::schedule_every(Self, Int64, () -> Unit) -> TimerId
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub struct TimerId(Int64)
+pub fn TimerId::raw(Self) -> Int64
+
+// Type aliases
+
+// Traits

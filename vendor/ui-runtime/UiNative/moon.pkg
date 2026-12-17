@@ -1,0 +1,24 @@
+import {
+  "opraying/ui/Ui",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiWebView",
+  "opraying/ui-core/UiVideo",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/fabric/Fabric",
+  "opraying/fabric/FabricStyle",
+  "opraying/ui-kit/UiKit",
+  "opraying/ui-kit/UiKitComponents",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitSpec",
+}
+
+import {
+  "opraying/ui/UiTesting",
+  "opraying/ui-kit/UiKit",
+} for "test"
+
+supported_targets = "native+js"

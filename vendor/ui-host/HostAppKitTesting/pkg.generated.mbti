@@ -3,8 +3,8 @@ package "opraying/ui-host/HostAppKitTesting"
 
 import {
   "opraying/ui-host/HostAppKit",
-  "opraying/ui-host/HostTesting",
-  "opraying/ui-host/UiHost",
+  "opraying/ui-runtime/HostTesting",
+  "opraying/ui-runtime/UiHost",
 }
 
 // Values

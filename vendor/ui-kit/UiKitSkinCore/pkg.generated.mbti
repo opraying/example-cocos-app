@@ -1,0 +1,76 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitSkinCore"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+}
+
+// Values
+pub fn base_parts() -> Map[String, String]
+
+pub fn compile_part(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> @Tailwind.CompiledClassList
+
+pub fn default_design() -> @TailwindTokens.DesignSystemSpec
+
+pub fn default_skin() -> Skin
+
+pub fn designs_composed_count() -> Int32
+
+pub fn family_palette(@TailwindTokens.SemanticFamily) -> SkinPalette
+
+pub fn is_required_part_key(String) -> Bool
+
+pub fn palette_from_tokens(@TailwindTokens.DesignSystemSpec) -> SkinPalette
+
+pub fn part_class(@TailwindTokens.DesignSystemSpec, String, extra? : String) -> String
+
+pub fn required_part_keys() -> Array[String]
+
+pub fn resolve_palette(SemanticPalette?) -> SemanticPalette
+
+pub fn skins_constructed_count() -> Int32
+
+pub fn with_base_parts(@TailwindTokens.DesignSystemSpec) -> @TailwindTokens.DesignSystemSpec
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct SemanticPalette {
+  canvas : UInt32
+  surface : UInt32
+  panel : UInt32
+  raised : UInt32
+  label : UInt32
+  muted : UInt32
+  accent : UInt32
+  inactive_accent : UInt32
+  on_accent : UInt32
+  border : UInt32
+  danger : UInt32
+  success : UInt32
+}
+
+pub struct Skin {
+  name : String
+  base : @TailwindTokens.DesignSystemSpec
+  parts : Map[String, String]
+  palette : SkinPalette
+  // private fields
+}
+pub fn Skin::design(Self) -> @TailwindTokens.DesignSystemSpec
+pub fn Skin::new(String, base~ : @TailwindTokens.DesignSystemSpec, parts? : Map[String, String], palette~ : SkinPalette) -> Self
+pub fn Skin::palette_for(Self, Bool) -> SemanticPalette
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SkinPalette {
+  light : SemanticPalette
+  dark : SemanticPalette
+}
+pub fn SkinPalette::for_dark(Self, Bool) -> SemanticPalette
+
+// Type aliases
+
+// Traits

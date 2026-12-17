@@ -12,7 +12,7 @@ test "winui3 c stubs and event dispatch registry are host-safe" {
 
 ///|
 test "WinUI3Surface::define_view and host_ops custom_views signature type-checks" {
-  let register_and_extract : (WinUI3Surface) -> @UiHostCore.HostOps[Int32] = fn(
+  let register_and_extract : (WinUI3Surface) -> @HostDriverCore.HostOps[Int32] = fn(
     surface,
   ) {
     surface.define_view(

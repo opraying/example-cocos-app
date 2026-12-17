@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/host-value/HostValue",
+  "opraying/caps/CapTable" @cap_table,
+  "opraying/caps/CapMount" @cap_mount,
+}
+
+import {
+  "opraying/caps/Window" @window,
+} for "test"
+
+supported_targets = "native+js"

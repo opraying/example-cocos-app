@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/UiNativeCaps"
+
+import {
+  "opraying/caps/CapSession",
+  "opraying/ui-runtime/UiNativeReconciler",
+}
+
+// Values
+pub fn[Node, Model, Msg] attach_cap_session(@UiNativeReconciler.MountedNativeRoot[Node, Model, Msg], @CapSession.CapSession, close_on_dispose? : Bool, bind_wake? : Bool, schedule_main? : (() -> Unit) -> Unit) -> AttachedCapSession[Node, Model, Msg]
+
+// Errors
+
+// Types and methods
+pub struct AttachedCapSession[Node, Model, Msg] {
+  // private fields
+}
+pub fn[Node, Model, Msg] AttachedCapSession::detach(Self[Node, Model, Msg]) -> Unit
+pub fn[Node, Model, Msg] AttachedCapSession::drain(Self[Node, Model, Msg]) -> Unit
+pub fn[Node, Model, Msg] AttachedCapSession::session(Self[Node, Model, Msg]) -> @CapSession.CapSession
+pub fn[Node, Model, Msg] AttachedCapSession::step_frame(Self[Node, Model, Msg]) -> Bool
+
+// Type aliases
+
+// Traits

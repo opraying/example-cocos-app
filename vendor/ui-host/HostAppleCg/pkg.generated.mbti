@@ -5,7 +5,7 @@ import {
   "opraying/objc2/CoreGraphics",
   "opraying/objc2/IOSurface",
   "opraying/objc2/Objc2Runtime",
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
 }
 
 // Values

@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/WindowChrome"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let empty_fields : ChromeFields
+
+pub fn expand_window_chrome(String) -> ChromeFields
+
+pub fn is_titlebar_separator_style_name(String) -> Bool
+
+pub fn is_toolbar_style_name(String) -> Bool
+
+pub fn is_window_chrome_preset(String) -> Bool
+
+pub fn is_window_material_name(String) -> Bool
+
+pub let material_names : Array[String]
+
+pub let preset_names : Array[String]
+
+pub fn resolve_window_chrome(ChromeInput) -> ChromeFields
+
+pub let titlebar_separator_names : Array[String]
+
+pub let toolbar_style_names : Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ChromeFields {
+  titlebar_style : String?
+  window_material : String?
+  sidebar_material : String?
+  content_material : String?
+  trailing_material : String?
+  transparent : Bool?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ChromeInput {
+  window_chrome : String?
+  titlebar_style : String?
+  window_material : String?
+  sidebar_material : String?
+  content_material : String?
+  trailing_material : String?
+  transparent : Bool?
+}
+
+// Type aliases
+
+// Traits

@@ -1,6 +1,6 @@
 import {
   "opraying/cocos-app/UiCore" @core,
-  "opraying/ui-host/UiHost",
+  "opraying/ui-runtime/UiHost" @UiHost,
   "opraying/ui-host/HostUIKit",
   "opraying/objc2/UIKit",
   "opraying/objc2/QuartzCore",

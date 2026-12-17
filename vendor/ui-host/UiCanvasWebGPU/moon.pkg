@@ -4,7 +4,7 @@
 // runs on any @WebGPU executor (wgpu-native, browser navigator.gpu, FakeExecutor).
 import {
   "moonbitlang/core/math",
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
   "opraying/webgpu/WebGPU" @gpu,
 }
 

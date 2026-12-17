@@ -253,12 +253,12 @@ pub let surface_slot : @UiHostCore.SurfaceSlot[AndroidSurface] = @UiHostCore.Sur
 )
 
 ///|
-/// Build a `@UiHostCore.HostOps[Int32]` capability table backed by this
+/// Build a `@HostDriverCore.HostOps[Int32]` capability table backed by this
 /// Android surface.
 pub fn AndroidSurface::host_ops(
   self : AndroidSurface,
-) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(parent, child, anchor) {
@@ -337,11 +337,11 @@ pub fn AndroidSurface::host_ops(
 }
 
 ///|
-/// Install or clear an optional `@UiHostCore.HostMotionOps[Int32]` capability
+/// Install or clear an optional `@HostDriverCore.HostMotionOps[Int32]` capability
 /// table (call inside `mount_activity(..., setup=fn(surface) { ... })` before mount).
 pub fn AndroidSurface::set_motion_ops(
   self : AndroidSurface,
-  motion : @UiHostCore.HostMotionOps[Int32]?,
+  motion : @HostDriverCore.HostMotionOps[Int32]?,
 ) -> Unit {
   self.motion_ops = motion
 }

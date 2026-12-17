@@ -4,10 +4,11 @@ package "opraying/ui-host/HostWinUI3"
 import {
   "moonbitlang/core/json",
   "opraying/tailwind/TailwindTokens",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
   "opraying/win32/Microsoft_UI_Xaml",
   "opraying/win32/Win32Runtime",
 }
@@ -74,7 +75,7 @@ pub fn WinUI3Surface::define_view(Self, String, @UiHostCore.HostCustomViewSpec[I
 pub fn WinUI3Surface::dpi_scale(Self) -> Double
 pub fn WinUI3Surface::frame_clock(Self) -> String
 pub fn WinUI3Surface::has_custom_view(Self, String) -> Bool
-pub fn WinUI3Surface::host_ops(Self) -> @UiHostCore.HostOps[Int32]
+pub fn WinUI3Surface::host_ops(Self) -> @HostDriverCore.HostOps[Int32]
 pub fn WinUI3Surface::is_dark_mode(Self) -> Bool
 pub fn WinUI3Surface::model_frame_of(Self, Int32) -> (Double, Double, Double, Double)?
 pub fn WinUI3Surface::new(@Microsoft_UI_Xaml.IWindow, width? : Double, height? : Double, dark? : Bool) -> Self raise @Win32Runtime.Win32Failure
@@ -84,7 +85,7 @@ pub fn WinUI3Surface::request_frame(Self, (Double) -> Unit) -> Unit
 pub fn WinUI3Surface::reset_presentation_paint(Self, Int32) -> Unit
 pub fn WinUI3Surface::set_appearance(Self, Bool?) -> Unit
 pub fn WinUI3Surface::set_dark_theme(Self, Bool) -> Unit
-pub fn WinUI3Surface::set_motion_ops(Self, @UiHostCore.HostMotionOps[Int32]?) -> Unit
+pub fn WinUI3Surface::set_motion_ops(Self, @HostDriverCore.HostMotionOps[Int32]?) -> Unit
 pub fn WinUI3Surface::set_on_closed(Self, (() -> Unit)?) -> Unit
 pub fn WinUI3Surface::set_presentation_interactive(Self, Int32, Bool) -> Unit
 pub fn WinUI3Surface::set_presentation_opacity(Self, Int32, Double?) -> Unit
@@ -96,7 +97,7 @@ pub fn WinUI3Surface::set_viewport_size(Self, Double, Double) -> Unit
 pub fn WinUI3Surface::snapshot_json(Self) -> @json.Json
 pub fn WinUI3Surface::text_by_testid(Self, String) -> String?
 pub impl @UiHostCore.NativeViewHost for WinUI3Surface
-pub impl @UiHostCore.PresentationHost for WinUI3Surface
+pub impl @HostDriverCore.PresentationHost for WinUI3Surface
 
 // Type aliases
 

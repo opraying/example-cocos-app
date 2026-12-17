@@ -395,7 +395,7 @@ pub struct WinUI3Surface {
   priv mut viewport_w : Double
   priv mut viewport_h : Double
   priv mut dark : Bool
-  priv mut motion_ops : @UiHostCore.HostMotionOps[Int32]?
+  priv mut motion_ops : @HostDriverCore.HostMotionOps[Int32]?
   priv mut device_hub : @UiHostCore.HostDeviceHub?
   priv mut relayout_cb : (() -> Unit)?
   priv mut window_active : Bool
@@ -812,11 +812,11 @@ pub impl @UiHostCore.NativeViewHost for WinUI3Surface with fn custom_view_names(
 }
 
 ///|
-/// Install or clear an optional `@UiHostCore.HostMotionOps[Int32]` capability
+/// Install or clear an optional `@HostDriverCore.HostMotionOps[Int32]` capability
 /// table (call inside `mount_window(..., setup=fn(surface) { ... })` before mount).
 pub fn WinUI3Surface::set_motion_ops(
   self : WinUI3Surface,
-  motion : @UiHostCore.HostMotionOps[Int32]?,
+  motion : @HostDriverCore.HostMotionOps[Int32]?,
 ) -> Unit {
   self.motion_ops = motion
 }

@@ -1,0 +1,89 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/UiNativePlugins"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps-ui/PluginSpec",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapSession",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-runtime/UiKitGuest",
+  "opraying/ui-runtime/UiKitHost",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub let kit_handler_ext : @CapMount.ExtensionTag[(String, @UiKitHost.KitComponentHandler)]
+
+pub fn[H : @UiHostCore.NativeViewHost, Props, Model, Msg, R] prepare_scene_mount(PluginBundle[Int32]?, @Ui.UiComp[Props, Model, Msg, R]) -> PreparedMount[H, Props, Model, Msg, R]
+
+pub fn[H : @UiHostCore.NativeViewHost, Props, Model, Msg, R] try_prepare_mount(PluginBundle[Int32]?, @CapSession.CapSession?, @Ui.UiComp[Props, Model, Msg, R], skip_existing? : Bool) -> Result[PreparedMount[H, Props, Model, Msg, R], PluginError]
+
+pub fn validate_custom_view_name(String, allow_system_override? : Bool) -> Result[Unit, PluginError]
+
+pub fn[Node] with_kit_handler(@PluginSpec.FeaturePlugin[Node], String, @UiKitHost.KitComponentHandler) -> @PluginSpec.FeaturePlugin[Node]
+
+pub fn[Node] with_kit_handlers(@PluginSpec.FeaturePlugin[Node], Array[(String, @UiKitHost.KitComponentHandler)]) -> @PluginSpec.FeaturePlugin[Node]
+
+// Errors
+
+// Types and methods
+pub struct PluginBundle[Node] {
+  // private fields
+}
+pub fn[Node] PluginBundle::add(Self[Node], @PluginSpec.FeaturePlugin[Node]) -> Result[Unit, PluginError]
+pub fn[Node] PluginBundle::build_kit_env(Self[Node], @UiHost.UiHostSession[Node], skin? : @UiKitSkinCore.Skin, strict? : Bool, dark? : Bool, window_active? : Bool) -> Result[@UiKitAuthoring.KitEnv, PluginError]
+pub fn[Node] PluginBundle::cap_namespaces(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::component_specs(Self[Node]) -> Array[@UiKitSpec.ComponentSpec]
+pub fn[Node, T] PluginBundle::extensions(Self[Node], @CapMount.ExtensionTag[T]) -> Array[T]
+pub fn[Node] PluginBundle::guest_kit_options(Self[Node], @UiHost.UiHostSession[Node], skin? : @UiKitSkinCore.Skin, strict? : Bool) -> Result[@UiKitGuest.GuestKitOptions, PluginError]
+pub fn[Node] PluginBundle::install_caps(Self[Node], @CapSession.CapSession, replace? : Bool, skip_existing? : Bool) -> Result[Unit, PluginError]
+pub fn[Node] PluginBundle::install_views(Self[Node], @UiHost.UiHostSession[Node]) -> Unit
+pub fn[H : @UiHostCore.NativeViewHost] PluginBundle::install_views_on_host(Self[Int32], H, @UiHost.UiHostSession[Int32]) -> Unit
+pub fn[Node] PluginBundle::kit_handler_tags(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::napi_addons(Self[Node]) -> Array[@PluginSpec.NapiAddonDecl]
+pub fn[Node] PluginBundle::native_view_names(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::new() -> Self[Node]
+pub fn[Node] PluginBundle::plugin_names(Self[Node]) -> Array[String]
+pub fn[Node] PluginBundle::to_agent_skill_md(Self[Node], title? : String) -> String
+pub fn[Node] PluginBundle::to_host_caps_dts(Self[Node], header? : String) -> String
+pub fn[Node] PluginBundle::to_mbt_js_facades(Self[Node], zero_copy_input_bytes? : Bool) -> Array[(String, String)]
+pub fn[Node] PluginBundle::to_mbt_native_facades(Self[Node]) -> Array[(String, String)]
+pub fn[Node] PluginBundle::to_ts_effect_ui(Self[Node], vocabulary_name? : String) -> String
+pub fn[Node] PluginBundle::to_ts_jsx_ui(Self[Node], jsx_import_from? : String, tree_import_from? : String) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PluginError {
+  InvalidPluginName(String)
+  DuplicatePlugin(String)
+  InvalidCapNamespace(String, String)
+  DuplicateCapNamespace(String)
+  DuplicateTsNamespaceIdent(String, String, String)
+  DuplicateMbtFacadePrefix(String, String, String)
+  ConflictingEventChannel(String, String, String)
+  InvalidNativeViewName(String)
+  DuplicateNativeView(String)
+  InvalidKitHandlerTag(String, @UiKitAuthoring.RegisterError)
+  DuplicateKitHandler(String)
+  CapMountFailed(String, String)
+  KitEnvError(@UiKitAuthoring.RegisterError)
+}
+pub impl Show for PluginError
+
+pub struct PreparedMount[H, Props, Model, Msg, R] {
+  // private fields
+}
+pub fn[H, Props, Model, Msg, R] PreparedMount::bind_device_hub(Self[H, Props, Model, Msg, R], @UiHost.UiHostSession[Int32], hub? : @UiHostCore.HostDeviceHub) -> Unit
+pub fn[H, Props, Model, Msg, R] PreparedMount::comp(Self[H, Props, Model, Msg, R]) -> @Ui.UiComp[Props, Model, Msg, R]
+pub fn[H, Props, Model, Msg, R] PreparedMount::finalize_kit_env(Self[H, Props, Model, Msg, R], @UiHost.UiHostSession[Int32], dark? : Bool, window_active? : Bool) -> Result[Unit, PluginError]
+pub fn[H, Props, Model, Msg, R] PreparedMount::install_views(Self[H, Props, Model, Msg, R], H, @UiHost.UiHostSession[Int32]) -> Unit
+pub fn[H, Props, Model, Msg, R] PreparedMount::set_dark_mode(Self[H, Props, Model, Msg, R], Bool) -> Unit
+pub fn[H, Props, Model, Msg, R] PreparedMount::set_window_active(Self[H, Props, Model, Msg, R], Bool) -> Unit
+
+// Type aliases
+
+// Traits

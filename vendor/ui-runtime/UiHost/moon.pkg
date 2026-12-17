@@ -1,0 +1,18 @@
+import {
+  "moonbitlang/core/env",
+  "opraying/taffy/Taffy",
+  "opraying/taffy/TaffyVirtual",
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/fabric/Fabric",
+  "opraying/fabric/FabricStyle",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+}
+
+import {
+  "opraying/reactive/Reactive",
+  "opraying/ui-runtime/HostTesting",
+} for "test"
+
+supported_targets = "native+js"

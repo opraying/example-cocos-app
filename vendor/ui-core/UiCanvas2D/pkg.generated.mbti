@@ -1,0 +1,160 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/UiCanvas2D"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/ui-core/UiCanvas",
+}
+
+// Values
+pub fn parse_css_font(String) -> CanvasFont?
+
+pub fn parse_css_rgba(String) -> (Double, Double, Double, Double)?
+
+pub fn rgba_to_canvas_css(Double, Double, Double, Double) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CanvasFont {
+  size : Double
+  weight : Int32
+  italic : Bool
+  family : String
+}
+pub fn CanvasFont::default() -> Self
+pub fn CanvasFont::to_css(Self) -> String
+
+pub struct CanvasGradient {
+  x0 : Double
+  y0 : Double
+  x1 : Double
+  y1 : Double
+  // private fields
+}
+pub fn CanvasGradient::add_color_stop(Self, Double, String) -> Bool
+pub fn CanvasGradient::add_color_stop_rgba(Self, Double, Double, Double, Double, Double) -> Bool
+pub fn CanvasGradient::linear(Double, Double, Double, Double) -> Self
+
+pub struct Context2D {
+  // private fields
+}
+pub fn Context2D::arc(Self, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
+pub fn Context2D::arc_to(Self, Double, Double, Double, Double, Double) -> Unit
+pub fn Context2D::begin_path(Self) -> Unit
+pub fn Context2D::bezier_curve_to(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn Context2D::builder(Self) -> @UiCanvas.DrawBatchBuilder
+pub fn Context2D::clear(Self) -> Unit
+pub fn Context2D::clear_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context2D::clip(Self) -> Unit
+pub fn Context2D::clip_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context2D::close_path(Self) -> Unit
+pub fn Context2D::command_count(Self) -> Int32
+pub fn Context2D::draw_image_rgba(Self, Bytes, Int32, Int32, Double, Double, dw? : Double, dh? : Double, premultiplied? : Bool) -> Bool
+pub fn Context2D::ellipse(Self, Double, Double, Double, Double, Double, Double, Double, counterclockwise? : Bool) -> Unit
+pub fn Context2D::fill(Self, rule? : @UiCanvas.FillRule) -> Unit
+pub fn Context2D::fill_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context2D::fill_style(Self) -> String?
+pub fn Context2D::fill_text(Self, String, Double, Double, max_width? : Double) -> Unit
+pub fn Context2D::font(Self) -> String
+pub fn Context2D::get_transform(Self) -> Transform2D
+pub fn Context2D::global_alpha(Self) -> Double
+pub fn Context2D::line_cap(Self) -> @UiCanvas.LineCap
+pub fn Context2D::line_dash(Self) -> Array[Double]
+pub fn Context2D::line_dash_offset(Self) -> Double
+pub fn Context2D::line_join(Self) -> @UiCanvas.LineJoin
+pub fn Context2D::line_to(Self, Double, Double) -> Unit
+pub fn Context2D::line_width(Self) -> Double
+pub fn Context2D::measure_text(Self, String) -> TextMetrics
+pub fn Context2D::miter_limit(Self) -> Double
+pub fn Context2D::move_to(Self, Double, Double) -> Unit
+pub fn Context2D::new() -> Self
+pub fn Context2D::put_image_data(Self, Bytes, Int32, Int32, Double, Double, premultiplied? : Bool) -> Bool
+pub fn Context2D::quadratic_curve_to(Self, Double, Double, Double, Double) -> Unit
+pub fn Context2D::rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context2D::reset(Self) -> Unit
+pub fn Context2D::reset_transform(Self) -> Unit
+pub fn Context2D::restore(Self) -> Unit
+pub fn Context2D::rotate(Self, Double) -> Unit
+pub fn Context2D::round_rect(Self, Double, Double, Double, Double, Array[Double]) -> Unit
+pub fn Context2D::save(Self) -> Unit
+pub fn Context2D::scale(Self, Double, Double) -> Unit
+pub fn Context2D::set_fill_gradient(Self, CanvasGradient) -> Unit
+pub fn Context2D::set_fill_rgba(Self, Double, Double, Double, a? : Double) -> Unit
+pub fn Context2D::set_fill_style(Self, String) -> Bool
+pub fn Context2D::set_font(Self, String) -> Bool
+pub fn Context2D::set_font_px(Self, Double, weight? : Int32) -> Unit
+pub fn Context2D::set_global_alpha(Self, Double) -> Unit
+pub fn Context2D::set_line_cap(Self, @UiCanvas.LineCap) -> Unit
+pub fn Context2D::set_line_dash(Self, Array[Double]) -> Unit
+pub fn Context2D::set_line_dash_offset(Self, Double) -> Unit
+pub fn Context2D::set_line_join(Self, @UiCanvas.LineJoin) -> Unit
+pub fn Context2D::set_line_width(Self, Double) -> Unit
+pub fn Context2D::set_miter_limit(Self, Double) -> Unit
+pub fn Context2D::set_stroke_gradient(Self, CanvasGradient) -> Unit
+pub fn Context2D::set_stroke_rgba(Self, Double, Double, Double, a? : Double) -> Unit
+pub fn Context2D::set_stroke_style(Self, String) -> Bool
+pub fn Context2D::set_text_align(Self, TextAlign) -> Unit
+pub fn Context2D::set_text_baseline(Self, TextBaseline) -> Unit
+pub fn Context2D::set_transform(Self, Transform2D) -> Unit
+pub fn Context2D::stroke(Self) -> Unit
+pub fn Context2D::stroke_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn Context2D::stroke_style(Self) -> String?
+pub fn Context2D::stroke_text(Self, String, Double, Double, max_width? : Double) -> Unit
+pub fn Context2D::text_align(Self) -> TextAlign
+pub fn Context2D::text_baseline(Self) -> TextBaseline
+pub fn Context2D::to_bytes(Self) -> Bytes
+pub fn Context2D::transform(Self, Transform2D) -> Unit
+pub fn Context2D::translate(Self, Double, Double) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextAlign {
+  Start
+  End
+  Left
+  Right
+  Center
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextBaseline {
+  Alphabetic
+  Top
+  Hanging
+  Middle
+  Ideographic
+  Bottom
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextMetrics {
+  width : Double
+  actual_bounding_box_left : Double
+  actual_bounding_box_right : Double
+  font_bounding_box_ascent : Double
+  font_bounding_box_descent : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Transform2D {
+  a : Double
+  b : Double
+  c : Double
+  d : Double
+  e : Double
+  f : Double
+}
+pub fn Transform2D::apply(Self, Double, Double) -> (Double, Double)
+pub fn Transform2D::decompose(Self) -> (Double, Double, Double, Double, Double, Double)
+pub fn Transform2D::identity() -> Self
+pub fn Transform2D::invert(Self) -> Self?
+pub fn Transform2D::is_identity(Self) -> Bool
+pub fn Transform2D::multiply(Self, Self) -> Self
+pub fn Transform2D::rotation(Double) -> Self
+pub fn Transform2D::scaling(Double, Double) -> Self
+pub fn Transform2D::translation(Double, Double) -> Self
+
+// Type aliases
+
+// Traits

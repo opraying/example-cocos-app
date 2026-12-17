@@ -1,0 +1,105 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Push"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum LocalNotifyTrigger {
+  AfterSeconds(Int64, Bool)
+  CalendarMatch(Int32?, Int32?, Int32?, Int32?, Int32?, Int32?, Bool)
+}
+pub fn LocalNotifyTrigger::repeats(Self) -> Bool
+pub fn LocalNotifyTrigger::validate(Self) -> Result[Unit, String]
+
+pub struct MemoryPushDriver {
+  // private fields
+}
+pub fn MemoryPushDriver::channel_count(Self) -> Int32
+pub fn MemoryPushDriver::delivered_count(Self) -> Int32
+pub fn MemoryPushDriver::new(supported? : Bool, token? : String) -> Self
+pub fn MemoryPushDriver::scheduled_count(Self) -> Int32
+pub fn MemoryPushDriver::set_token(Self, String) -> Unit
+pub fn MemoryPushDriver::simulate_incoming(Self, PushMessage) -> Unit
+pub fn MemoryPushDriver::simulate_reboot(Self) -> Int32
+pub fn MemoryPushDriver::simulate_scheduled_fire(Self, String) -> PushMessage?
+pub impl PushDriver for MemoryPushDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PushChannelImportance {
+  Low
+  Default
+  High
+}
+pub fn PushChannelImportance::equal(Self, Self) -> Bool
+pub fn PushChannelImportance::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PushChannelSpec {
+  id : String
+  name : String
+  description : String
+  importance : PushChannelImportance
+}
+pub fn PushChannelSpec::equal(Self, Self) -> Bool
+pub fn PushChannelSpec::not_equal(Self, Self) -> Bool
+
+pub struct PushHost {
+  // private fields
+}
+pub fn PushHost::cancel_all_scheduled(Self) -> Int32
+pub fn PushHost::cancel_scheduled(Self, String) -> Bool
+pub fn PushHost::deliver_local(Self, PushMessage) -> Bool
+pub fn PushHost::is_supported(Self) -> Bool
+pub fn PushHost::list_pending_scheduled(Self) -> Array[ScheduledNotificationSpec]
+pub fn[D : PushDriver] PushHost::new(D) -> Self
+pub fn PushHost::new_dyn(&PushDriver) -> Self
+pub fn PushHost::on_message(Self, (PushMessage) -> Unit) -> Unit
+pub fn PushHost::register_channel(Self, PushChannelSpec) -> Bool
+pub fn PushHost::request_token(Self, (Result[String, String]) -> Unit) -> Unit
+pub fn PushHost::schedule_local(Self, ScheduledNotificationSpec) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PushMessage {
+  id : String
+  channel_id : String
+  title : String
+  body : String
+  payload_json : String
+}
+pub fn PushMessage::equal(Self, Self) -> Bool
+pub fn PushMessage::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScheduledNotificationSpec {
+  id : String
+  title : String
+  body : String
+  sound_name : String?
+  badge : Int32?
+  payload_json : String
+  persist_across_reboot : Bool
+  trigger : LocalNotifyTrigger
+}
+pub fn ScheduledNotificationSpec::new(String, String, String, LocalNotifyTrigger, sound_name? : String?, badge? : Int32?, payload_json? : String, persist_across_reboot? : Bool) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait PushDriver {
+  fn is_supported(Self) -> Bool
+  fn register_channel(Self, PushChannelSpec) -> Bool
+  fn request_token(Self, (Result[String, String]) -> Unit) -> Unit
+  fn on_message(Self, (PushMessage) -> Unit) -> Unit
+  fn deliver_local(Self, PushMessage) -> Bool
+  fn schedule_local(Self, ScheduledNotificationSpec) -> Result[Unit, String] = _
+  fn cancel_scheduled(Self, String) -> Bool = _
+  fn cancel_all_scheduled(Self) -> Int32 = _
+  fn list_pending_scheduled(Self) -> Array[ScheduledNotificationSpec] = _
+}

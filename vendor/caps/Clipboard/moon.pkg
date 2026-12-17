@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "opraying/host-value/HostValue",
+  "opraying/caps/CapTable" @cap_table,
+  "opraying/caps/CapMount" @cap_mount,
+}
+
+import {
+  "opraying/caps/Clipboard" @clipboard,
+} for "test"
+
+supported_targets = "native+js"

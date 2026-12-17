@@ -10,11 +10,12 @@ import {
   "opraying/linux/PangoCairo",
   "opraying/tailwind/TailwindTokens",
   "opraying/fabric/FabricStyle",
-  "opraying/ui-host/UiHostCore",
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiGpuView",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiGpuView",
 }
 
 import {

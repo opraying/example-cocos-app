@@ -5,9 +5,9 @@ import {
   "opraying/motion/Motion",
   "opraying/motion/MotionWidget",
   "opraying/motion/examples/MotionExamples",
-  "opraying/ui-native/UiNative",
+  "opraying/ui-runtime/UiNative",
   "opraying/ui-native/UiNativeDom",
-  "opraying/ui-native/UiNativeReconciler",
+  "opraying/ui-runtime/UiNativeReconciler",
   "opraying/ui-native/examples/notebook/app",
   "opraying/ui-native/UiMotionDom",
 }

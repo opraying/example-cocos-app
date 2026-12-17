@@ -1,0 +1,8 @@
+// Engine-neutral guest UI contract (`GuestUi`, `GuestEvent`, `ComponentHost`)
+// and pure kernel lowering helpers (`native+js`, zero `UiHost` coupling).
+import {
+  "opraying/host-value/HostValue",
+  "opraying/ui-core/UiHostCore",
+}
+
+supported_targets = "native+js"

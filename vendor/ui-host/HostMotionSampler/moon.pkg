@@ -3,14 +3,15 @@ import {
   "opraying/motion/MotionCurve",
   "opraying/motion/MotionLower",
   "opraying/motion/MotionUi",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
   "opraying/ui-host/HostMotionCommon",
   "opraying/taffy/Taffy",
 }
 
 import {
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/HostTesting",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-runtime/HostTesting",
 } for "test"
 
 supported_targets = "native+js"

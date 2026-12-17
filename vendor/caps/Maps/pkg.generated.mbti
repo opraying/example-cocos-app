@@ -1,0 +1,131 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Maps"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn cluster_map_markers(Array[MapMarker], Double, Double) -> Array[MarkerCluster]
+
+pub fn lat_lng_to_world_px(Double, Double, Double) -> (Double, Double)
+
+pub fn map_distance_m(Double, Double, Double, Double) -> Double
+
+pub fn validate_map_markers(Array[MapMarker]) -> Result[Unit, String]
+
+pub fn validate_map_shapes(Array[MapShape]) -> Result[Unit, String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CarManeuver {
+  Straight
+  TurnLeft
+  TurnRight
+  SlightLeft
+  SlightRight
+  UTurn
+  Roundabout
+  Arrive
+}
+pub fn CarManeuver::code(Self) -> String
+pub fn CarManeuver::parse(String) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CarNavState {
+  active : Bool
+  destination_title : String
+  eta_seconds : Int64
+  remaining_distance_m : Double
+  current_step : CarNavStep?
+  next_step : CarNavStep?
+}
+pub fn CarNavState::inactive() -> Self
+pub fn CarNavState::validate(Self) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CarNavStep {
+  instruction : String
+  road_name : String?
+  maneuver : CarManeuver
+  distance_m : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MapCamera {
+  lat : Double
+  lng : Double
+  zoom : Double
+  bearing : Double
+  pitch : Double
+}
+pub fn MapCamera::new(Double, Double, zoom? : Double, bearing? : Double, pitch? : Double) -> Self
+pub fn MapCamera::normalize(Self) -> Result[Self, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MapMarker {
+  id : String
+  lat : Double
+  lng : Double
+  title : String
+  subtitle : String?
+  cluster_group : String?
+  draggable : Bool
+}
+pub fn MapMarker::new(String, Double, Double, title? : String, subtitle? : String?, cluster_group? : String?, draggable? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MapShape {
+  Polyline(String, Array[(Double, Double)], String, Double)
+  Polygon(String, Array[(Double, Double)], String, String)
+  Circle(String, Double, Double, Double, String, String)
+}
+
+pub struct MapsHost(&MapsDriver)
+pub fn MapsHost::clusters(Self, radius_px? : Double, zoom? : Double) -> Array[MarkerCluster]
+pub fn MapsHost::dispatch_op(Self, String) -> String
+pub fn MapsHost::get_camera(Self) -> MapCamera?
+pub fn MapsHost::get_markers(Self) -> Array[MapMarker]
+pub fn MapsHost::is_available(Self) -> Bool
+pub fn MapsHost::is_car_connected(Self) -> Bool
+pub fn[D : MapsDriver] MapsHost::new(D) -> Self
+pub fn MapsHost::new_dyn(&MapsDriver) -> Self
+pub fn MapsHost::set_camera(Self, MapCamera) -> Result[Unit, String]
+pub fn MapsHost::set_markers(Self, Array[MapMarker]) -> Result[Unit, String]
+pub fn MapsHost::set_shapes(Self, Array[MapShape]) -> Result[Unit, String]
+pub fn MapsHost::update_car_navigation(Self, CarNavState) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MarkerCluster {
+  center_lat : Double
+  center_lng : Double
+  marker_ids : Array[String]
+  count : Int32
+}
+
+pub struct MemoryMapsDriver {
+  // private fields
+}
+pub fn MemoryMapsDriver::car_navigation(Self) -> CarNavState?
+pub fn MemoryMapsDriver::car_update_count(Self) -> Int32
+pub fn MemoryMapsDriver::new(available? : Bool, car_connected? : Bool) -> Self
+pub fn MemoryMapsDriver::set_available(Self, Bool) -> Unit
+pub fn MemoryMapsDriver::set_car_connected(Self, Bool) -> Unit
+pub fn MemoryMapsDriver::shapes(Self) -> Array[MapShape]
+pub impl MapsDriver for MemoryMapsDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait MapsDriver {
+  fn is_available(Self) -> Bool = _
+  fn set_camera(Self, MapCamera) -> Result[Unit, String] = _
+  fn get_camera(Self) -> MapCamera? = _
+  fn set_markers(Self, Array[MapMarker]) -> Result[Unit, String] = _
+  fn get_markers(Self) -> Array[MapMarker] = _
+  fn set_shapes(Self, Array[MapShape]) -> Result[Unit, String] = _
+  fn is_car_connected(Self) -> Bool = _
+  fn update_car_navigation(Self, CarNavState) -> Result[Unit, String] = _
+}

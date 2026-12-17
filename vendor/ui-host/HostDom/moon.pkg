@@ -4,13 +4,14 @@ import {
   "opraying/taffy/Taffy",
   "opraying/tailwind/TailwindTokens",
   "opraying/fabric/FabricStyle",
-  "opraying/ui-host/UiHostCore",
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiGpuView",
-  "opraying/ui-host/UiWebView",
-  "opraying/ui-host/UiVideo",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiGpuView",
+  "opraying/ui-core/UiWebView",
+  "opraying/ui-core/UiVideo",
 }
 
 supported_targets = "js"

@@ -1,0 +1,111 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Analytics"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn build_ga4_mp_payload_json(String, String?, Array[(String, String)], Array[AnalyticsEvent]) -> String
+
+pub fn validate_analytics_event(AnalyticsEvent) -> Result[Unit, String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AnalyticsConsent {
+  analytics_storage : ConsentState
+  ad_storage : ConsentState
+  ad_user_data : ConsentState
+  ad_personalization : ConsentState
+}
+pub fn AnalyticsConsent::all_denied() -> Self
+pub fn AnalyticsConsent::all_granted() -> Self
+pub fn AnalyticsConsent::new(analytics_storage? : ConsentState, ad_storage? : ConsentState, ad_user_data? : ConsentState, ad_personalization? : ConsentState) -> Self
+pub fn AnalyticsConsent::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnalyticsEvent {
+  name : String
+  params : Array[(String, AnalyticsParamValue)]
+  items : Array[AnalyticsItem]
+  timestamp_ms : Int64
+}
+pub fn AnalyticsEvent::new(String, params? : Array[(String, AnalyticsParamValue)], items? : Array[AnalyticsItem], timestamp_ms? : Int64) -> Self
+
+pub struct AnalyticsHost(&AnalyticsDriver)
+pub fn AnalyticsHost::app_instance_id(Self) -> String?
+pub fn AnalyticsHost::consent(Self) -> AnalyticsConsent
+pub fn AnalyticsHost::dispatch_op(Self, String, String) -> String
+pub fn AnalyticsHost::flush_ga4_payload(Self) -> Result[String, String]
+pub fn AnalyticsHost::is_enabled(Self) -> Bool
+pub fn AnalyticsHost::log_event(Self, AnalyticsEvent) -> Result[Unit, String]
+pub fn AnalyticsHost::log_screen(Self, String, screen_class? : String?, timestamp_ms? : Int64) -> Result[Unit, String]
+pub fn[D : AnalyticsDriver] AnalyticsHost::new(D) -> Self
+pub fn AnalyticsHost::new_dyn(&AnalyticsDriver) -> Self
+pub fn AnalyticsHost::reset(Self) -> Bool
+pub fn AnalyticsHost::set_consent(Self, AnalyticsConsent) -> Bool
+pub fn AnalyticsHost::set_default_param(Self, String, AnalyticsParamValue?) -> Bool
+pub fn AnalyticsHost::set_enabled(Self, Bool) -> Bool
+pub fn AnalyticsHost::set_user_id(Self, String?) -> Bool
+pub fn AnalyticsHost::set_user_property(Self, String, String?) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnalyticsItem {
+  item_id : String
+  item_name : String
+  item_category : String?
+  price : Double?
+  quantity : Int32
+  currency : String?
+}
+pub fn AnalyticsItem::new(String, String, item_category? : String?, price? : Double?, quantity? : Int32, currency? : String?) -> Self
+pub fn AnalyticsItem::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AnalyticsParamValue {
+  Str(String)
+  Int(Int64)
+  Float(Double)
+  Bool(Bool)
+}
+pub fn AnalyticsParamValue::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConsentState {
+  Granted
+  Denied
+}
+pub fn ConsentState::from_wire_name(String) -> Self?
+pub fn ConsentState::wire_name(Self) -> String
+
+pub struct MemoryAnalyticsDriver {
+  // private fields
+}
+pub fn MemoryAnalyticsDriver::default_params(Self) -> Array[(String, AnalyticsParamValue)]
+pub fn MemoryAnalyticsDriver::new(app_instance_id? : String, enabled? : Bool, consent? : AnalyticsConsent) -> Self
+pub fn MemoryAnalyticsDriver::pending_events(Self) -> Array[AnalyticsEvent]
+pub fn MemoryAnalyticsDriver::recorded_events(Self) -> Array[AnalyticsEvent]
+pub fn MemoryAnalyticsDriver::suppressed_event_count(Self) -> Int32
+pub fn MemoryAnalyticsDriver::user_id(Self) -> String?
+pub fn MemoryAnalyticsDriver::user_properties(Self) -> Array[(String, String)]
+pub impl AnalyticsDriver for MemoryAnalyticsDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait AnalyticsDriver {
+  fn log_event(Self, AnalyticsEvent) -> Result[Unit, String] = _
+  fn set_user_id(Self, String?) -> Bool = _
+  fn set_user_property(Self, String, String?) -> Bool = _
+  fn set_default_param(Self, String, AnalyticsParamValue?) -> Bool = _
+  fn set_enabled(Self, Bool) -> Bool = _
+  fn is_enabled(Self) -> Bool = _
+  fn set_consent(Self, AnalyticsConsent) -> Bool = _
+  fn consent(Self) -> AnalyticsConsent = _
+  fn app_instance_id(Self) -> String? = _
+  fn reset(Self) -> Bool = _
+  fn flush_ga4_payload(Self) -> Result[String, String] = _
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every native canvas renderer handles every `UiCanvas.DrawBatchCmd`: a command
+# Every native canvas renderer handles every `UiCanvas.DrawBatchCmd` from `opraying/ui-core`: a command
 # added to the protocol fails here until each host draws it (or names it in an
 # explicit no-op arm), instead of being dropped silently on one platform.
 set -euo pipefail
@@ -17,9 +17,13 @@ renderers=(
 )
 
 # Variant names of `pub(all) enum DrawBatchCmd { ... }`.
-cmds="$(awk '/^pub\(all\) enum DrawBatchCmd \{/{on=1; next} on && /^\}/{exit} on && /^  [A-Z][A-Za-z0-9]*/{sub(/^  /, ""); sub(/[^A-Za-z0-9].*$/, ""); print}' UiCanvas/draw_batch.mbt)"
+canvas_src="UiCanvas/draw_batch.mbt"
+if [[ ! -f "${canvas_src}" && -f "${REPO_ROOT}/../mbt-ui-core/UiCanvas/draw_batch.mbt" ]]; then
+  canvas_src="${REPO_ROOT}/../mbt-ui-core/UiCanvas/draw_batch.mbt"
+fi
+cmds="$(awk '/^pub\(all\) enum DrawBatchCmd \{/{on=1; next} on && /^\}/{exit} on && /^  [A-Z][A-Za-z0-9]*/{sub(/^  /, ""); sub(/[^A-Za-z0-9].*$/, ""); print}' "${canvas_src}")"
 if [[ -z "${cmds}" ]]; then
-  echo "check-canvas-coverage: no DrawBatchCmd variants found in UiCanvas/draw_batch.mbt" >&2
+  echo "check-canvas-coverage: no DrawBatchCmd variants found in ${canvas_src}" >&2
   exit 1
 fi
 

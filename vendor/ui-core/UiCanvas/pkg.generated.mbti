@@ -1,0 +1,307 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/UiCanvas"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/ui-core/UiHostCore",
+}
+
+// Values
+pub const CANVAS_DAMAGE_PROP : String = "damage"
+
+pub const CANVAS_OP_PREFIX : String = "canvas:"
+
+pub const CANVAS_VIEW_NAME : String = "canvas"
+
+pub const DRAW_BATCH_MAGIC_0 : Byte = b'H'
+
+pub const DRAW_BATCH_MAGIC_1 : Byte = b'D'
+
+pub const DRAW_BATCH_MAGIC_2 : Byte = b'B'
+
+pub const DRAW_BATCH_MAGIC_3 : Byte = b'1'
+
+pub const DRAW_BATCH_OP_CLEAR_RECT : Byte = b'\x09'
+
+pub const DRAW_BATCH_OP_CLIP_RECT : Byte = b'\x07'
+
+pub const DRAW_BATCH_OP_CLIP_ROUND_RECT : Byte = b'\x08'
+
+pub const DRAW_BATCH_OP_DRAW_ARC : Byte = b'\x17'
+
+pub const DRAW_BATCH_OP_DRAW_BITMAP_RGBA : Byte = b'\x19'
+
+pub const DRAW_BATCH_OP_DRAW_LINE : Byte = b'\x14'
+
+pub const DRAW_BATCH_OP_DRAW_TEXT : Byte = b'\x18'
+
+pub const DRAW_BATCH_OP_FILL_BAND : Byte = b'\x1C'
+
+pub const DRAW_BATCH_OP_FILL_CIRCLE : Byte = b'\x15'
+
+pub const DRAW_BATCH_OP_FILL_PATH : Byte = b'\x1A'
+
+pub const DRAW_BATCH_OP_FILL_RECT : Byte = b'\x10'
+
+pub const DRAW_BATCH_OP_FILL_ROUND_RECT : Byte = b'\x12'
+
+pub const DRAW_BATCH_OP_RESTORE : Byte = b'\x02'
+
+pub const DRAW_BATCH_OP_ROTATE : Byte = b'\x05'
+
+pub const DRAW_BATCH_OP_SAVE : Byte = b'\x01'
+
+pub const DRAW_BATCH_OP_SCALE : Byte = b'\x04'
+
+pub const DRAW_BATCH_OP_SET_ALPHA : Byte = b'\x06'
+
+pub const DRAW_BATCH_OP_STROKE_CIRCLE : Byte = b'\x16'
+
+pub const DRAW_BATCH_OP_STROKE_PATH : Byte = b'\x1B'
+
+pub const DRAW_BATCH_OP_STROKE_RECT : Byte = b'\x11'
+
+pub const DRAW_BATCH_OP_STROKE_ROUND_RECT : Byte = b'\x13'
+
+pub const DRAW_BATCH_OP_TRANSLATE : Byte = b'\x03'
+
+pub fn band_path(Double, Double, ArrayView[Double], ArrayView[Double]) -> Array[PathVerb]
+
+pub fn canvas_damage_decode(String) -> CanvasDamage?
+
+pub fn canvas_effective_size(Double, Double, Double, Double) -> (Double, Double)
+
+pub fn canvas_info_json(String, Int32) -> String
+
+pub fn canvas_placeholder_spec(backend~ : String, label~ : String, create_label~ : (String) -> Int32, destroy_node~ : (Int32) -> Unit) -> @UiHostCore.HostCustomViewSpec[Int32]
+
+pub fn canvas_stats_json(String, Double, Double, Double, Int32, Int32) -> String
+
+pub fn canvas_stats_size(String) -> (Double, Double)?
+
+pub fn draw_batch_decode(Bytes) -> Array[DrawBatchCmd]?
+
+pub fn draw_batch_is_empty(Bytes) -> Bool
+
+pub fn draw_batch_is_hdb1(Bytes) -> Bool
+
+pub fn draw_batch_is_visually_empty(Bytes) -> Bool
+
+pub fn estimate_text_advance(String, Double, weight? : Int32) -> Double
+
+pub fn flatten_path(ArrayView[PathVerb], tolerance? : Double) -> Array[(Array[Double], Bool)]
+
+pub fn has_text_measurer() -> Bool
+
+pub fn install_text_measurer(((String, Double, Int32) -> Double)?) -> Unit
+
+pub fn lower_draw_batch(Array[DrawBatchCmd]) -> Array[DrawBatchCmd]
+
+pub fn lower_fill_path(ArrayView[PathVerb], FillRule, CanvasPaint, Array[DrawBatchCmd]) -> Unit
+
+pub fn lower_stroke_path(ArrayView[PathVerb], StrokeStyle, CanvasPaint, Array[DrawBatchCmd]) -> Unit
+
+pub fn measure_text_advance(String, Double, weight? : Int32) -> Double
+
+pub fn path_monotone(ArrayView[Double], ArrayView[Double]) -> Array[PathVerb]
+
+pub fn path_polyline(ArrayView[Double], ArrayView[Double], closed? : Bool) -> Array[PathVerb]
+
+pub fn text_align_left(TextAlign, Double, Double) -> Double
+
+// Errors
+
+// Types and methods
+pub struct BoxCanvasText {
+}
+pub fn BoxCanvasText::new() -> Self
+pub impl CanvasTextRasterizer for BoxCanvasText
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CanvasDamage {
+  frame : Int64
+  base : Int64?
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+pub fn CanvasDamage::encode(Self) -> String
+pub fn CanvasDamage::full(Int64) -> Self
+pub fn CanvasDamage::partial(Int64, Int64, Double, Double, Double, Double) -> Self
+pub fn CanvasDamage::repaint_rect(Self, Int64?, Double, Int32, Int32) -> (Int32, Int32, Int32, Int32)?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CanvasGlyph {
+  id : UInt32
+  x : Double
+  y : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CanvasGlyphGrid {
+  step_px : Double
+  round : Bool
+}
+pub fn CanvasGlyphGrid::quarter_pixel() -> Self
+pub fn CanvasGlyphGrid::snap(Self, Double) -> (Double, Double)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CanvasGlyphMask {
+  width : Int32
+  height : Int32
+  left : Int32
+  top : Int32
+  coverage : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CanvasPaint {
+  Solid(Double, Double, Double, Double)
+  LinearGradient(Double, Double, Double, Double, Array[GradientStop])
+}
+pub fn CanvasPaint::color_at(Self, Double, Double) -> (Double, Double, Double, Double)
+pub fn CanvasPaint::rgb(UInt32, alpha? : Double) -> Self
+
+pub struct CanvasRunTable {
+  // private fields
+}
+pub fn CanvasRunTable::begin_frame(Self) -> Int32
+pub fn CanvasRunTable::get(Self, UInt32) -> String?
+pub fn CanvasRunTable::length(Self) -> Int32
+pub fn CanvasRunTable::new(max_runs? : Int32) -> Self
+pub fn CanvasRunTable::shape(Self, String) -> Array[CanvasGlyph]
+
+pub struct DrawBatchBuilder {
+  // private fields
+}
+pub fn DrawBatchBuilder::byte_length(Self) -> Int32
+pub fn DrawBatchBuilder::clear(Self) -> Unit
+pub fn DrawBatchBuilder::clear_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn DrawBatchBuilder::clip_rect(Self, Double, Double, Double, Double) -> Unit
+pub fn DrawBatchBuilder::clip_round_rect(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn DrawBatchBuilder::draw_arc(Self, Double, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double, stroke? : Bool, counterclockwise? : Bool) -> Unit
+pub fn DrawBatchBuilder::draw_bitmap_rgba(Self, Double, Double, Double, Double, Int32, Int32, Bytes, alpha? : Double, premultiplied? : Bool) -> Bool
+pub fn DrawBatchBuilder::draw_line(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::draw_text(Self, String, Double, Double, Double, Double, Double, Double, a? : Double, font_weight? : Int32, align? : TextAlign) -> Unit
+pub fn DrawBatchBuilder::fill_band(Self, Double, Double, ArrayView[Double], ArrayView[Double], CanvasPaint) -> Unit
+pub fn DrawBatchBuilder::fill_circle(Self, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::fill_path(Self, ArrayView[PathVerb], CanvasPaint, rule? : FillRule) -> Unit
+pub fn DrawBatchBuilder::fill_rect(Self, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::fill_round_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::is_empty(Self) -> Bool
+pub fn DrawBatchBuilder::len(Self) -> Int32
+pub fn DrawBatchBuilder::new(capacity? : Int32) -> Self
+pub fn DrawBatchBuilder::push_cmd(Self, DrawBatchCmd) -> Unit
+pub fn DrawBatchBuilder::restore(Self) -> Unit
+pub fn DrawBatchBuilder::rotate(Self, Double) -> Unit
+pub fn DrawBatchBuilder::save(Self) -> Unit
+pub fn DrawBatchBuilder::scale(Self, Double, Double) -> Unit
+pub fn DrawBatchBuilder::set_alpha(Self, Double) -> Unit
+pub fn DrawBatchBuilder::stroke_circle(Self, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::stroke_path(Self, ArrayView[PathVerb], StrokeStyle, CanvasPaint) -> Unit
+pub fn DrawBatchBuilder::stroke_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::stroke_round_rect(Self, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, a? : Double) -> Unit
+pub fn DrawBatchBuilder::to_bytes(Self) -> Bytes
+pub fn DrawBatchBuilder::translate(Self, Double, Double) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DrawBatchCmd {
+  Save
+  Restore
+  Translate(Double, Double)
+  Scale(Double, Double)
+  Rotate(Double)
+  SetAlpha(Double)
+  ClipRect(Double, Double, Double, Double)
+  ClipRoundRect(Double, Double, Double, Double, Double, Double)
+  ClearRect(Double, Double, Double, Double)
+  FillRect(Double, Double, Double, Double, Double, Double, Double, Double)
+  StrokeRect(Double, Double, Double, Double, Double, Double, Double, Double, Double)
+  FillRoundRect(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double)
+  StrokeRoundRect(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double)
+  DrawLine(Double, Double, Double, Double, Double, Double, Double, Double, Double)
+  FillCircle(Double, Double, Double, Double, Double, Double, Double)
+  StrokeCircle(Double, Double, Double, Double, Double, Double, Double, Double)
+  DrawArc(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Bool, Bool)
+  DrawText(String, Double, Double, Double, Int32, TextAlign, Double, Double, Double, Double)
+  DrawBitmapRgba(Double, Double, Double, Double, Int32, Int32, Bytes, Double, Bool)
+  FillPath(Array[PathVerb], FillRule, CanvasPaint)
+  StrokePath(Array[PathVerb], StrokeStyle, CanvasPaint)
+  FillBand(Double, Double, Array[Double], Array[Double], CanvasPaint)
+}
+pub fn DrawBatchCmd::equal(Self, Self) -> Bool
+pub fn DrawBatchCmd::not_equal(Self, Self) -> Bool
+pub fn DrawBatchCmd::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FillRule {
+  NonZero
+  EvenOdd
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GradientStop {
+  offset : Double
+  r : Double
+  g : Double
+  b : Double
+  a : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LineCap {
+  Butt
+  Round
+  Square
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LineJoin {
+  Miter
+  Round
+  Bevel
+}
+
+pub struct NoCanvasText {
+}
+pub fn NoCanvasText::new() -> Self
+pub impl CanvasTextRasterizer for NoCanvasText
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PathVerb {
+  MoveTo(Double, Double)
+  LineTo(Double, Double)
+  QuadTo(Double, Double, Double, Double)
+  CubicTo(Double, Double, Double, Double, Double, Double)
+  Close
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StrokeStyle {
+  width : Double
+  cap : LineCap
+  join : LineJoin
+  miter_limit : Double
+  dash : Array[Double]
+  dash_offset : Double
+}
+pub fn StrokeStyle::new(Double, cap? : LineCap, join? : LineJoin, miter_limit? : Double, dash? : Array[Double], dash_offset? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextAlign {
+  Left
+  Center
+  Right
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait CanvasTextRasterizer {
+  fn shape_text(Self, String, Double, Int32) -> Array[CanvasGlyph]
+  fn rasterize_glyph(Self, UInt32, Double, Int32, Double, Double) -> CanvasGlyphMask?
+  fn text_backend_name(Self) -> String = _
+  fn glyph_grid(Self, Double, Int32, Double) -> CanvasGlyphGrid = _
+  fn begin_text_frame(Self) -> Int32 = _
+}

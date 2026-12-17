@@ -101,3 +101,46 @@ test "HostAppKit 2D Canvas plugin renders HDB1 onto CALayer and supports readbac
   session.dispose()
   surface.close()
 }
+
+///|
+test "HostAppKit canvas emits Custom resize on frame size change only" {
+  let surface = @HostAppKit.AppKitSurface::new_headless(
+    width=360.0,
+    height=300.0,
+  )
+  let session = @UiHost.UiHostSession::new(surface.host_ops())
+  @HostAppKit.register_canvas_view(surface, session)
+
+  let resize_events : Array[String] = []
+  let _ = session.add_global_event_sink(fn(id, ev) {
+    match ev {
+      Custom("resize", [Num(w), Num(h)]) =>
+        resize_events.push("\{id}:\{w}x\{h}")
+      _ => ()
+    }
+  })
+
+  session.begin_batch()
+  let root = session.root_node().id
+  let canvas = session.create_node(Custom("canvas"))
+  session.set_class(canvas, "w-[200px] h-[160px]")
+  session.set_raw_prop(canvas, "resize_enabled", Bool(true))
+  session.set_node_events(canvas, true)
+  session.insert_before(root, canvas)
+  session.end_batch()
+
+  assert_eq(resize_events, ["\{canvas}:200x160"])
+
+  // Second flush with unchanged size emits nothing
+  session.flush()
+  assert_eq(resize_events, ["\{canvas}:200x160"])
+
+  // Canvas resize emits new dimensions
+  session.begin_batch()
+  session.set_class(canvas, "w-[320px] h-[240px]")
+  session.end_batch()
+  assert_eq(resize_events, ["\{canvas}:200x160", "\{canvas}:320x240"])
+
+  session.dispose()
+  surface.close()
+}

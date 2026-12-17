@@ -1,0 +1,82 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Camera"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BarcodeResult {
+  format : String
+  value : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CameraConfig {
+  facing : CameraFacing
+  width : Int32
+  height : Int32
+  torch : Bool
+}
+pub fn CameraConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CameraFacing {
+  Front
+  Back
+  External
+}
+
+pub struct CameraHost {
+  // private fields
+}
+pub fn CameraHost::close_preview(Self, Int32) -> Unit
+pub fn CameraHost::is_supported(Self) -> Bool
+pub fn[D : CameraDriver] CameraHost::new(D) -> Self
+pub fn CameraHost::new_dyn(&CameraDriver) -> Self
+pub fn CameraHost::open_preview(Self, Int32, cfg? : CameraConfig) -> Result[Int32, String]
+pub fn CameraHost::pick_photos(Self, max_count? : Int32) -> Array[PickedMedia]
+pub fn CameraHost::scan_barcodes(Self, Int32) -> Array[BarcodeResult]
+pub fn CameraHost::take_photo(Self, Int32) -> Result[CapturedPhoto, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CapturedPhoto {
+  width : Int32
+  height : Int32
+  mime_type : String
+  bytes : Bytes
+  path : String?
+}
+
+pub struct MemoryCameraDriver {
+  // private fields
+}
+pub fn MemoryCameraDriver::new(supported? : Bool) -> Self
+pub fn MemoryCameraDriver::queue_barcode(Self, String, String) -> Unit
+pub fn MemoryCameraDriver::queue_pick(Self, PickedMedia) -> Unit
+pub impl CameraDriver for MemoryCameraDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PickedMedia {
+  path : String
+  mime_type : String
+  width : Int32
+  height : Int32
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait CameraDriver {
+  fn is_supported(Self) -> Bool
+  fn create_preview(Self, Int32, CameraConfig) -> Result[Int32, String]
+  fn destroy_preview(Self, Int32) -> Unit
+  fn take_photo(Self, Int32) -> Result[CapturedPhoto, String]
+  fn scan_barcodes(Self, Int32) -> Array[BarcodeResult]
+  fn pick_photos(Self, Int32) -> Array[PickedMedia]
+}

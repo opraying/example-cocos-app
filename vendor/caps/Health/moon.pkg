@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/json",
+}
+
+import {
+  "opraying/caps/Health" @health,
+} for "test"
+
+supported_targets = "native+js"

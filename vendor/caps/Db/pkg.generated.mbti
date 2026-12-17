@@ -1,0 +1,267 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Db"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+  "opraying/reactive/Reactive",
+}
+
+// Values
+pub fn amalgamation_c_build_plan(String) -> AmalgamationPlan
+
+pub fn amalgamation_c_flags() -> Array[String]
+
+pub fn check_sql_authorizer(String) -> Result[Unit, String]
+
+pub fn db_cap_mount(driver? : &SqliteDriver?, data_dir? : String?, ensure_dir? : ((String) -> Unit)?) -> @CapMount.CapMount[DbSessionHost]
+
+pub fn db_cap_table() -> @CapTable.CapTable[DbSessionHost]
+
+pub let db_max_open_cursors : Int32
+
+pub let db_max_open_databases : Int32
+
+pub let db_memory_name : String
+
+pub fn enforce_sql_policy(String, policy? : SqlAuthorizerPolicy) -> Unit raise DbError
+
+pub fn extract_mutated_tables(String) -> Array[String]
+
+pub fn run_migrations(&SqliteConn, Array[SqlMigration]) -> Int32 raise DbError
+
+pub fn validate_opfs_db_path(String, String) -> Result[String, String]
+
+pub fn[T] with_savepoint(&SqliteConn, String, () -> T raise DbError) -> T raise DbError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror DbError {
+  OpenFailed(String)
+  PrepareFailed(String)
+  BindFailed(String)
+  StepFailed(String)
+  ConstraintViolation(String)
+  AuthorizerDenied(String)
+  Busy(String)
+  Closed(String)
+  MigrationFailed(Int32, String)
+}
+pub impl Show for DbError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AmalgamationPlan {
+  target_triple : String
+  c_sources : Array[String]
+  cflags : Array[String]
+  system_libs : Array[String]
+  uses_external_sqlite_dylib : Bool
+  notes : String
+}
+
+pub struct DbSessionHost {
+  driver : &SqliteDriver
+  options : OpenOptions
+  dir : String?
+  ensure_dir : ((String) -> Unit)?
+  // private fields
+}
+pub fn DbSessionHost::bridge_last_error(Self) -> String
+pub fn DbSessionHost::cancel(Self, Int32) -> Bool
+pub fn DbSessionHost::close(Self, Int32) -> Unit
+pub fn DbSessionHost::close_all(Self) -> Unit
+pub fn DbSessionHost::completion_driven(Self) -> Bool
+pub fn DbSessionHost::cursor_close(Self, Int32) -> Unit
+pub fn DbSessionHost::cursor_next(Self, Int32) -> String
+pub fn DbSessionHost::cursor_open_with_blobs(Self, Int32, String, String, Bytes) -> Int32
+pub fn DbSessionHost::exec(Self, Int32, String) -> Int32
+pub fn DbSessionHost::last_error(Self, Int32) -> String
+pub fn DbSessionHost::new(&SqliteDriver, dir? : String?, options? : OpenOptions, ensure_dir? : ((String) -> Unit)?) -> Self
+pub fn DbSessionHost::open(Self, String) -> Int32
+pub fn DbSessionHost::pending(Self) -> Int32
+pub fn DbSessionHost::poll(Self) -> Bytes?
+pub fn DbSessionHost::query_with_blobs(Self, Int32, String, String, Bytes) -> String
+pub fn DbSessionHost::ready(Self) -> Bool
+pub fn DbSessionHost::set_key(Self, String) -> Unit
+pub fn DbSessionHost::submit(Self, Int32, Int32, Int32, String, String, blobs? : Bytes) -> Int32
+pub fn DbSessionHost::take_blob_bytes(Self, Int32, Int32) -> Bytes?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DbTarget {
+  NativeAmalgamation(Array[String])
+  WebOpfsWasmSqlite(String)
+}
+
+pub struct DbWatchTracker {
+  // private fields
+}
+pub fn DbWatchTracker::invalidate_all(Self) -> Int32
+pub fn DbWatchTracker::new() -> Self
+pub fn DbWatchTracker::notify_sql(Self, String) -> Int32
+pub fn DbWatchTracker::notify_tables(Self, Array[String]) -> Int32
+pub fn DbWatchTracker::subscribe(Self, Array[String], () -> Unit) -> Int32
+pub fn DbWatchTracker::unsubscribe(Self, Int32) -> Bool
+pub fn DbWatchTracker::version(Self) -> Int32
+pub fn DbWatchTracker::watcher_count(Self) -> Int32
+
+pub(all) struct MemorySqliteDriver {
+  _pad : Int32
+}
+pub fn MemorySqliteDriver::driver_name(Self) -> String
+pub fn MemorySqliteDriver::new() -> Self
+pub fn MemorySqliteDriver::open(Self, String, options~ : OpenOptions) -> &SqliteConn raise DbError
+pub impl SqliteDriver for MemorySqliteDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OpenOptions {
+  read_only : Bool
+  create_if_missing : Bool
+  wal_mode : Bool
+  busy_timeout_ms : Int32
+  target : DbTarget
+}
+pub fn OpenOptions::default() -> Self
+pub fn OpenOptions::web_opfs(String) -> Self
+
+pub struct ReactiveDbConn {
+  conn : &SqliteConn
+  tracker : DbWatchTracker
+  policy : SqlAuthorizerPolicy
+}
+pub fn ReactiveDbConn::close(Self) -> Unit
+pub fn ReactiveDbConn::exec(Self, String) -> Unit raise DbError
+pub fn ReactiveDbConn::exec_reactive(Self, ReactiveTableSignals, String) -> Unit raise DbError
+pub fn ReactiveDbConn::new(&SqliteConn, tracker? : DbWatchTracker, policy? : SqlAuthorizerPolicy) -> Self
+pub fn ReactiveDbConn::query(Self, String, params? : Array[SqlValue]) -> Array[SqlRow] raise DbError
+pub fn ReactiveDbConn::unwatch(Self, Int32) -> Bool
+pub fn ReactiveDbConn::watch(Self, Array[String], () -> Unit) -> Int32
+
+pub struct ReactiveTableSignals {
+  // private fields
+}
+pub fn ReactiveTableSignals::dispose(Self) -> Unit
+pub fn ReactiveTableSignals::invalidate_all(Self) -> Int32
+pub fn ReactiveTableSignals::invalidate_sql(Self, String) -> Int32
+pub fn ReactiveTableSignals::invalidate_tables(Self, Array[String]) -> Int32
+pub fn ReactiveTableSignals::new(@Reactive.Graph) -> Self
+pub fn ReactiveTableSignals::table_signal(Self, String) -> @Reactive.Signal[Int64]
+pub fn[T : Eq] ReactiveTableSignals::watch_lazy(Self, Array[String], () -> T raise) -> @Reactive.LazyMemo[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SqlAuthorizerPolicy {
+  StrictSandbox
+  AllowAll
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SqlMigration {
+  version : Int32
+  name : String
+  up_sql : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SqlRow {
+  columns : Array[String]
+  values : Array[SqlValue]
+}
+pub fn SqlRow::col_index(Self, String) -> Int32?
+pub fn SqlRow::get_blob(Self, Int32) -> Bytes?
+pub fn SqlRow::get_float64(Self, Int32) -> Double?
+pub fn SqlRow::get_int64(Self, Int32) -> Int64?
+pub fn SqlRow::get_text(Self, Int32) -> String?
+pub fn SqlRow::is_null(Self, Int32) -> Bool
+pub fn SqlRow::value(Self, Int32) -> SqlValue?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SqlValue {
+  Null
+  Int64(Int64)
+  Float64(Double)
+  Text(String)
+  Blob(Bytes)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StepResult {
+  Row(SqlRow)
+  Done
+}
+
+pub struct WebOpfsMockConn {
+  resolved_path : String
+  db_name : String
+  on_mutate : ((String, String) -> Unit)?
+  // private fields
+}
+pub fn WebOpfsMockConn::begin_savepoint(Self, String) -> Unit raise DbError
+pub fn WebOpfsMockConn::changes(Self) -> Int32
+pub fn WebOpfsMockConn::close(Self) -> Unit
+pub fn WebOpfsMockConn::exec(Self, String) -> Unit raise DbError
+pub fn WebOpfsMockConn::export_json(Self) -> String
+pub fn WebOpfsMockConn::import_json(Self, String) -> Unit
+pub fn WebOpfsMockConn::last_insert_rowid(Self) -> Int64
+pub fn WebOpfsMockConn::prepare(Self, String) -> &PreparedStmt raise DbError
+pub fn WebOpfsMockConn::release_savepoint(Self, String) -> Unit raise DbError
+pub fn WebOpfsMockConn::rollback_to_savepoint(Self, String) -> Unit raise DbError
+pub fn WebOpfsMockConn::set_user_version(Self, Int32) -> Unit raise DbError
+pub fn WebOpfsMockConn::user_version(Self) -> Int32 raise DbError
+pub impl SqliteConn for WebOpfsMockConn
+
+pub(all) struct WebOpfsMockDriver {
+  origin_scope : String
+  on_mutate : ((String, String) -> Unit)?
+  initial_snapshots : Map[String, String]
+}
+pub fn WebOpfsMockDriver::driver_name(Self) -> String
+pub fn WebOpfsMockDriver::new(String, on_mutate? : ((String, String) -> Unit)?, initial_snapshots? : Map[String, String]) -> Self
+pub fn WebOpfsMockDriver::open(Self, String, options~ : OpenOptions) -> &SqliteConn raise DbError
+pub impl SqliteDriver for WebOpfsMockDriver
+
+pub struct WebOpfsMockStmt {
+  conn : WebOpfsMockConn
+  sql : String
+  bindings : Array[SqlValue]
+  mut cursor : Int32
+  mut cached_rows : Array[SqlRow]?
+  mut finalized : Bool
+}
+pub fn WebOpfsMockStmt::bind(Self, Int32, SqlValue) -> Unit raise DbError
+pub fn WebOpfsMockStmt::bind_all(Self, Array[SqlValue]) -> Unit raise DbError
+pub fn WebOpfsMockStmt::finalize(Self) -> Unit
+pub fn WebOpfsMockStmt::reset(Self) -> Unit raise DbError
+pub fn WebOpfsMockStmt::rows(Self) -> Array[SqlRow] raise DbError
+pub fn WebOpfsMockStmt::step(Self) -> StepResult raise DbError
+pub impl PreparedStmt for WebOpfsMockStmt
+
+// Type aliases
+
+// Traits
+pub(open) trait PreparedStmt {
+  fn bind(Self, Int32, SqlValue) -> Unit raise DbError
+  fn bind_all(Self, Array[SqlValue]) -> Unit raise DbError
+  fn step(Self) -> StepResult raise DbError
+  fn rows(Self) -> Array[SqlRow] raise DbError
+  fn reset(Self) -> Unit raise DbError
+  fn finalize(Self) -> Unit
+}
+
+pub(open) trait SqliteConn {
+  fn prepare(Self, String) -> &PreparedStmt raise DbError
+  fn exec(Self, String) -> Unit raise DbError
+  fn changes(Self) -> Int32
+  fn last_insert_rowid(Self) -> Int64
+  fn begin_savepoint(Self, String) -> Unit raise DbError
+  fn release_savepoint(Self, String) -> Unit raise DbError
+  fn rollback_to_savepoint(Self, String) -> Unit raise DbError
+  fn user_version(Self) -> Int32 raise DbError
+  fn set_user_version(Self, Int32) -> Unit raise DbError
+  fn close(Self) -> Unit
+}
+
+pub(open) trait SqliteDriver {
+  fn open(Self, String, options~ : OpenOptions) -> &SqliteConn raise DbError
+  fn driver_name(Self) -> String
+}

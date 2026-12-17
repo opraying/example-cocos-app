@@ -1145,8 +1145,20 @@ fn sync_field_placeholder(node : AppKitNode) -> Unit {
   match color {
     Some(c) => {
       let ak = get_attr_keys()
-      let keys : Array[@Foundation.NSObject] = [ak.foreground_color]
-      let vals : Array[@Foundation.NSObject] = [c.as_nsobject()]
+      let ps = get_cached_paragraph_style(
+        node.label_align,
+        text_align_code(node.label_align),
+        true,
+        0.0,
+      )
+      let keys : Array[@Foundation.NSObject] = [
+        ak.foreground_color,
+        ak.paragraph_style,
+      ]
+      let vals : Array[@Foundation.NSObject] = [
+        c.as_nsobject(),
+        ps.as_nsobject(),
+      ]
       match tf.as_nscontrol().font() {
         Some(f) => {
           keys.push(ak.font)

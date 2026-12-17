@@ -1158,10 +1158,10 @@ fn AppKitSurface::set_prop_on_node(
           None => ()
         }
       } else if ck == "cursor" {
-        node.prop_cursor_mode = @UiHostCore.parse_cursor_mode(raw)
+        node.prop_cursor_mode = @FabricStyle.parse_cursor_mode(raw)
         sync_appkit_cursor(node)
       } else if ck == "drag_cursor" {
-        node.drag_cursor_mode = @UiHostCore.parse_cursor_mode(raw)
+        node.drag_cursor_mode = @FabricStyle.parse_cursor_mode(raw)
         sync_appkit_cursor(node)
       }
     CustomProp(ck, Bool(b)) =>

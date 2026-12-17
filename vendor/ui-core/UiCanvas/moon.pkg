@@ -1,0 +1,7 @@
+// Platform-neutral HDB1 2D Canvas DrawBatch codec & UIHost canvas protocol constants.
+import {
+  "moonbitlang/core/json",
+  "opraying/ui-core/UiHostCore",
+}
+
+supported_targets = "native+js"

@@ -1,0 +1,105 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Permissions"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn macos_tcc_display_title(DesktopTccKind, macos_26_or_later? : Bool) -> String
+
+pub fn macos_tcc_settings_url(DesktopTccKind) -> String
+
+pub fn macos_tcc_supports_drag_guide(DesktopTccKind) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum DesktopTccKind {
+  Accessibility
+  ScreenRecording
+  InputMonitoring
+  FullDiskAccess
+  AppManagement
+  DeveloperTools
+  Microphone
+  Camera
+  Calendars
+  Reminders
+  Contacts
+  Bluetooth
+  MediaAppleMusic
+  Health
+}
+pub fn DesktopTccKind::to_permission_kind(Self) -> PermissionKind?
+
+pub struct MemoryPermissionDriver {
+  // private fields
+}
+pub fn MemoryPermissionDriver::is_guide_visible(Self) -> Bool
+pub fn MemoryPermissionDriver::last_guide(Self) -> PermissionGuideSpec?
+pub fn MemoryPermissionDriver::new() -> Self
+pub fn MemoryPermissionDriver::set_status(Self, PermissionKind, PermissionStatus) -> Unit
+pub fn MemoryPermissionDriver::set_tcc_status(Self, DesktopTccKind, PermissionStatus) -> Unit
+pub fn MemoryPermissionDriver::settings_open_count(Self) -> Int32
+pub fn MemoryPermissionDriver::tcc_guide_count(Self) -> Int32
+pub impl PermissionDriver for MemoryPermissionDriver
+
+pub struct PermissionFlow {
+  app_name : String
+  // private fields
+}
+pub fn PermissionFlow::check_tcc(Self, DesktopTccKind) -> PermissionStatus
+pub fn PermissionFlow::dismiss_guide(Self) -> Unit
+pub fn PermissionFlow::ensure_or_guide(Self, PermissionKind, settings_pane_rect? : (Double, Double, Double, Double)?) -> PermissionStatus
+pub fn PermissionFlow::ensure_tcc_or_guide(Self, DesktopTccKind, settings_pane_rect? : (Double, Double, Double, Double)?) -> PermissionStatus
+pub fn PermissionFlow::guide_tcc(Self, DesktopTccKind, settings_pane_rect? : (Double, Double, Double, Double)?) -> PermissionGuideSpec
+pub fn[D : PermissionDriver] PermissionFlow::new(String, D) -> Self
+pub fn PermissionFlow::new_dyn(String, &PermissionDriver) -> Self
+pub fn PermissionFlow::request_async(Self, PermissionKind, (PermissionStatus) -> Unit, settings_pane_rect? : (Double, Double, Double, Double)?) -> Unit
+pub fn PermissionFlow::request_tcc(Self, DesktopTccKind) -> PermissionStatus
+pub fn PermissionFlow::status(Self, PermissionKind) -> PermissionStatus
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PermissionGuideSpec {
+  app_name : String
+  kind : PermissionKind
+  settings_pane_rect : (Double, Double, Double, Double)?
+  instructions : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PermissionKind {
+  Camera
+  Microphone
+  ScreenRecording
+  Accessibility
+  Notifications
+  Location
+  Photos
+  Contacts
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PermissionStatus {
+  Granted
+  Denied
+  NotDetermined
+  Restricted
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait PermissionDriver {
+  fn check_status(Self, PermissionKind) -> PermissionStatus
+  fn request_permission(Self, PermissionKind) -> PermissionStatus
+  fn request_permission_async(Self, PermissionKind, (PermissionStatus) -> Unit) -> Unit = _
+  fn open_system_settings(Self, PermissionKind) -> Bool
+  fn show_guide_panel(Self, PermissionGuideSpec) -> Bool
+  fn hide_guide_panel(Self) -> Unit
+  fn check_tcc(Self, DesktopTccKind) -> PermissionStatus = _
+  fn request_tcc(Self, DesktopTccKind) -> PermissionStatus = _
+  fn guide_tcc(Self, DesktopTccKind) -> PermissionGuideSpec = _
+}

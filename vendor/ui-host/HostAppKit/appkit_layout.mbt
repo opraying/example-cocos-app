@@ -1196,6 +1196,13 @@ fn AppKitSurface::run_host_effect(
       self.set_window_title(arg)
       "ok"
     }
+    "__dark_mode" => {
+      let dark = arg == "1" || arg == "true"
+      if self.is_dark_mode() != dark {
+        self.set_appearance(Some(dark))
+      }
+      "ok"
+    }
     "copy_clipboard" => {
       self.last_clipboard = arg
       ignore(@AppKit.set_clipboard_text(arg))

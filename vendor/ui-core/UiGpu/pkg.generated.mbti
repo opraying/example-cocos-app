@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/UiGpu"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const GPU_BACKEND_NATIVE : String = "native"
+
+pub const GPU_BACKEND_WEBGPU : String = "webgpu"
+
+pub const GPU_OP_PREFIX : String = "gpu:"
+
+pub const GPU_VIEW_NAME : String = "gpu"
+
+pub fn default_gpu_backend() -> String
+
+pub fn deliver_gpu_readback(Int32, Int32, Int32, Bytes) -> Bool
+
+pub fn gpu_batch_frame_json(String, String, GpuBatchFrame) -> String
+
+pub fn gpu_batch_renderer_for(String) -> GpuBatchRenderer?
+
+pub fn gpu_batch_stats_json(String, String, Int32, Double, String) -> String
+
+pub fn gpu_effective_size(Double, Double, Double, Double) -> (Double, Double)
+
+pub fn gpu_pixel_format_name(GpuPixelFormat) -> String
+
+pub fn gpu_pixel_size(Double, Double, Double) -> (Int32, Int32)
+
+pub fn gpu_plugin_info_json(String, Int32, Bool) -> String
+
+pub fn gpu_renderer_json_field(String) -> String
+
+pub fn gpu_surface_info_json(String, Int32, Double, Double, Int32, Int32, Double, GpuPixelFormat, Bool, Int32, Int32, renderer? : String) -> String
+
+pub fn install_gpu_batch_renderer(GpuBatchRenderer) -> Unit
+
+pub fn installed_gpu_batch_renderers() -> Array[String]
+
+pub fn normalize_gpu_backend(String) -> String
+
+pub fn parse_gpu_pixel_format(String) -> GpuPixelFormat
+
+pub fn set_default_gpu_backend(String) -> Unit
+
+pub fn set_gpu_readback_sink(Int32, ((Int32, Int32, Bytes) -> Unit)?) -> Unit
+
+pub fn uninstall_gpu_batch_renderer(String) -> Unit
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct GpuBatchFrame {
+  ops : Int32
+  draw_calls : Int32
+  cpu_ms : Double
+}
+
+pub(all) struct GpuBatchRenderer {
+  name : String
+  label : () -> String
+  present : (Int32, GpuNativeSurface, Int32, Int32, Double, Bytes) -> Result[GpuBatchFrame, String]
+  release : (Int32) -> Unit
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GpuNativeSurface {
+  MetalLayer(UInt64)
+  SwapChainPanel(UInt64)
+  WindowsHwnd(UInt64, UInt64)
+  AndroidNativeWindow(UInt64)
+  Readback
+  DomCanvas(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GpuPixelFormat {
+  Bgra8Unorm
+  Bgra8UnormSrgb
+  Rgba8Unorm
+  Rgba8UnormSrgb
+}
+
+// Type aliases
+
+// Traits

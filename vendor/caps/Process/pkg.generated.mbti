@@ -1,0 +1,83 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Process"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const DEFAULT_MAX_OUTPUT_BYTES : Int32 = 8388608
+
+// Errors
+
+// Types and methods
+pub struct MemoryProcessDriver {
+  // private fields
+}
+pub fn MemoryProcessDriver::new() -> Self
+pub fn MemoryProcessDriver::ran_commands(Self) -> Array[String]
+pub fn MemoryProcessDriver::set_output(Self, String, ProcessOutput) -> Unit
+pub impl ProcessDriver for MemoryProcessDriver
+
+pub struct MemoryProcessHandle {
+  // private fields
+}
+pub fn MemoryProcessHandle::new(Int32, ProcessIsolation, stdout? : Bytes, stderr? : Bytes, exit_code? : Int32?) -> Self
+pub fn MemoryProcessHandle::stdin_writes(Self) -> Array[Bytes]
+pub fn MemoryProcessHandle::was_killed(Self) -> Bool
+pub impl ProcessHandle for MemoryProcessHandle
+
+pub struct ProcessHost {
+  // private fields
+}
+pub fn[D : ProcessDriver] ProcessHost::new(D, allowlist? : Array[String]) -> Self
+pub fn ProcessHost::new_dyn(&ProcessDriver, allowlist? : Array[String]) -> Self
+pub fn ProcessHost::run(Self, ProcessSpec) -> Result[ProcessOutput, String]
+pub fn ProcessHost::spawn(Self, ProcessSpec) -> Result[&ProcessHandle, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProcessIsolation {
+  ProcessGroup
+  JobObject
+  None
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProcessOutput {
+  exit_code : Int32
+  stdout : Bytes
+  stderr : Bytes
+  truncated : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProcessSpec {
+  command : String
+  args : Array[String]
+  cwd : String?
+  env : Map[String, String]
+  clear_env : Bool
+  max_output_bytes : Int32
+  timeout_ms : Int32
+  isolation : ProcessIsolation
+}
+pub fn ProcessSpec::new(String, args? : Array[String], cwd? : String?, env? : Map[String, String], clear_env? : Bool, max_output_bytes? : Int32, timeout_ms? : Int32, isolation? : ProcessIsolation) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait ProcessDriver {
+  fn is_supported(Self) -> Bool
+  fn run(Self, ProcessSpec) -> Result[ProcessOutput, String]
+  fn spawn(Self, ProcessSpec) -> Result[&ProcessHandle, String]
+}
+
+pub(open) trait ProcessHandle {
+  fn pid(Self) -> Int32
+  fn isolation(Self) -> ProcessIsolation
+  fn write_stdin(Self, Bytes) -> Result[Int32, String]
+  fn read_stdout(Self, Int32) -> Bytes
+  fn read_stderr(Self, Int32) -> Bytes
+  fn try_wait(Self) -> Int32?
+  fn kill_tree(Self) -> Bool
+}

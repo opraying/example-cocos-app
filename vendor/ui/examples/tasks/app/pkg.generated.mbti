@@ -1,0 +1,128 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui/examples/tasks/app"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn seeded_store() -> TaskStore
+
+pub fn task_routes() -> @Ui.TypedRoutes[Route]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ApiError {
+  NotFound(Int32)
+  Duplicate(String)
+}
+pub fn ApiError::message(Self) -> String
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Filter {
+  All
+  Active
+  Completed
+}
+pub fn Filter::from_key(String) -> Self
+pub fn Filter::key(Self) -> String
+pub fn Filter::matches(Self, Task) -> Bool
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub struct Model {
+  route : Route
+  draft : String
+  form : @Ui.FormState
+  confirm : Int32?
+  flash : String?
+  pushes : Int32
+  pending : Int32
+}
+
+pub(all) enum Msg {
+  Navigate(Route)
+  DraftChanged(String)
+  DraftBlurred
+  Submit
+  Created(Task)
+  ToggleDone(Int32, Bool)
+  StatusSaved(Task)
+  AskDelete(Int32)
+  ConfirmOpen(Bool)
+  ConfirmDelete
+  Deleted(Int32)
+  Failed(ApiError)
+  Pushed(Int32)
+  DismissFlash
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Route {
+  List(Filter)
+  Detail(Int32)
+}
+
+pub(all) enum RowEvent {
+  Toggled(Int32, Bool)
+  OpenRequested(Int32)
+  RemoveRequested(Int32)
+}
+
+pub(all) enum RowMsg {
+  Check(Bool)
+  Open
+  Remove
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) enum Status {
+  Todo
+  Done
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Task {
+  id : Int32
+  title : String
+  status : Status
+}
+
+pub enum TaskApi {
+}
+
+pub struct TaskStore {
+  // private fields
+}
+pub fn TaskStore::changes(Self) -> @Ui.PubSub[Int32]
+pub fn TaskStore::create(Self, String) -> Task raise ApiError
+pub fn TaskStore::delete(Self, Int32) -> Int32 raise ApiError
+pub fn TaskStore::fetches(Self) -> Int32
+pub fn TaskStore::get(Self, Int32) -> Task raise ApiError
+pub fn TaskStore::list(Self) -> Array[Task]
+pub fn TaskStore::new(ArrayView[String]) -> Self
+pub fn TaskStore::set_status(Self, Int32, Status) -> Task raise ApiError
+
+pub struct TasksApp {
+  store : TaskStore
+  routes : @Ui.TypedRoutes[Route]
+  tasks_q : @Ui.BoundQuery[Unit, Array[Task], ApiError]
+  task_q : @Ui.BoundQuery[Int32, Task, ApiError]
+  tasks_slot : @Ui.QuerySlot[Route, Model, Array[Task], ApiError]
+  task_slot : @Ui.QuerySlot[Route, Model, Task, ApiError]
+  create_svc : @Ui.CmdService[String, Task, ApiError, @Ui.Provided[TaskApi]]
+  status_svc : @Ui.CmdService[(Int32, Status), Task, ApiError, @Ui.Provided[TaskApi]]
+  delete_svc : @Ui.CmdService[Int32, Int32, ApiError, @Ui.Provided[TaskApi]]
+  validator : @Ui.FormValidator
+}
+pub fn TasksApp::component(Self) -> @Ui.UiComp[Route, Model, Msg, @Ui.NoEnv]
+pub fn TasksApp::href(Self, Route) -> String
+pub fn TasksApp::new(TaskStore) -> Self
+pub fn TasksApp::route_of(Self, String) -> Route
+pub fn TasksApp::update(Self, @Ui.UpdateCtx[Route, Model, Msg, @Ui.Provided[TaskApi]], Msg) -> @Ui.UpdateStep[Model, Msg, @Ui.Provided[TaskApi]]
+
+// Type aliases
+
+// Traits

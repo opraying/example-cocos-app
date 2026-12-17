@@ -496,11 +496,11 @@ pub let surface_slot : @UiHostCore.SurfaceSlot[DomNativeSurface] = @UiHostCore.S
 )
 
 ///|
-/// Build a `@UiHostCore.HostOps[Int32]` table backed by this browser DOM surface.
+/// Build a `@HostDriverCore.HostOps[Int32]` table backed by this browser DOM surface.
 pub fn DomNativeSurface::host_ops(
   self : DomNativeSurface,
-) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(parent, child, anchor) {

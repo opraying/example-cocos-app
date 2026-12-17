@@ -1,0 +1,5 @@
+import {
+  "opraying/caps/CloudSync" @cloud_sync,
+} for "test"
+
+supported_targets = "native+js"

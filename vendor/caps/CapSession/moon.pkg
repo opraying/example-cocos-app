@@ -1,0 +1,34 @@
+// Zero-UI, zero-VM capability session lifecycle, namespace routing, and event bus.
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "opraying/host-value/HostValue",
+  "opraying/caps/CapPacket" @packet,
+  "opraying/caps/CapTable",
+  "opraying/caps/CapMount",
+  "opraying/caps/Fs",
+  "opraying/caps/Tray",
+  "opraying/caps/Hotkeys",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Clipboard",
+  "opraying/caps/DesktopIo",
+  "opraying/caps/Intl",
+  "opraying/caps/Crypto",
+  "opraying/caps/Window",
+  "opraying/caps/Db",
+  "opraying/caps/Audio",
+}
+
+import {
+  "opraying/host-value/HostValue",
+  "opraying/caps/CapSession",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+  "opraying/caps/Tray",
+  "opraying/caps/Hotkeys",
+  "opraying/caps/AppLinks",
+  "opraying/caps/Window",
+} for "test"
+
+supported_targets = "native+js"

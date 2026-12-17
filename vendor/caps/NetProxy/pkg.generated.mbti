@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/NetProxy"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const PROXY_CACHE_TTL_MS : Int64 = 5000
+
+pub fn is_loopback_host(String) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct MemoryProxyResolverDriver {
+  // private fields
+}
+pub fn MemoryProxyResolverDriver::new(os_proxy? : ProxyConfig) -> Self
+pub fn MemoryProxyResolverDriver::os_lookup_count(Self) -> Int32
+pub fn MemoryProxyResolverDriver::set_os_proxy(Self, ProxyConfig) -> Unit
+pub impl ProxyResolverDriver for MemoryProxyResolverDriver
+
+pub struct NetProxyResolver {
+  // private fields
+}
+pub fn NetProxyResolver::clear_cache(Self) -> Unit
+pub fn[D : ProxyResolverDriver] NetProxyResolver::new(D, env_lookup? : (String) -> String?, now_ms? : () -> Int64, ttl_ms? : Int64) -> Self
+pub fn NetProxyResolver::new_dyn(&ProxyResolverDriver, env_lookup? : (String) -> String?, now_ms? : () -> Int64, ttl_ms? : Int64) -> Self
+pub fn NetProxyResolver::resolve(Self, String) -> ProxyConfig
+
+pub struct NoopProxyResolverDriver(Unit)
+pub fn NoopProxyResolverDriver::new() -> Self
+pub impl ProxyResolverDriver for NoopProxyResolverDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ProxyConfig {
+  scheme : ProxyScheme
+  url : String?
+  source : String
+}
+pub fn ProxyConfig::direct(source? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ProxyScheme {
+  Direct
+  Http
+  Https
+  Socks5
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait ProxyResolverDriver {
+  fn resolve_os_proxy(Self, String) -> ProxyConfig
+}

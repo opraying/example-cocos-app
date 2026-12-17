@@ -3,7 +3,7 @@ import {
   "opraying/motion/MotionCurve",
   "opraying/motion/MotionLower",
   "opraying/motion/MotionUi",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/taffy/Taffy",
   "opraying/fabric/FabricStyle",
   "opraying/tailwind/TailwindTokens",

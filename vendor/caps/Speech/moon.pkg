@@ -1,0 +1,5 @@
+import {
+  "opraying/caps/Speech" @speech,
+} for "test"
+
+supported_targets = "native+js"

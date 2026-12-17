@@ -23,6 +23,7 @@ priv struct GtkCanvasState {
   mut last_ops : Int32
   mut renders : Int32
   mut emit : ((@UiHostCore.HostEvent) -> Unit)?
+  mut resize_enabled : Bool
 }
 
 ///|
@@ -462,6 +463,7 @@ fn GtkSurface::make_gtk_canvas_spec(
         last_ops: 0,
         renders: 0,
         emit: None,
+        resize_enabled: false,
       }
       area.set_draw_func(
         Some(fn(_area, cr, w, h) { gtk_canvas_draw(st, cr, w, h) }),
@@ -509,6 +511,10 @@ fn GtkSurface::make_gtk_canvas_spec(
           st.batch = None
           st.rgba = None
         }
+        CustomProp("resize_enabled", Bool(on)) => {
+          st.resize_enabled = on
+          return
+        }
         _ => return
       }
       st.invalidate()
@@ -522,6 +528,10 @@ fn GtkSurface::make_gtk_canvas_spec(
         "rgba_height" => st.rgba_h = 0
         "width" => st.prop_w = 0.0
         "height" => st.prop_h = 0.0
+        "resize_enabled" => {
+          st.resize_enabled = false
+          return
+        }
         _ => return
       }
       st.invalidate()
@@ -532,6 +542,12 @@ fn GtkSurface::make_gtk_canvas_spec(
         st.layout_w = w
         st.layout_h = h
         st.invalidate()
+        if st.resize_enabled && w > 0.0 && h > 0.0 {
+          match st.emit {
+            Some(emit) => emit(Custom("resize", [Num(w), Num(h)]))
+            None => ()
+          }
+        }
       }
     },
     run_command=fn(id, name, arg) {

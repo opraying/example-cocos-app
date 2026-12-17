@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitWeb"
+
+import {
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] breadcrumb_strip(ArrayView[(String, () -> Unit)], hrefs? : ArrayView[String], on_navigate? : (String) -> Msg, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] browser_nav_bar(String, links? : ArrayView[@Ui.ViewNode[Msg, R]], actions? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn is_available(String) -> Bool
+
+pub fn[Msg, R] nav_link(String, href~ : String, on_press? : Msg, active? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] responsive_container(max_w? : Double, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] sticky_footer_bar(children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

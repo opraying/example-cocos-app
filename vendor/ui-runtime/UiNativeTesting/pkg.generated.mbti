@@ -1,0 +1,79 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/UiNativeTesting"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostTesting",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-runtime/UiNativeReconciler",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Node] assert_layout_cache_parity(@UiHost.UiHostSession[Node], tolerance? : Double) -> Unit raise Failure
+
+pub fn[Node] assert_ui_craft(@UiHost.UiHostSession[Node], include_layout_audit? : Bool, check_layout_parity? : Bool, parity_tolerance? : Double) -> @HostTesting.UiCraftAuditReport raise Failure
+
+pub fn[Node] layout_cache_parity_diffs(@UiHost.UiHostSession[Node], tolerance? : Double) -> Array[@HostTesting.LayoutCacheDiff]
+
+pub fn[Node] light_audit(@UiHost.UiHostSession[Node], include_layout_audit? : Bool) -> @HostTesting.UiCraftAuditReport
+
+pub let mock_surface_slot : @UiHostCore.SurfaceSlot[@HostTesting.MockNativeHost]
+
+pub fn[Props, Model, Msg] mount_root(@Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, initial_url? : String, hydrated_state? : @json.Json, echo_controlled? : Bool, viewport_w? : Double, viewport_h? : Double, scale? : Double, titlebar_safe_left? : Double, setup_session? : (@HostTesting.MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit) -> (@HostTesting.MockNativeHost, @UiNativeReconciler.MountedNativeRoot[Int32, Model, Msg])
+
+pub fn register_canvas_view(@HostTesting.MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_default_plugins(@HostTesting.MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_gpu_view(@HostTesting.MockNativeHost, @UiHost.UiHostSession[Int32], on_surface_ready? : (@HostTesting.MockGpuSurfaceEvent) -> Unit, on_surface_resize? : (@HostTesting.MockGpuSurfaceEvent) -> Unit, on_surface_destroy? : (Int32, Int32) -> Unit) -> Unit
+
+pub fn register_video_view(@HostTesting.MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_webview_view(@HostTesting.MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn[Node] scroll_faults(@UiHost.UiHostSession[Node]) -> Array[@HostTesting.UiCraftFault]
+
+pub let surface_slot : @UiHostCore.SurfaceSlot[@HostTesting.MockNativeHost]
+
+pub fn[Node] unnamed_press_faults(@UiHost.UiHostSession[Node]) -> Array[@HostTesting.UiCraftFault]
+
+pub fn[Node] unseen_press_faults(@UiHost.UiHostSession[Node], min_visible_px? : Double) -> Array[@HostTesting.UiCraftFault]
+
+// Errors
+
+// Types and methods
+pub struct TestDevice {
+  // private fields
+}
+pub fn TestDevice::hub(Self) -> @UiHostCore.HostDeviceHub
+pub fn TestDevice::new(initial? : @UiHostCore.DeviceState) -> Self
+pub fn TestDevice::open_deep_link(Self, String) -> Unit
+pub fn TestDevice::press_back(Self) -> Bool
+pub fn TestDevice::set_accessibility(Self, reduce_motion? : Bool, screen_reader? : Bool, bold_text? : Bool, high_contrast? : Bool) -> Unit
+pub fn TestDevice::set_app_state(Self, @UiHostCore.AppLifecycleState) -> Unit
+pub fn TestDevice::set_color_scheme(Self, @UiHostCore.ColorScheme) -> Unit
+pub fn TestDevice::set_dimensions(Self, Double, Double, scale? : Double) -> Unit
+pub fn TestDevice::set_keyboard(Self, visible~ : Bool, height? : Double, animation_duration_ms? : Double) -> Unit
+pub fn TestDevice::set_layout_direction(Self, @UiHostCore.LayoutDirection) -> Unit
+pub fn TestDevice::set_status_bar_style(Self, @UiHostCore.StatusBarStyle) -> Unit
+
+// Type aliases
+pub using @HostTesting {type InputStep}
+
+pub using @HostTesting {type InputTape}
+
+pub using @HostTesting {type LayoutCacheDiff}
+
+pub using @HostTesting {type MockGpuSurfaceEvent}
+
+pub using @HostTesting {type MockNativeHost}
+
+pub using @HostTesting {type UiCraftAuditReport}
+
+pub using @HostTesting {type UiCraftFault}
+
+pub using @HostTesting {type UiCraftFaultKind}
+
+// Traits

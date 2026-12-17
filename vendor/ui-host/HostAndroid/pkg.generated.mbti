@@ -5,10 +5,11 @@ import {
   "opraying/jni/AndroidApp",
   "opraying/jni/AndroidView",
   "opraying/tailwind/TailwindTokens",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
 }
 
 // Values
@@ -87,7 +88,7 @@ pub fn AndroidSurface::define_view(Self, String, @UiHostCore.HostCustomViewSpec[
 pub fn AndroidSurface::density(Self) -> Double
 pub fn AndroidSurface::handle_back_pressed(Self) -> Bool
 pub fn AndroidSurface::has_custom_view(Self, String) -> Bool
-pub fn AndroidSurface::host_ops(Self) -> @UiHostCore.HostOps[Int32]
+pub fn AndroidSurface::host_ops(Self) -> @HostDriverCore.HostOps[Int32]
 pub fn AndroidSurface::is_dark(Self) -> Bool
 pub fn AndroidSurface::model_frame_of(Self, Int32) -> (Double, Double, Double, Double)?
 pub fn AndroidSurface::new(@AndroidApp.Activity, device_hub? : @UiHostCore.HostDeviceHub) -> Self
@@ -101,7 +102,7 @@ pub fn AndroidSurface::request_frame(Self, (Double) -> Unit) -> Unit
 pub fn AndroidSurface::reset_presentation_paint(Self, Int32) -> Unit
 pub fn AndroidSurface::root_id(Self) -> Int32
 pub fn AndroidSurface::set_appearance(Self, Bool?) -> Unit
-pub fn AndroidSurface::set_motion_ops(Self, @UiHostCore.HostMotionOps[Int32]?) -> Unit
+pub fn AndroidSurface::set_motion_ops(Self, @HostDriverCore.HostMotionOps[Int32]?) -> Unit
 pub fn AndroidSurface::set_presentation_interactive(Self, Int32, Bool) -> Unit
 pub fn AndroidSurface::set_presentation_opacity(Self, Int32, Double?) -> Unit
 pub fn AndroidSurface::set_presentation_paint(Self, Int32, background? : (Double, Double, Double, Double), corner_radius? : Double, border_width? : Double, border_color? : (Double, Double, Double, Double)) -> Unit
@@ -110,7 +111,7 @@ pub fn AndroidSurface::set_presentation_transform(Self, Int32, (Double, Double, 
 pub fn AndroidSurface::set_share_handler(Self, ((String) -> Bool)?) -> Unit
 pub fn AndroidSurface::view_of(Self, Int32) -> @AndroidView.View?
 pub impl @UiHostCore.NativeViewHost for AndroidSurface
-pub impl @UiHostCore.PresentationHost for AndroidSurface
+pub impl @HostDriverCore.PresentationHost for AndroidSurface
 
 // Type aliases
 

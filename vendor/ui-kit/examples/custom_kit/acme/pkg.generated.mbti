@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/examples/custom_kit/acme"
+
+import {
+  "moonbitlang/core/ref",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn acme_app(@UiKitAuthoring.KitEnvRef, @ref.Ref[Double], @ref.Ref[Array[Double]]) -> @Ui.UiComp[Unit, Double, Double, @Ui.NoEnv]
+
+pub fn acme_env(@UiKitSkinCore.Skin) -> @UiKitAuthoring.KitEnv
+
+pub fn acme_registry() -> @UiKitAuthoring.ComponentRegistry
+
+pub fn[PProps, Msg, R] rating(@Ui.ViewCtx[PProps], value? : Double, max? : Int32, on_change? : (Double) -> Unit, testid? : String, key? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn rating_def() -> @UiKitAuthoring.ComponentDef[@UiKitAuthoring.BagProps]
+
+pub fn rating_spec() -> @UiKitSpec.ComponentSpec
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

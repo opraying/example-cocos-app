@@ -1,0 +1,97 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/UiNativeReconciler"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/fabric/Fabric",
+  "opraying/reactive/Reactive",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub const TRACKED_STATE_FOCUSED : UInt32 = 276
+
+pub const TRACKED_STATE_HOVERED : UInt32 = 2
+
+pub const TRACKED_STATE_PRESSED : UInt32 = 1
+
+pub fn dyn_prop_key(String) -> String?
+
+pub fn from_host_prop_value(@UiHostCore.HostPropValue) -> @Ui.PropValue
+
+pub fn[Node, Props, Model, Msg] mount_into_session(@UiHost.UiHostSession[Node], @UiHost.HostNode[Node], @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, schedule_flush? : ((() -> Unit) -> Unit)?, initial_url? : String, hydrated_state? : @json.Json, graph? : @Reactive.Graph, auto_flush? : Bool, owns_session? : Bool, restore? : Bool, is_server? : Bool, on_host_effect? : (String, String, String) -> String?, on_runtime? : (@Ui.RuntimeContext) -> Unit, on_flush? : () -> Unit, on_dispose? : () -> Unit) -> MountedNativeRoot[Node, Model, Msg]
+
+pub fn[Node, Props, Model, Msg] mount_root(@HostDriverCore.HostOps[Node], @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, initial_url? : String, hydrated_state? : @json.Json, graph? : @Reactive.Graph, auto_flush? : Bool, device? : @UiHostCore.HostDeviceHub, design? : @TailwindTokens.DesignSystemSpec, design_hub? : @HostDriverCore.DesignHub, profiler? : @Fabric.FrameProfiler, clock_us? : () -> Int64, setup_session? : (@UiHost.UiHostSession[Node]) -> Unit) -> MountedNativeRoot[Node, Model, Msg]
+
+pub fn[Node, Props, Model, Msg] mount_root_host(@HostDriverCore.HostOps[Node], @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, use_engine_layout? : Bool, initial_url? : String, hydrated_state? : @json.Json, graph? : @Reactive.Graph, auto_flush? : Bool, device? : @UiHostCore.HostDeviceHub, design? : @TailwindTokens.DesignSystemSpec, design_hub? : @HostDriverCore.DesignHub, profiler? : @Fabric.FrameProfiler, clock_us? : () -> Int64, setup_session? : (@UiHost.UiHostSession[Node]) -> Unit) -> MountedNativeRoot[Node, Model, Msg]
+
+pub fn[Node, Props, Model, Msg] mount_root_host_layout(@HostDriverCore.HostOps[Node], @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, initial_url? : String, hydrated_state? : @json.Json, graph? : @Reactive.Graph, auto_flush? : Bool, device? : @UiHostCore.HostDeviceHub, design? : @TailwindTokens.DesignSystemSpec, design_hub? : @HostDriverCore.DesignHub, profiler? : @Fabric.FrameProfiler, clock_us? : () -> Int64, setup_session? : (@UiHost.UiHostSession[Node]) -> Unit) -> MountedNativeRoot[Node, Model, Msg]
+
+pub fn to_host_prop_value(@Ui.PropValue) -> @UiHostCore.HostPropValue
+
+// Errors
+
+// Types and methods
+pub struct MountedNativeRoot[Node, Model, Msg] {
+  // private fields
+}
+pub fn[Node, Model, Msg] MountedNativeRoot::advance_frame_ms(Self[Node, Model, Msg], Double) -> Bool
+pub fn[Node, Model, Msg] MountedNativeRoot::bind_theme(Self[Node, Model, Msg], design~ : () -> @TailwindTokens.DesignSystemSpec, dark~ : () -> Bool) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::class_lists(Self[Node, Model, Msg]) -> Array[String]
+pub fn[Node, Model, Msg] MountedNativeRoot::configure_next_animation(Self[Node, Model, Msg], @UiHostCore.AnimTransition) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::configure_next_layout_animation(Self[Node, Model, Msg], @UiHostCore.LayoutAnimationConfig) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::dispose(Self[Node, Model, Msg]) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::export_state_json(Self[Node, Model, Msg]) -> @json.Json
+pub fn[Node, Model, Msg] MountedNativeRoot::flush(Self[Node, Model, Msg]) -> Unit
+pub fn[Node : Eq, Model, Msg] MountedNativeRoot::frame_of(Self[Node, Model, Msg], Node) -> @Taffy.Rect?
+pub fn[Node, Model, Msg] MountedNativeRoot::frame_profiler(Self[Node, Model, Msg]) -> @Fabric.FrameProfiler
+pub fn[Node, Model, Msg] MountedNativeRoot::has_active_animations(Self[Node, Model, Msg]) -> Bool
+pub fn[Node, Model, Msg] MountedNativeRoot::layout_pass_count(Self[Node, Model, Msg]) -> Int32
+pub fn[Node, Model, Msg] MountedNativeRoot::measure_content_size(Self[Node, Model, Msg], max_width~ : Double, max_height? : Double) -> (Double, Double)
+pub fn[Node, Model, Msg] MountedNativeRoot::model(Self[Node, Model, Msg]) -> Model
+pub fn[Node, Model, Msg] MountedNativeRoot::needs_flush(Self[Node, Model, Msg]) -> Bool
+pub fn[Node, Model, Msg, N] MountedNativeRoot::node_by_ref(Self[Node, Model, Msg], @Ui.ElemRef[N]) -> Node?
+pub fn[Node, Model, Msg] MountedNativeRoot::node_id_by_ref_name(Self[Node, Model, Msg], String) -> Int32?
+pub fn[Node, Model, Msg] MountedNativeRoot::relayout(Self[Node, Model, Msg]) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::reload_state_json(Self[Node, Model, Msg], @json.Json) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::resolved_head(Self[Node, Model, Msg]) -> @Ui.ResolvedHead
+pub fn[Node, Model, Msg] MountedNativeRoot::runtime(Self[Node, Model, Msg]) -> @Ui.RuntimeContext
+pub fn[Node, Model, Msg] MountedNativeRoot::send(Self[Node, Model, Msg], Msg) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::session(Self[Node, Model, Msg]) -> @UiHost.UiHostSession[Node]
+pub fn[Node, Model, Msg] MountedNativeRoot::set_dark_mode(Self[Node, Model, Msg], Bool) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::set_design_system(Self[Node, Model, Msg], @TailwindTokens.DesignSystemSpec) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::set_reduce_motion(Self[Node, Model, Msg], Bool) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::set_rtl(Self[Node, Model, Msg], Bool) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::set_safe_area(Self[Node, Model, Msg], @UiHostCore.Insets) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::set_scoped_design_system(Self[Node, Model, Msg], String, @TailwindTokens.DesignSystemSpec, dark? : Bool) -> Unit
+pub fn[Node, Model, Msg] MountedNativeRoot::set_window_active(Self[Node, Model, Msg], Bool) -> Unit
+pub async fn[Node, Model, Msg] MountedNativeRoot::settle(Self[Node, Model, Msg], budget? : Int32) -> Unit
+pub async fn[Node, Model, Msg] MountedNativeRoot::settle_with_budget(Self[Node, Model, Msg], budget_ms? : Int32) -> Bool
+
+// Type aliases
+pub using @UiHostCore {type HostCustomViewSpec as CustomViewSpec}
+
+pub using @UiHostCore {type HostCustomViewSpec}
+
+pub using @UiHostCore {type HostEvent}
+
+pub using @HostDriverCore {type HostMotionOps}
+
+pub using @HostDriverCore {type HostOps}
+
+pub using @UiHostCore {type HostProp}
+
+pub using @UiHostCore {type HostPropValue}
+
+pub using @HostDriverCore {type HostMotionOps as MotionOps}
+
+pub using @UiHostCore {type HostEvent as NativeEvent}
+
+pub using @UiHostCore {type HostProp as NativeProp}
+
+// Traits

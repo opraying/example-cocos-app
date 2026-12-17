@@ -7,8 +7,8 @@ pub let surface_slot : @UiHostCore.SurfaceSlot[AppKitSurface] = @UiHostCore.Surf
 /// Build the `HostOps[Int32]` capability table connecting `UiNativeReconciler` to `self`.
 pub fn AppKitSurface::host_ops(
   self : AppKitSurface,
-) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(parent, child, before) {
@@ -537,7 +537,7 @@ fn prop_to_json(prop : @UiHostCore.HostProp) -> @json.Json {
       }
       @json.Json::array(arr)
     }
-    Chrome(m) => @json.Json::string(@UiHostCore.encode_chrome_mode(m))
+    Chrome(s) => @json.Json::string(s)
     ClassName(s)
     | Variant(s)
     | Text(s)

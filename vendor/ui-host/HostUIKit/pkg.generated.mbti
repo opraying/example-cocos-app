@@ -11,10 +11,11 @@ import {
   "opraying/objc2/WebKit",
   "opraying/taffy/Taffy",
   "opraying/tailwind/TailwindTokens",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
 }
 
 // Values
@@ -97,7 +98,7 @@ pub fn UIKitSurface::dismiss_testid(Self, String) -> Bool
 pub fn UIKitSurface::edit_testid(Self, String, String) -> Bool
 pub fn UIKitSurface::frame_by_testid(Self, String) -> @Taffy.Rect?
 pub fn UIKitSurface::has_custom_view(Self, String) -> Bool
-pub fn UIKitSurface::host_ops(Self) -> @UiHostCore.HostOps[Int32]
+pub fn UIKitSurface::host_ops(Self) -> @HostDriverCore.HostOps[Int32]
 pub fn UIKitSurface::is_dark_mode(Self) -> Bool
 pub fn UIKitSurface::last_clipboard(Self) -> String
 pub fn UIKitSurface::last_shared(Self) -> String
@@ -110,7 +111,7 @@ pub fn UIKitSurface::scroll_testid(Self, String, Double, Double) -> Bool
 pub fn UIKitSurface::select_testid(Self, String, String) -> Bool
 pub fn UIKitSurface::send_to_back(Self, Int32) -> Unit
 pub fn UIKitSurface::set_appearance(Self, Bool?) -> Unit
-pub fn UIKitSurface::set_motion_ops(Self, @UiHostCore.HostMotionOps[Int32]?) -> Unit
+pub fn UIKitSurface::set_motion_ops(Self, @HostDriverCore.HostMotionOps[Int32]?) -> Unit
 pub fn UIKitSurface::set_num_testid(Self, String, Double) -> Bool
 pub fn UIKitSurface::set_share_handler(Self, ((String) -> Bool)?) -> Unit
 pub fn UIKitSurface::snapshot_json(Self) -> @json.Json

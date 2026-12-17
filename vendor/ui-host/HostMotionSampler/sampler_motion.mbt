@@ -167,11 +167,11 @@ pub fn SamplerMotion::stats(self : SamplerMotion) -> SamplerMotionStats {
 }
 
 ///|
-/// Build the `@UiHostCore.HostMotionOps[Int32]` vtable backed by `self`.
+/// Build the `@HostDriverCore.HostMotionOps[Int32]` vtable backed by `self`.
 pub fn SamplerMotion::motion_ops(
   self : SamplerMotion,
-) -> @UiHostCore.HostMotionOps[Int32] {
-  @UiHostCore.HostMotionOps::make(
+) -> @HostDriverCore.HostMotionOps[Int32] {
+  @HostDriverCore.HostMotionOps::make(
     animate_frame=fn(node_id, from_rect, to_rect, tr) {
       let curve = curve_of_transition(tr)
       if curve.is_instant() {

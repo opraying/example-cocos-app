@@ -1,0 +1,174 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/CapMount"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/caps/CapTable",
+  "opraying/host-value/HostValue",
+}
+
+// Values
+pub fn render_host_caps_dts(ArrayView[AnyMountedCap], header? : String) -> String
+
+pub fn render_host_caps_dts_from_schemas(ArrayView[CapSchema], header? : String) -> String
+
+// Errors
+
+// Types and methods
+pub struct AnyCapDef {
+  schema : CapSchema
+  // private fields
+}
+pub fn AnyCapDef::instantiate(Self) -> AnyMountedCap
+
+pub struct AnyExtension {
+  name : String
+  // private fields
+}
+
+pub struct AnyMountedCap {
+  schema : CapSchema
+  ns : String
+  version : String
+  doc : String
+  types : Array[@CapTable.NamedType]
+  ops : Array[CapOpMeta]
+  events : Array[@CapTable.EventSpec]
+  eager : Bool
+  slot_id : Int32?
+  is_live : () -> Bool
+  ensure_live : () -> Unit
+  dispatch : (String, Array[@HostValue.HostArg]) -> Result[@HostValue.HostRet, @HostValue.HostError]
+  dispatch_ordinal : (Int32, Array[@HostValue.HostArg]) -> Result[@HostValue.HostRet, @HostValue.HostError]
+  dispatch_ordinal_with_output : (Int32, Array[@HostValue.HostArg], @CapTable.OutputBuffer?) -> Result[@HostValue.HostRet, @HostValue.HostError]
+  pump : () -> Array[CapEvent]
+  take_events : () -> Array[CapEvent]
+  step_frame : () -> Bool
+  has_pending : () -> Bool
+  reload : () -> Unit
+  close : () -> Unit
+  // private fields
+}
+pub fn AnyMountedCap::event(Self, String) -> @CapTable.EventSpec?
+pub fn[H] AnyMountedCap::host(Self, CapSlot[H]) -> H?
+pub fn AnyMountedCap::op_names(Self) -> Array[String]
+pub fn AnyMountedCap::op_outputs(Self) -> Array[Int32]
+pub fn AnyMountedCap::to_dts(Self) -> String
+pub fn AnyMountedCap::to_mbt_js_facade(Self, zero_copy_input_bytes? : Bool, ns_prefix? : String) -> String
+pub fn AnyMountedCap::to_mbt_native_facade(Self, ns_prefix? : String) -> String
+
+pub struct CapDyn {
+  // private fields
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CapEvent {
+  channel : String
+  payload : @json.Json
+}
+
+pub(all) struct CapMount[H] {
+  table : @CapTable.CapTable[H]
+  make_host : () -> H
+  pump : ((H) -> Unit)?
+  step_frame : ((H) -> Bool)?
+  take_events : (H) -> Array[CapEvent]
+  has_pending : (H) -> Bool
+  on_reload : ReloadPolicy
+  reload_host : ((H) -> Unit)?
+  destroy : (H) -> Unit
+  eager : Bool
+}
+pub fn[H] CapMount::def(Self[H], slot? : CapSlot[H]) -> AnyCapDef
+pub fn[H] CapMount::erase(Self[H], slot? : CapSlot[H]) -> AnyMountedCap
+pub fn[H] CapMount::instance(Self[H]) -> MountedCap[H]
+pub fn[H] CapMount::new(@CapTable.CapTable[H], make_host~ : () -> H, pump? : ((H) -> Unit)?, step_frame? : ((H) -> Bool)?, take_events? : (H) -> Array[CapEvent], has_pending? : (H) -> Bool, on_reload? : ReloadPolicy, reload_host? : ((H) -> Unit)?, destroy? : (H) -> Unit, eager? : Bool) -> Self[H]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CapOpMeta {
+  name : String
+  args : Array[(String, @CapTable.TypeDesc)]
+  variadic_tail : @CapTable.TypeDesc?
+  ret : @CapTable.TypeDesc
+  doc : String
+  hidden : Bool
+  output_arg : Int32
+}
+
+pub struct CapSchema {
+  ns : String
+  version : String
+  doc : String
+  types : Array[@CapTable.NamedType]
+  ops : Array[CapOpMeta]
+  events : Array[@CapTable.EventSpec]
+  eager : Bool
+  slot_id : Int32?
+}
+pub fn CapSchema::event(Self, String) -> @CapTable.EventSpec?
+pub fn CapSchema::op_names(Self) -> Array[String]
+pub fn CapSchema::op_outputs(Self) -> Array[Int32]
+pub fn CapSchema::to_dts(Self) -> String
+pub fn CapSchema::to_mbt_js_facade(Self, zero_copy_input_bytes? : Bool, ns_prefix? : String) -> String
+pub fn CapSchema::to_mbt_native_facade(Self, ns_prefix? : String) -> String
+
+pub struct CapSlot[H] {
+  ns : String
+  // private fields
+}
+pub fn[H] CapSlot::id(Self[H]) -> Int32
+pub fn[H] CapSlot::new(String) -> Self[H]
+pub fn[H] CapSlot::ns(Self[H]) -> String
+pub fn[H] CapSlot::pack(Self[H], H) -> CapDyn
+pub fn[H] CapSlot::unpack(Self[H], CapDyn) -> H?
+
+pub struct ExtensionBag {
+  // private fields
+}
+pub fn[T] ExtensionBag::add(Self, ExtensionTag[T], T) -> Unit
+pub fn ExtensionBag::copy(Self) -> Self
+pub fn[T] ExtensionBag::get_all(Self, ExtensionTag[T]) -> Array[T]
+pub fn[T] ExtensionBag::get_first(Self, ExtensionTag[T]) -> T?
+pub fn ExtensionBag::is_empty(Self) -> Bool
+pub fn ExtensionBag::length(Self) -> Int32
+pub fn ExtensionBag::merge(Self, Self) -> Unit
+pub fn ExtensionBag::new() -> Self
+
+pub struct ExtensionTag[T] {
+  name : String
+  // private fields
+}
+pub fn[T] ExtensionTag::id(Self[T]) -> Int32
+pub fn[T] ExtensionTag::name(Self[T]) -> String
+pub fn[T] ExtensionTag::new(String) -> Self[T]
+pub fn[T] ExtensionTag::pack(Self[T], T) -> AnyExtension
+pub fn[T] ExtensionTag::unpack(Self[T], AnyExtension) -> T?
+
+pub struct MountedCap[H] {
+  mount : CapMount[H]
+  // private fields
+}
+pub fn[H] MountedCap::close(Self[H]) -> Unit
+pub fn[H] MountedCap::dispatch(Self[H], String, Array[@HostValue.HostArg]) -> Result[@HostValue.HostRet, @HostValue.HostError]
+pub fn[H] MountedCap::dispatch_ordinal(Self[H], Int32, Array[@HostValue.HostArg]) -> Result[@HostValue.HostRet, @HostValue.HostError]
+pub fn[H] MountedCap::dispatch_ordinal_with_output(Self[H], Int32, Array[@HostValue.HostArg], @CapTable.OutputBuffer?) -> Result[@HostValue.HostRet, @HostValue.HostError]
+pub fn[H] MountedCap::erase(Self[H], CapSlot[H]) -> AnyMountedCap
+pub fn[H] MountedCap::erase_untyped(Self[H]) -> AnyMountedCap
+pub fn[H] MountedCap::has_pending(Self[H]) -> Bool
+pub fn[H] MountedCap::host(Self[H]) -> H
+pub fn[H] MountedCap::is_live(Self[H]) -> Bool
+pub fn[H] MountedCap::pump(Self[H]) -> Array[CapEvent]
+pub fn[H] MountedCap::reload(Self[H]) -> Unit
+pub fn[H] MountedCap::step_frame(Self[H]) -> Bool
+pub fn[H] MountedCap::take_events(Self[H]) -> Array[CapEvent]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ReloadPolicy {
+  Destroy
+  Keep
+}
+
+// Type aliases
+
+// Traits

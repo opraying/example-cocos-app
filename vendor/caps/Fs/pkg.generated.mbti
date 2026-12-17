@@ -1,0 +1,150 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Fs"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+}
+
+// Values
+pub fn canonicalize_session_fs_path(String) -> Result[String, String]
+
+pub fn direct_fs_backend(FsDiskOps) -> FsBackend
+
+pub fn encode_policy_specs_json(Array[MountPolicySpec]) -> String
+
+pub fn fs_b64_encode(Bytes) -> String
+
+pub fn fs_cap_mount(data_dir? : String?, fs_root? : String?, fs_disk? : FsDiskOps?) -> @CapMount.CapMount[SessionFsHost]
+
+pub fn fs_cap_table() -> @CapTable.CapTable[SessionFsHost]
+
+pub fn fs_json_quote(String) -> String
+
+pub fn fs_norm_rel(String) -> Result[String, String]
+
+pub fn hydrate_policy_sandboxes(String, make_backend? : (String) -> FsBackend) -> Map[String, FileSandbox] raise SandboxError
+
+pub fn mem_fs_backend() -> FsBackend
+
+pub fn native_jailed_fs_backend(String) -> FsBackend
+
+pub fn normalize_sandbox_path(String) -> String raise SandboxError
+
+pub fn parse_policy_specs(String) -> Array[MountPolicySpec] raise SandboxError
+
+pub fn verify_session_fs_jail(String, String) -> Result[String, String]
+
+// Errors
+#derive(Eq)
+pub(all) suberror SandboxError {
+  AccessDenied(String)
+  PathEscape(String)
+  UnmountedGrant(String)
+  NotFound(String)
+  QuotaExceeded(Int64, Int64)
+  IoFailed(String)
+}
+pub impl Show for SandboxError
+
+// Types and methods
+#derive(Eq)
+pub(all) enum AccessMode {
+  ReadOnly
+  ReadWrite
+  WriteOnly
+}
+
+pub struct FileSandbox {
+  root_name : String
+  mode : AccessMode
+  quota_bytes : Int64?
+  allowed_prefixes : Array[String]
+  backend : FsBackend
+}
+pub fn FileSandbox::exists(Self, String) -> Bool
+pub fn FileSandbox::list_dir(Self, dir? : String) -> Array[String] raise SandboxError
+pub fn FileSandbox::new(root_name~ : String, mode? : AccessMode, quota_bytes? : Int64?, allowed_prefixes? : Array[String], backend? : FsBackend) -> Self
+pub fn FileSandbox::read_bytes(Self, String) -> Bytes raise SandboxError
+pub fn FileSandbox::read_text(Self, String) -> String raise SandboxError
+pub fn FileSandbox::remove(Self, String) -> Unit raise SandboxError
+pub fn FileSandbox::write_bytes(Self, String, Bytes) -> Unit raise SandboxError
+pub fn FileSandbox::write_text(Self, String, String) -> Unit raise SandboxError
+
+pub(all) struct FsBackend {
+  read_bytes : (String) -> Bytes raise SandboxError
+  write_bytes : (String, Bytes) -> Unit raise SandboxError
+  remove_file : (String) -> Unit raise SandboxError
+  list_dir : (String) -> Array[String] raise SandboxError
+  exists : (String) -> Bool
+  total_bytes : () -> Int64
+  stat_bytes : (String) -> Int64
+}
+
+pub(all) struct FsDiskOps {
+  ensure_dir : (String) -> Bool
+  read_all : (String) -> Result[Bytes, String]
+  read_at : ((String, Int64, Int32) -> Result[(Bytes, Int64), String])?
+  write_all : (String, Bytes) -> Result[Unit, String]
+  stat : (String) -> (Bool, Int64, Int64)?
+  list : ((String) -> Result[Array[(String, Bool)], String])?
+  remove : (String, Bool) -> Result[Unit, String]
+  rename : (String, String) -> Result[Unit, String]
+}
+pub fn FsDiskOps::new(ensure_dir~ : (String) -> Bool, read_all~ : (String) -> Result[Bytes, String], write_all~ : (String, Bytes) -> Result[Unit, String], stat~ : (String) -> (Bool, Int64, Int64)?, remove~ : (String, Bool) -> Result[Unit, String], rename~ : (String, String) -> Result[Unit, String], list? : ((String) -> Result[Array[(String, Bool)], String])?, read_at? : ((String, Int64, Int32) -> Result[(Bytes, Int64), String])?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FsMode {
+  Sandboxed(String)
+  Direct
+  Memory
+}
+
+#derive(Eq)
+pub(all) struct MountPolicySpec {
+  name : String
+  read : Bool
+  write : Bool
+  quota_bytes : Int64?
+  allowed_prefixes : Array[String]
+}
+pub fn MountPolicySpec::access_mode(Self) -> AccessMode raise SandboxError
+
+pub(all) struct SessionFsHost {
+  mode : FsMode
+  fs_root : String?
+  disk : FsDiskOps?
+  mem_files : Map[String, Bytes]
+  mem_dirs : Map[String, Bool]
+  staged : Map[String, Array[Bytes]]
+  mut last_error : String
+  mut next_id : Int32
+  pending : Array[Bytes]
+  open_fds : Map[Int32, (String, String)]
+  mut next_fd : Int32
+}
+pub fn SessionFsHost::alloc_async_id(Self) -> Int32
+pub fn SessionFsHost::close_fd(Self, Int32) -> Int32
+pub fn SessionFsHost::disk_path(Self, String) -> String?
+pub fn SessionFsHost::ensure_parents_mem(Self, String) -> Unit
+pub fn SessionFsHost::list_json(Self, String, Int32) -> String
+pub fn SessionFsHost::mkdir(Self, String) -> Int32
+pub fn SessionFsHost::new(String?, String?, FsDiskOps?) -> Self
+pub fn SessionFsHost::new_direct(FsDiskOps) -> Self
+pub fn SessionFsHost::normalize_path(Self, String) -> Result[String, String]
+pub fn SessionFsHost::open_fd(Self, String, String) -> Int32
+pub fn SessionFsHost::poll_packet(Self) -> Bytes?
+pub fn SessionFsHost::push_packet(Self, String, Array[Bytes]) -> Unit
+pub fn SessionFsHost::read_chunk(Self, String, Int64, Int32) -> Result[(Bytes, Int64, Bool), String]
+pub fn SessionFsHost::ready(Self) -> Bool
+pub fn SessionFsHost::remove(Self, String, Bool) -> Int32
+pub fn SessionFsHost::rename(Self, String, String) -> Int32
+pub fn SessionFsHost::resolve_disk_path(Self, String) -> Result[String?, String]
+pub fn SessionFsHost::stat_json(Self, String) -> String
+pub fn SessionFsHost::usage_json(Self) -> String
+pub fn SessionFsHost::write(Self, String, Bytes, Int32) -> Int32
+
+// Type aliases
+
+// Traits

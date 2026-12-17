@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitWindows"
+
+import {
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] command_bar(children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] info_bar(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn is_available(String) -> Bool
+
+pub fn[Msg, R] mica_header(String, actions? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] navigation_view_item(String, selected? : Bool, on_press? : Msg, on_click? : () -> Unit, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_button(String, on_press? : Msg, on_click? : () -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_check_box(String, checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_combo_box(ArrayView[(String, String)], title? : String, on_select? : (String) -> Msg, on_pick? : (String) -> Unit, disabled? : Bool, width? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_edit(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_progress_bar(value? : Double, min? : Double, max? : Double, indeterminate? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_radio_button(String, selected? : Bool, on_select? : Msg, on_click? : () -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_track_bar(value? : Double, min? : Double, max? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] win32_up_down(value? : Double, min? : Double, max? : Double, step? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, disabled? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

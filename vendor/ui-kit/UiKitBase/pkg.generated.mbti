@@ -1,0 +1,259 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitBase"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitSpec",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub const STATE_CHECKED : UInt32 = 2
+
+pub const STATE_DISABLED : UInt32 = 1
+
+pub const STATE_EXPANDED : UInt32 = 512
+
+pub const STATE_FOCUSED : UInt32 = 16
+
+pub const STATE_FOCUS_VISIBLE : UInt32 = 64
+
+pub const STATE_FOCUS_WITHIN : UInt32 = 32
+
+pub const STATE_HIGHLIGHTED : UInt32 = 1024
+
+pub const STATE_HOVERED : UInt32 = 128
+
+pub const STATE_INDETERMINATE : UInt32 = 4
+
+pub const STATE_NONE : UInt32 = 0
+
+pub const STATE_PRESSED : UInt32 = 256
+
+pub const STATE_SELECTED : UInt32 = 8
+
+pub fn[Msg, R] accordion(() -> String, multiple? : Bool, collapsible? : Bool, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] accordion_header(level? : Int32, children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] accordion_item(String, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] accordion_panel(reveal? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] accordion_trigger(children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_press? : (() -> Unit)?, on_press_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] alert(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] alert_dialog(() -> Bool, title? : String, description? : String, presentation? : String, close_on_escape? : Bool, close_on_backdrop_press? : Bool, panel_class? : String, backdrop_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], on_open_change? : ((Bool) -> Unit)?, on_dismiss_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn all_component_specs() -> Array[@UiKitSpec.ComponentSpec]
+
+pub fn[Msg, R] aspect_ratio(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] avatar(name? : String, src? : String, show_initials? : Bool, image_class? : String, fallback_class? : String, initials_class? : String, fallback? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] avatar_group(limit? : Int32, total? : Int32, item_class? : String, overflow_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] badge(String, label_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] button(children? : ArrayView[@Ui.ViewNode[Msg, R]], disabled? : Bool, selected? : Bool, accessibility_label? : String?, on_press? : (() -> Unit)?, on_press_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] calendar(() -> String?, first_day_of_week? : Int32, header_class? : String, body_class? : String, month_class? : String, row_class? : String, item_class? : String, on_change? : ((String?) -> Unit)?, on_change_msg? : (String?) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] card(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] carousel(() -> Int32, axis? : String, looping? : Bool, gap? : Double, pagination? : Bool, content_class? : String, slide_class? : String, previous_class? : String, next_class? : String, pagination_class? : String, dot_class? : String, indicator_class? : String, previous? : ArrayView[@Ui.ViewNode[Msg, R]], next? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Int32) -> Unit)?, on_change_msg? : (Int32) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] chart(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] checkbox(() -> Bool, disabled? : Bool, indeterminate? : Bool, indicator_class? : String, indicator? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Bool) -> Unit)?, on_change_msg? : (Bool) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] collapsible(() -> Bool, disabled? : Bool, trigger_class? : String, content_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], on_change? : ((Bool) -> Unit)?, on_change_msg? : (Bool) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] color_field(() -> String, disabled? : Bool, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] color_well(() -> String?, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] combobox(Array[SelectItemSpec], () -> Array[String], multiple? : Bool, placeholder? : String, disabled? : Bool, popup_class? : String, item_class? : String, input_class? : String, accessibility_label? : String?, on_change? : ((Array[String]) -> Unit)?, on_change_msg? : (Array[String]) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] command(@json.Json, () -> String, placeholder? : String, searchable? : Bool, filterable? : Bool, search_bar_class? : String, search_class? : String, list_class? : String, item_class? : String, group_class? : String, separator_class? : String, header? : ArrayView[@Ui.ViewNode[Msg, R]], footer? : ArrayView[@Ui.ViewNode[Msg, R]], empty? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_select? : ((String) -> Unit)?, on_query_change? : ((String) -> Unit)?, on_cancel? : (() -> Unit)?, on_select_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] context_menu(() -> Bool, disabled? : Bool, popup_class? : String, backdrop_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_open_change? : ((Bool) -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] data_table(children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] date_picker(() -> String?, open? : (() -> Bool)?, popup_class? : String, calendar_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], on_change? : ((String?) -> Unit)?, on_open_change? : ((Bool) -> Unit)?, on_change_msg? : (String?) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] dialog(() -> Bool, close_on_escape? : Bool, close_on_backdrop_press? : Bool, panel_class? : String, backdrop_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_open_change? : ((Bool) -> Unit)?, on_cancel? : (() -> Unit)?, on_dismiss_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] direction(dir? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] drawer(() -> Bool, side? : String, close_on_swipe? : Bool, panel_class? : String, backdrop_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], on_open_change? : ((Bool) -> Unit)?, on_cancel? : (() -> Unit)?, on_dismiss_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] empty(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] field(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn find_component_spec(String) -> @UiKitSpec.ComponentSpec?
+
+pub fn[Msg, R] glass(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] hover_card(() -> Bool, disabled? : Bool, open_delay? : Double, close_delay? : Double, placement? : String, popup_class? : String, content? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], on_open_change? : ((Bool) -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] input_group(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] input_otp(() -> String, length? : Int32, masked? : Bool, disabled? : Bool, cell_class? : String, group_class? : String, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_complete? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] kbd(String, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] link(children? : ArrayView[@Ui.ViewNode[Msg, R]], href? : String?, open_with? : String?, disabled? : Bool, current? : Bool, accessibility_label? : String?, on_open? : ((String) -> Unit)?, on_press? : (() -> Unit)?, on_press_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] list_view(item_count? : Double, estimated_size? : Double, horizontal? : Bool, gap? : Double, children? : ArrayView[@Ui.ViewNode[Msg, R]], on_scroll? : (() -> Unit)?, on_load_more? : (() -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] menu(() -> Bool, popup_class? : String, backdrop_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], on_open_change? : ((Bool) -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] menu_item(String, disabled? : Bool, on_select? : (() -> Unit)?, on_select_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] menubar(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] navigation_menu(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] number_input(() -> Double?, min? : Double?, max? : Double?, step? : Double, disabled? : Bool, read_only? : Bool, placeholder? : String?, input_class? : String, decrement_class? : String, increment_class? : String, accessibility_label? : String?, on_change? : ((Double?) -> Unit)?, on_change_msg? : (Double?) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] otp_input(() -> String, length? : Int32, masked? : Bool, disabled? : Bool, cell_class? : String, group_class? : String, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_complete? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
+
+pub fn[Msg, R] pagination(() -> Int32, total_pages? : Int32, visible_pages? : Int32, compact? : Bool, disabled? : Bool, item_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Int32) -> Unit)?, on_change_msg? : (Int32) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn place_overlay(anchor~ : @UiKitBehaviors.OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : @UiKitBehaviors.OverlaySide, align? : @UiKitBehaviors.OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> @UiKitBehaviors.OverlayPlacement
+
+pub fn[Msg, R] popover(() -> Bool, placement? : String, align? : String, offset? : Double, popup_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], on_open_change? : ((Bool) -> Unit)?, on_dismiss_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] progress(() -> Double, indeterminate? : Bool, track_class? : String, indicator_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] radio_group(() -> String, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] radio_item(String, checked? : Bool?, disabled? : Bool, indicator_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_select? : (() -> Unit)?, on_select_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] resizable(() -> String, axis? : String, min? : Double, disabled? : Bool, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] scroll_area(horizontal? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], on_scroll? : (() -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] scrollbar(scroll? : Double?, axis? : String, mode? : String, min_thumb_length? : Double, thumb_class? : String, accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] search_field(() -> String, placeholder? : String, disabled? : Bool, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] secure_field(() -> String, placeholder? : String, disabled? : Bool, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] select(Array[SelectItemSpec], () -> String?, open? : (() -> Bool)?, searchable? : Bool, disabled? : Bool, popup_class? : String, list_class? : String, item_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((String?) -> Unit)?, on_open_change? : ((Bool) -> Unit)?, on_change_msg? : (String?) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn select_items_json(Array[SelectItemSpec]) -> @json.Json
+
+pub fn[Msg, R] separator(vertical? : Bool, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] sheet(() -> Bool, side? : String, close_on_escape? : Bool, close_on_backdrop_press? : Bool, close_on_swipe? : Bool, panel_class? : String, backdrop_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_open_change? : ((Bool) -> Unit)?, on_cancel? : (() -> Unit)?, on_dismiss_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] sidebar(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] skeleton(class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] slider(() -> Double, min? : Double, max? : Double, step? : Double, disabled? : Bool, track_class? : String, indicator_class? : String, range_class? : String, thumb_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Double) -> Unit)?, on_change_msg? : (Double) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] sonner(() -> Bool, placement? : String, align? : String, popup_class? : String, item_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], on_change? : ((Bool) -> Unit)?, on_dismiss? : ((String) -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] spinner(class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn state_mask_to_data_attrs(UInt32) -> Array[(String, String)]
+
+pub fn[Msg, R] stepper(() -> Double, min? : Double, max? : Double, step? : Double, disabled? : Bool, decrement_class? : String, increment_class? : String, decrement? : ArrayView[@Ui.ViewNode[Msg, R]], increment? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Double) -> Unit)?, on_change_msg? : (Double) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] submenu(label? : String, disabled? : Bool, offset? : Double, popup_class? : String, backdrop_class? : String, trigger? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] switch_toggle(() -> Bool, disabled? : Bool, track_class? : String, thumb_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Bool) -> Unit)?, on_change_msg? : (Bool) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] tab(String, selected? : Bool?, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_press? : (() -> Unit)?, on_press_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table(children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_body(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_caption(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_cell(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_footer(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_head(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_header(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] table_row(children? : ArrayView[@Ui.ViewNode[Msg, R]], class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] tabs(() -> String, orientation? : String, activation_mode? : String, disabled? : Bool, indicator_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] text_area(() -> String, placeholder? : String, disabled? : Bool, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] text_field(() -> String, placeholder? : String, disabled? : Bool, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] time_field(() -> String, precision? : String, hour_cycle? : String, disabled? : Bool, segment_class? : String, separator_class? : String, accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toast(disabled? : Bool, swipe_direction? : String, timeout? : Double, paused? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_dismiss_request? : ((String) -> Unit)?, on_dismiss_msg? : Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toast_stack(() -> Bool, placement? : String, align? : String, popup_class? : String, item_class? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Bool) -> Unit)?, on_dismiss? : ((String) -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toggle(() -> Bool, value? : String, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((Bool) -> Unit)?, on_change_msg? : (Bool) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toggle_group(() -> String, multiple? : Bool, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, on_change? : ((String) -> Unit)?, on_change_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toolbar(axis? : String, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] toolbar_group(axis? : String, disabled? : Bool, children? : ArrayView[@Ui.ViewNode[Msg, R]], accessibility_label? : String?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] tooltip(() -> Bool, placement? : String, delay? : Double, content_class? : String, content? : ArrayView[@Ui.ViewNode[Msg, R]], children? : ArrayView[@Ui.ViewNode[Msg, R]], on_open_change? : ((Bool) -> Unit)?, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] tree_view(@json.Json, () -> Array[String], () -> String?, disabled? : Bool, list_class? : String, item_class? : String, accessibility_label? : String?, on_expanded_change? : ((Array[String]) -> Unit)?, on_selected_change? : ((String) -> Unit)?, on_action? : ((String) -> Unit)?, on_select_msg? : (String) -> Msg, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] typography(String, class? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+// Errors
+
+// Types and methods
+pub(all) struct SelectItemSpec {
+  value : String
+  title : String
+  disabled : Bool
+  group : String?
+}
+pub fn SelectItemSpec::new(String, String, disabled? : Bool, group? : String?) -> Self
+pub fn SelectItemSpec::to_json(Self) -> @json.Json
+
+// Type aliases
+pub using @UiKitSpec {type ComponentMeta}
+
+pub using @UiKitSpec {type ComponentSpec}
+
+pub using @UiKitSpec {type NativeWidgetKind}
+
+pub using @UiKitBehaviors {type OpenState}
+
+pub using @UiKitBehaviors {type OverlayAlign}
+
+pub using @UiKitBehaviors {type OverlayPlacement}
+
+pub using @UiKitBehaviors {type OverlayRect}
+
+pub using @UiKitBehaviors {type OverlaySide}
+
+pub using @UiKitBehaviors {type PresencePhase}
+
+pub using @UiKitBehaviors {type PresenceState}
+
+pub using @UiKitBehaviors {type RovingFocus}
+
+pub using @UiKitBehaviors {type SelectState}
+
+pub using @UiKitSpec {type SlotSpec}
+
+// Traits

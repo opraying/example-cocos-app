@@ -1,0 +1,127 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/WebRtc"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct IceServer {
+  urls : Array[String]
+  username : String?
+  credential : String?
+}
+pub fn IceServer::new(Array[String], username? : String?, credential? : String?) -> Self
+
+pub struct MemoryWebRtcDriver {
+  // private fields
+}
+pub fn MemoryWebRtcDriver::candidate_count(Self, String) -> Int32
+pub fn MemoryWebRtcDriver::data_channel_ordered(Self, String, String) -> Bool?
+pub fn MemoryWebRtcDriver::media_enabled(Self, String, RtcMediaKind) -> Bool?
+pub fn MemoryWebRtcDriver::new(available? : Bool) -> Self
+pub fn MemoryWebRtcDriver::peer_count(Self) -> Int32
+pub fn MemoryWebRtcDriver::peer_spec(Self, String) -> RtcPeerSpec?
+pub fn MemoryWebRtcDriver::received_messages(Self, String, String) -> Array[RtcDataMessage]
+pub fn MemoryWebRtcDriver::sent_messages(Self, String, String) -> Array[RtcDataMessage]
+pub fn MemoryWebRtcDriver::set_available(Self, Bool) -> Unit
+pub fn MemoryWebRtcDriver::simulate_disconnect(Self, String) -> Bool
+pub fn MemoryWebRtcDriver::simulate_failure(Self, String, String) -> Bool
+pub fn MemoryWebRtcDriver::simulate_reconnect(Self, String) -> Bool
+pub fn MemoryWebRtcDriver::simulate_remote_message(Self, String, String, RtcDataMessage) -> Bool
+pub impl WebRtcDriver for MemoryWebRtcDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RtcDataChannelState {
+  Connecting
+  Open
+  Closing
+  Closed
+}
+pub fn RtcDataChannelState::code(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RtcDataMessage {
+  Text(String)
+  Binary(Bytes)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RtcMediaKind {
+  Audio
+  Video
+  ScreenShare
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RtcPeerSpec {
+  peer_id : String
+  ice_servers : Array[IceServer]
+  tracks : RtcTrackConfig
+}
+pub fn RtcPeerSpec::new(String, ice_servers? : Array[IceServer], tracks? : RtcTrackConfig) -> Self
+pub fn RtcPeerSpec::validate(Self) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RtcSdpType {
+  Offer
+  Answer
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RtcSessionState {
+  New
+  Connecting
+  Connected
+  Disconnected
+  Failed(String)
+  Closed
+}
+pub fn RtcSessionState::code(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RtcTrackConfig {
+  audio : Bool
+  video : Bool
+  screen_share : Bool
+}
+
+pub struct WebRtcHost(&WebRtcDriver)
+pub fn WebRtcHost::add_ice_candidate(Self, String, String) -> Result[Unit, String]
+pub fn WebRtcHost::close_peer(Self, String) -> Bool
+pub fn WebRtcHost::create_answer(Self, String) -> Result[String, String]
+pub fn WebRtcHost::create_offer(Self, String) -> Result[String, String]
+pub fn WebRtcHost::create_peer(Self, RtcPeerSpec) -> Result[Unit, String]
+pub fn WebRtcHost::data_channel_state(Self, String, String) -> RtcDataChannelState?
+pub fn WebRtcHost::dispatch_op(Self, String) -> String
+pub fn WebRtcHost::is_available(Self) -> Bool
+pub fn[D : WebRtcDriver] WebRtcHost::new(D) -> Self
+pub fn WebRtcHost::new_dyn(&WebRtcDriver) -> Self
+pub fn WebRtcHost::open_data_channel(Self, String, String, ordered? : Bool) -> Result[Unit, String]
+pub fn WebRtcHost::peer_state(Self, String) -> RtcSessionState?
+pub fn WebRtcHost::send_data(Self, String, String, RtcDataMessage) -> Result[Unit, String]
+pub fn WebRtcHost::set_media_enabled(Self, String, RtcMediaKind, Bool) -> Result[Unit, String]
+pub fn WebRtcHost::set_remote_description(Self, String, RtcSdpType, String) -> Result[Unit, String]
+
+// Type aliases
+
+// Traits
+pub(open) trait WebRtcDriver {
+  fn is_available(Self) -> Bool = _
+  fn create_peer(Self, RtcPeerSpec) -> Result[Unit, String] = _
+  fn create_offer(Self, String) -> Result[String, String] = _
+  fn create_answer(Self, String) -> Result[String, String] = _
+  fn set_remote_description(Self, String, RtcSdpType, String) -> Result[Unit, String] = _
+  fn add_ice_candidate(Self, String, String) -> Result[Unit, String] = _
+  fn open_data_channel(Self, String, String, Bool) -> Result[Unit, String] = _
+  fn data_channel_state(Self, String, String) -> RtcDataChannelState? = _
+  fn send_data(Self, String, String, RtcDataMessage) -> Result[Unit, String] = _
+  fn set_media_enabled(Self, String, RtcMediaKind, Bool) -> Result[Unit, String] = _
+  fn peer_state(Self, String) -> RtcSessionState? = _
+  fn close_peer(Self, String) -> Bool = _
+}

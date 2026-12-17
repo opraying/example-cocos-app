@@ -1,0 +1,96 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/ImageEdit"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn adler32_bytes(Bytes) -> UInt32
+
+pub fn apply_exif_orientation_rgba(RgbaImage, Int32) -> RgbaImage
+
+pub fn apply_image_ops(RgbaImage, Array[ImageEditOp]) -> Result[RgbaImage, String]
+
+pub fn crc32_bytes(Bytes) -> UInt32
+
+pub fn crop_rgba(RgbaImage, Int32, Int32, Int32, Int32) -> Result[RgbaImage, String]
+
+pub fn decode_stored_rgba_png(Bytes) -> Result[RgbaImage, String]
+
+pub fn encode_rgba_png(RgbaImage) -> Bytes
+
+pub fn fill_rect_rgba(RgbaImage, Int32, Int32, Int32, Int32, Byte, Byte, Byte, Byte) -> RgbaImage
+
+pub fn flip_rgba(RgbaImage, horizontal? : Bool, vertical? : Bool) -> RgbaImage
+
+pub fn pixelate_rgba(RgbaImage, Int32, Int32, Int32, Int32, Int32) -> RgbaImage
+
+pub fn resize_rgba_bilinear(RgbaImage, Int32, Int32) -> Result[RgbaImage, String]
+
+pub fn rotate_rgba_90(RgbaImage, Int32) -> RgbaImage
+
+// Errors
+
+// Types and methods
+pub struct ImageEditHost(&ImageEditDriver)
+pub fn ImageEditHost::dispatch_op(Self, String, String) -> String
+pub fn ImageEditHost::edit_image_file(Self, String, String, Array[ImageEditOp], ImageOutputFormat) -> Result[(Int32, Int32), String]
+pub fn ImageEditHost::is_native_codec_available(Self) -> Bool
+pub fn[D : ImageEditDriver] ImageEditHost::new(D) -> Self
+pub fn ImageEditHost::new_dyn(&ImageEditDriver) -> Self
+pub fn ImageEditHost::video_frame_thumbnail(Self, String, Double, max_size? : Int32) -> Result[Bytes, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageEditOp {
+  Crop(Int32, Int32, Int32, Int32)
+  Resize(Int32, Int32)
+  Rotate90(Int32)
+  Flip(Bool, Bool)
+  ExifOrient(Int32)
+  Pixelate(Int32, Int32, Int32, Int32, Int32)
+  FillRect(Int32, Int32, Int32, Int32, Byte, Byte, Byte, Byte)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageOutputFormat {
+  Png
+  Jpeg(Int32)
+}
+
+pub struct MemoryImageEditDriver {
+  // private fields
+}
+pub fn MemoryImageEditDriver::new(available? : Bool) -> Self
+pub fn MemoryImageEditDriver::read_encoded_png(Self, String) -> Bytes?
+pub fn MemoryImageEditDriver::read_image(Self, String) -> RgbaImage?
+pub fn MemoryImageEditDriver::read_output_format(Self, String) -> ImageOutputFormat?
+pub fn MemoryImageEditDriver::seed_image(Self, String, RgbaImage) -> Unit
+pub fn MemoryImageEditDriver::seed_video_frame(Self, String, RgbaImage) -> Unit
+pub fn MemoryImageEditDriver::set_available(Self, Bool) -> Unit
+pub fn MemoryImageEditDriver::video_thumbnail_requests(Self) -> Array[(String, Double, Int32)]
+pub impl ImageEditDriver for MemoryImageEditDriver
+
+#derive(Eq, @debug.Debug)
+pub struct RgbaImage {
+  width : Int32
+  height : Int32
+  pixels : Bytes
+}
+pub fn RgbaImage::new(Int32, Int32, Bytes) -> Result[Self, String]
+pub fn RgbaImage::pixel_at(Self, Int32, Int32) -> (Byte, Byte, Byte, Byte)?
+pub fn RgbaImage::solid(Int32, Int32, Byte, Byte, Byte, Byte) -> Result[Self, String]
+
+pub struct UnsupportedImageEditDriver {
+}
+pub fn UnsupportedImageEditDriver::new() -> Self
+pub impl ImageEditDriver for UnsupportedImageEditDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait ImageEditDriver {
+  fn is_native_codec_available(Self) -> Bool = _
+  fn edit_image_file(Self, String, String, Array[ImageEditOp], ImageOutputFormat) -> Result[(Int32, Int32), String] = _
+  fn video_frame_thumbnail(Self, String, Double, Int32) -> Result[Bytes, String] = _
+}

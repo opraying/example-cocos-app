@@ -299,8 +299,14 @@ test "Tailwind 0.3.0 cascade ordering, TailwindSheetOptions, oklab color-mix, an
   assert_true(preflight_v4.contains("@layer base {"))
   assert_true(preflight_v4.contains("box-sizing: border-box;"))
   assert_true(preflight_v4.contains("border: 0 solid;"))
-  assert_true(preflight_v4.find("@layer base {") < preflight_v4.find("@layer utilities {"))
-  assert_true(@Tailwind.preflight_css().contains("[hidden]:where(:not([hidden=\"until-found\"]))"))
+  assert_true(
+    preflight_v4.find("@layer base {") < preflight_v4.find("@layer utilities {"),
+  )
+  assert_true(
+    @Tailwind.preflight_css().contains(
+      "[hidden]:where(:not([hidden=\"until-found\"]))",
+    ),
+  )
 }
 
 ///|

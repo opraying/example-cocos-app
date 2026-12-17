@@ -1,0 +1,18 @@
+// Host implementation `HostGuestUi[Node]` binding `opraying/ui-core/UiGuest`
+// (`GuestUi`, `ComponentHost`, `GuestEvent`) onto the retained kernel `UiHostSession`.
+import {
+  "opraying/host-value/HostValue",
+  "opraying/ui-core/UiGuest" @ui_core_guest,
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/UiHost",
+}
+
+import {
+  "opraying/host-value/HostValue",
+  "opraying/ui-core/UiGuest" @ui_core_guest,
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-runtime/HostTesting",
+} for "test"
+
+supported_targets = "native+js"

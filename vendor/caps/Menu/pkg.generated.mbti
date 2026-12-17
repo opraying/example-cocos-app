@@ -1,0 +1,80 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Menu"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse_menu_spec_json(String) -> Result[MenuSpec, String]
+
+// Errors
+
+// Types and methods
+pub struct MemoryMenuDriver {
+  // private fields
+}
+pub fn MemoryMenuDriver::app_menu(Self) -> MenuSpec?
+pub fn MemoryMenuDriver::context_popup_count(Self) -> Int32
+pub fn MemoryMenuDriver::dock_menu(Self) -> MenuSpec?
+pub fn MemoryMenuDriver::new() -> Self
+pub fn MemoryMenuDriver::simulate_click(Self, String) -> Bool
+pub fn MemoryMenuDriver::window_menu(Self, String) -> MenuSpec?
+pub impl MenuDriver for MemoryMenuDriver
+
+pub struct MenuHost {
+  // private fields
+}
+pub fn MenuHost::drain_clicks(Self) -> Array[String]
+pub fn MenuHost::is_supported(Self) -> Bool
+pub fn[D : MenuDriver] MenuHost::new(D) -> Self
+pub fn MenuHost::new_dyn(&MenuDriver) -> Self
+pub fn MenuHost::popup_context_menu(Self, String, Double, Double, MenuSpec) -> Result[Unit, String]
+pub fn MenuHost::set_app_menu(Self, MenuSpec) -> Result[Unit, String]
+pub fn MenuHost::set_dock_menu(Self, MenuSpec) -> Result[Unit, String]
+pub fn MenuHost::set_window_menu(Self, String, MenuSpec) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MenuItemKind {
+  Normal
+  Separator
+  Submenu
+  Checkbox
+  Radio
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MenuItemSpec {
+  id : String
+  label : String
+  accelerator : String?
+  enabled : Bool
+  checked : Bool
+  kind : MenuItemKind
+  role : String?
+  submenu : Array[MenuItemSpec]
+}
+pub fn MenuItemSpec::new(String, String, accelerator? : String?, enabled? : Bool, checked? : Bool, kind? : MenuItemKind, role? : String?, submenu? : Array[Self]) -> Self
+pub fn MenuItemSpec::separator(id? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MenuSpec {
+  id : String
+  items : Array[MenuItemSpec]
+}
+pub fn MenuSpec::new(String, Array[MenuItemSpec]) -> Self
+
+pub struct NoopMenuDriver(Unit)
+pub fn NoopMenuDriver::new() -> Self
+pub impl MenuDriver for NoopMenuDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait MenuDriver {
+  fn is_supported(Self) -> Bool
+  fn set_app_menu(Self, MenuSpec, (String) -> Unit) -> Result[Unit, String]
+  fn set_dock_menu(Self, MenuSpec, (String) -> Unit) -> Result[Unit, String]
+  fn set_window_menu(Self, String, MenuSpec, (String) -> Unit) -> Result[Unit, String]
+  fn popup_context_menu(Self, String, Double, Double, MenuSpec, (String) -> Unit) -> Result[Unit, String]
+}

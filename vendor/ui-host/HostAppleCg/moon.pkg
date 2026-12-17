@@ -6,7 +6,7 @@ import {
   "opraying/objc2/CoreGraphics",
   "opraying/objc2/IOSurface",
   "opraying/objc2/CoreText",
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
 }
 
 import {

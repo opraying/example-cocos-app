@@ -1282,7 +1282,8 @@ fn hdb1_starts_with_opaque_full_fill(
   if hdb1.length() < 41 || !@UiCanvas.draw_batch_is_hdb1(hdb1) {
     return false
   }
-  if apple_hdb_u32_le(hdb1, 4) < 1U || hdb1[8] != @UiCanvas.DRAW_BATCH_OP_FILL_RECT {
+  if apple_hdb_u32_le(hdb1, 4) < 1U ||
+    hdb1[8] != @UiCanvas.DRAW_BATCH_OP_FILL_RECT {
     return false
   }
   let x = apple_hdb_f32_le(hdb1, 9)

@@ -377,7 +377,7 @@ pub struct AppKitSurface {
   priv mut text_measure_hits : Int64
   priv mut text_measure_misses : Int64
   priv custom_views : Map[String, @UiHostCore.HostCustomViewSpec[Int32]]
-  priv mut motion_ops : @UiHostCore.HostMotionOps[Int32]?
+  priv mut motion_ops : @HostDriverCore.HostMotionOps[Int32]?
   priv mut share_handler : ((String) -> Bool)?
   priv mut device_hub : @UiHostCore.HostDeviceHub?
   priv window_subs : Array[@Objc2Runtime.Subscription]
@@ -818,7 +818,7 @@ pub fn AppKitSurface::is_headless(self : AppKitSurface) -> Bool {
 /// (call inside `mount_window(..., setup=fn(surface) { ... })` before root mount).
 pub fn AppKitSurface::set_motion_ops(
   self : AppKitSurface,
-  motion : @UiHostCore.HostMotionOps[Int32]?,
+  motion : @HostDriverCore.HostMotionOps[Int32]?,
 ) -> Unit {
   self.motion_ops = motion
 }

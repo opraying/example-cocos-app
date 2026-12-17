@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitWatch"
+
+import {
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] complication_badge(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] digital_crown_picker(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] glance_card(String, String, detail? : String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn is_available(String, form_factor_wire? : String) -> Bool
+
+pub fn is_watch_form_factor(String, String) -> Bool
+
+pub fn[Msg, R] rotary_crown_picker(String, String, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] watch_face_stack(String, children? : ArrayView[@Ui.ViewNode[Msg, R]], key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

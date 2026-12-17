@@ -1,0 +1,130 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Iap"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct IapHost {
+  // private fields
+}
+pub fn IapHost::acknowledge_purchase(Self, String, (Result[Unit, String]) -> Unit) -> Unit
+pub fn IapHost::can_use_wallet_pay(Self, Array[WalletNetwork]) -> Bool
+pub fn IapHost::is_available(Self) -> Bool
+pub fn IapHost::launch_purchase(Self, String, (IapPurchase) -> Unit) -> Unit
+pub fn[D : IapDriver] IapHost::new(D) -> Self
+pub fn IapHost::new_dyn(&IapDriver) -> Self
+pub fn IapHost::present_wallet_pay(Self, WalletPayRequest) -> WalletPayResult
+pub fn IapHost::query_products(Self, Array[String], IapProductKind, (Result[Array[IapProduct], String]) -> Unit) -> Unit
+pub fn IapHost::restore_purchases(Self, (Result[Array[IapPurchase], String]) -> Unit) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IapProduct {
+  id : String
+  title : String
+  description : String
+  formatted_price : String
+  price_micros : Int64
+  currency_code : String
+  kind : IapProductKind
+}
+pub fn IapProduct::equal(Self, Self) -> Bool
+pub fn IapProduct::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IapProductKind {
+  Consumable
+  NonConsumable
+  Subscription
+}
+pub fn IapProductKind::equal(Self, Self) -> Bool
+pub fn IapProductKind::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IapPurchase {
+  product_id : String
+  purchase_token : String
+  order_id : String?
+  acknowledged : Bool
+  state : IapPurchaseState
+}
+pub fn IapPurchase::equal(Self, Self) -> Bool
+pub fn IapPurchase::not_equal(Self, Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IapPurchaseState {
+  Purchased
+  Pending
+  Cancelled
+  Failed(String)
+}
+pub fn IapPurchaseState::equal(Self, Self) -> Bool
+pub fn IapPurchaseState::not_equal(Self, Self) -> Bool
+
+pub struct MemoryIapDriver {
+  // private fields
+}
+pub fn MemoryIapDriver::last_wallet_pay_request(Self) -> WalletPayRequest?
+pub fn MemoryIapDriver::new(available? : Bool) -> Self
+pub fn MemoryIapDriver::register_product(Self, IapProduct) -> Unit
+pub fn MemoryIapDriver::set_wallet_pay_networks(Self, Array[WalletNetwork]) -> Unit
+pub fn MemoryIapDriver::set_wallet_pay_next_result(Self, WalletPayResult?) -> Unit
+pub fn MemoryIapDriver::wallet_pay_request_count(Self) -> Int32
+pub impl IapDriver for MemoryIapDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WalletLineItem {
+  label : String
+  amount_minor : Int64
+  is_pending : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WalletNetwork {
+  Visa
+  MasterCard
+  Amex
+  Discover
+  UnionPay
+  Jcb
+  Custom(String)
+}
+pub fn WalletNetwork::code(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WalletPayRequest {
+  merchant_id : String
+  country_code : String
+  currency_code : String
+  supported_networks : Array[WalletNetwork]
+  line_items : Array[WalletLineItem]
+  required_billing_contact : Bool
+  required_shipping_contact : Bool
+}
+pub fn WalletPayRequest::total_minor(Self) -> Int64
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WalletPayResult {
+  Authorized(token_json~ : String, network~ : String, transaction_id~ : String)
+  Cancelled
+  Unavailable(String)
+  Failed(String)
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait IapDriver {
+  fn is_available(Self) -> Bool
+  fn query_products(Self, Array[String], IapProductKind, (Result[Array[IapProduct], String]) -> Unit) -> Unit
+  fn launch_purchase(Self, String, (IapPurchase) -> Unit) -> Unit
+  fn acknowledge_purchase(Self, String, (Result[Unit, String]) -> Unit) -> Unit
+  fn restore_purchases(Self, (Result[Array[IapPurchase], String]) -> Unit) -> Unit
+  fn can_use_wallet_pay(Self, Array[WalletNetwork]) -> Bool = _
+  fn present_wallet_pay(Self, WalletPayRequest) -> WalletPayResult = _
+}

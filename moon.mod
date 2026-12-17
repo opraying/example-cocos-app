@@ -27,6 +27,8 @@ import {
   "opraying/webgpu@0.6.7",
   "opraying/objc2@0.9.10",
   "opraying/ui-host@0.1.69",
+  "opraying/ui-runtime@0.1.0",
+  "opraying/ui-core@0.1.0",
   "opraying/webaudio@0.5.14",
   "opraying/js@0.2.3",
   "opraying/typegpu@0.1.0",

@@ -1,0 +1,36 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit-playground/authoring_demo/app"
+
+import {
+  "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn authoring_demo_app() -> @Ui.UiComp[Unit, AuthoringDemoModel, AuthoringDemoMsg, @Ui.NoEnv]
+
+// Errors
+
+// Types and methods
+pub struct AuthoringDemoModel {
+  env_ref : @UiKitAuthoring.KitEnvRef
+  system_panel : @Ui.UiComp[Unit, SystemPanelModel, Unit, @Ui.NoEnv]
+  styled_sig : @Reactive.Signal[Bool]
+  dialog_open : @Reactive.Signal[Bool]
+  count : Int32
+}
+
+pub enum AuthoringDemoMsg {
+  Increment
+  OpenDialog
+}
+
+pub struct SystemPanelModel {
+  env_ref : @UiKitAuthoring.KitEnvRef
+  sig : @Reactive.Signal[Bool]
+}
+
+// Type aliases
+
+// Traits

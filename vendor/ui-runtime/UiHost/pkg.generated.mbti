@@ -1,0 +1,240 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/UiHost"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/fabric/Fabric",
+  "opraying/fabric/FabricStyle",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+}
+
+// Values
+pub fn[H : @UiHostCore.NativeViewHost] define_native_component(H, UiHostSession[Int32]?, String, @UiHostCore.HostCustomViewSpec[Int32]) -> Unit
+
+pub fn is_controlled_prop_key(@UiHostCore.NativeKind, String) -> Bool
+
+pub fn[Node] system_view_fallback_spec(@HostDriverCore.HostOps[Node], String) -> @UiHostCore.HostCustomViewSpec[Node]?
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum DisplayMode {
+  Visible
+  Suspended
+  Hidden
+}
+pub impl Show for DisplayMode
+
+pub struct HostNode[Node] {
+  id : Int32
+  mut node : Node
+  kind : @UiHostCore.NativeKind
+  props : Map[String, @UiHostCore.HostProp]
+  mut parent : HostNode[Node]?
+  children : Array[HostNode[Node]]
+  mut has_events : Bool
+  mut has_controlled_prop : Bool
+  mut listening : Bool
+  mut disposed : Bool
+  mut last_edit_val : String?
+  mut layout_id : @Taffy.NodeId?
+  mut sub_layout_id : @Taffy.NodeId?
+  mut style_dirty : Bool
+  mut content_dirty : Bool
+  mut last_frame : @Taffy.Rect?
+  mut natural_frame : @Taffy.Rect?
+  mut last_reported_layout : @Taffy.Rect?
+  mut scroll_offset_x : Double
+  mut scroll_offset_y : Double
+  mut last_scroll_size : (Double, Double)?
+  mut last_popover_size : (Double, Double)?
+  mut pan_recognizer : @UiHostCore.PanRecognizer?
+  mut class_name : String
+  mut chrome_override : @FabricStyle.ChromeMode?
+  mut theme_scope : String?
+  mut data_state : String
+  mut hovered : Bool
+  mut pressed : Bool
+  mut focused : Bool
+  mut focus_visible : Bool
+  mut tracked_states : UInt32
+  mut resolved_layout : @Taffy.LayoutStyle?
+  mut committed_visuals : @FabricStyle.NodeVisuals?
+  mut last_node_inherited : @FabricStyle.InheritedContext?
+  mut last_child_inherited : @FabricStyle.InheritedContext?
+  mut last_pos_mask : UInt32
+  mut last_scope : String?
+  mut last_rich_resolved : String
+  mut event_listener : ((@UiHostCore.HostEvent) -> Unit)?
+  mut layout_listener : ((@Taffy.Rect) -> Unit)?
+  // private fields
+}
+pub impl[Node] Eq for HostNode[Node]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LayoutAuditIssue {
+  kind : LayoutAuditIssueKind
+  node_id : Int32
+  parent_id : Int32
+  node_kind : @UiHostCore.NativeKind
+  testid : String
+  detail : String
+  rect : @Taffy.Rect
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LayoutAuditIssueKind {
+  NonFiniteGeometry
+  NegativeSize
+  ZeroSizeLeaf
+  OutOfBoundsChild
+}
+pub impl Show for LayoutAuditIssueKind
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LayoutAuditReport {
+  total_nodes : Int32
+  audited_nodes : Int32
+  non_finite_count : Int32
+  negative_size_count : Int32
+  zero_size_leaf_count : Int32
+  out_of_bounds_count : Int32
+  issues : Array[LayoutAuditIssue]
+}
+pub fn LayoutAuditReport::format_summary(Self) -> String
+pub fn LayoutAuditReport::has_issues(Self) -> Bool
+pub fn LayoutAuditReport::issue_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RecyclePoolStats {
+  hits : Int64
+  misses : Int64
+  recycled : Int64
+  evicted : Int64
+  pooled : Int32
+}
+pub impl Show for RecyclePoolStats
+
+pub struct UiHostSession[Node] {
+  // private fields
+}
+pub fn[Node] UiHostSession::accept_window_event(Self[Node], @UiHostCore.WindowKey) -> Bool
+pub fn[Node] UiHostSession::add_after_flush_hook(Self[Node], () -> Unit) -> () -> Unit
+pub fn[Node] UiHostSession::add_before_flush_hook(Self[Node], () -> Unit) -> () -> Unit
+pub fn[Node] UiHostSession::add_dispose_hook(Self[Node], () -> Unit) -> Unit
+pub fn[Node] UiHostSession::add_global_event_sink(Self[Node], (Int32, @UiHostCore.HostEvent) -> Unit) -> () -> Unit
+pub fn[Node] UiHostSession::advance_frame_ms(Self[Node], Double) -> Bool
+pub fn[Node] UiHostSession::anim_registry(Self[Node]) -> @UiHostCore.AnimRegistry
+pub fn[Node] UiHostSession::animate_frame_imperative(Self[Node], Int32, @Taffy.Rect, @Taffy.Rect, @UiHostCore.AnimTransition) -> Bool
+pub fn[Node] UiHostSession::attach_anim_value(Self[Node], @UiHostCore.AnimValue) -> Unit
+pub fn[Node] UiHostSession::audit_layout_tree(Self[Node], tolerance? : Double) -> LayoutAuditReport
+pub fn[Node] UiHostSession::begin_batch(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::blur_host_node(Self[Node], HostNode[Node]) -> Unit
+pub fn[Node] UiHostSession::cancel_motion_of(Self[Node], Int32) -> Unit
+pub fn[Node] UiHostSession::children_of(Self[Node], Int32) -> Array[Int32]
+pub fn[Node] UiHostSession::class_lists(Self[Node]) -> Array[String]
+pub fn[Node] UiHostSession::compute_fresh_layout_rects(Self[Node]) -> Map[Int32, @Taffy.Rect]
+pub fn[Node] UiHostSession::configure_next_animation(Self[Node], @UiHostCore.AnimTransition) -> Unit
+pub fn[Node] UiHostSession::configure_next_layout_animation(Self[Node], @UiHostCore.LayoutAnimationConfig) -> Unit
+pub fn[Node] UiHostSession::controlled_props_for(Self[Node], @UiHostCore.NativeKind) -> Array[String]
+pub fn[Node] UiHostSession::create_host_node(Self[Node], @UiHostCore.NativeKind) -> HostNode[Node]
+pub fn[Node] UiHostSession::create_node(Self[Node], @UiHostCore.NativeKind) -> Int32
+pub fn[Node] UiHostSession::define_view(Self[Node], String, @UiHostCore.HostCustomViewSpec[Node]) -> Unit
+pub fn[Node] UiHostSession::destroy_host_node(Self[Node], HostNode[Node]) -> Unit
+pub fn[Node] UiHostSession::destroy_node(Self[Node], Int32) -> Unit
+pub fn[Node] UiHostSession::detach_node(Self[Node], Int32) -> Unit
+pub fn[Node] UiHostSession::device_hub(Self[Node]) -> @UiHostCore.HostDeviceHub?
+pub fn[Node] UiHostSession::display_mode(Self[Node]) -> DisplayMode
+pub fn[Node] UiHostSession::dispose(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::drain_recycle_pool(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::emit_node_event(Self[Node], Int32, @UiHostCore.HostEvent) -> Unit
+pub fn[Node] UiHostSession::emit_window_event(Self[Node], @UiHostCore.WindowKey, Int32, @UiHostCore.HostEvent) -> Bool
+pub fn[Node] UiHostSession::end_batch(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::find_node_by_testid(Self[Node], String) -> Int32?
+pub fn[Node] UiHostSession::flush(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::focused_node_id(Self[Node]) -> Int32?
+pub fn[Node] UiHostSession::frame_late_gate(Self[Node]) -> @UiHostCore.FrameLateGate
+pub fn[Node : Eq] UiHostSession::frame_of(Self[Node], Node) -> @Taffy.Rect?
+pub fn[Node] UiHostSession::frame_of_id(Self[Node], Int32) -> @Taffy.Rect?
+pub fn[Node] UiHostSession::frame_profiler(Self[Node]) -> @Fabric.FrameProfiler
+pub fn[Node] UiHostSession::get_node(Self[Node], Int32) -> HostNode[Node]?
+pub fn[Node] UiHostSession::has_active_animations(Self[Node]) -> Bool
+pub fn[Node] UiHostSession::has_native_view(Self[Node], String) -> Bool
+pub fn[Node] UiHostSession::has_op(Self[Node], String) -> Bool
+pub fn[Node] UiHostSession::has_view(Self[Node], String) -> Bool
+pub fn[Node] UiHostSession::host_node_of(Self[Node], Int32) -> Node?
+pub fn[Node, S] UiHostSession::host_surface(Self[Node], @UiHostCore.SurfaceSlot[S]) -> S?
+pub fn[Node] UiHostSession::insert_before(Self[Node], Int32, Int32, before_id? : Int32) -> Unit
+pub fn[Node] UiHostSession::insert_before_nodes(Self[Node], HostNode[Node], HostNode[Node], HostNode[Node]?) -> Unit
+pub fn[Node] UiHostSession::is_controlled_prop(Self[Node], @UiHostCore.NativeKind, String) -> Bool
+pub fn[Node] UiHostSession::is_dark_mode(Self[Node]) -> Bool
+pub fn[Node] UiHostSession::is_fallback_view(Self[Node], String) -> Bool
+pub fn[Node] UiHostSession::layout_pass_count(Self[Node]) -> Int32
+pub fn[Node] UiHostSession::mark_flush_start(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::measure(Self[Node], Double, Double) -> (Double, Double)
+pub fn[Node] UiHostSession::measure_content_size(Self[Node], max_width~ : Double, max_height? : Double) -> (Double, Double)
+pub fn[Node] UiHostSession::new(@HostDriverCore.HostOps[Node], use_engine_layout? : Bool, device? : @UiHostCore.HostDeviceHub, design? : @TailwindTokens.DesignSystemSpec, design_hub? : @HostDriverCore.DesignHub, profiler? : @Fabric.FrameProfiler, clock_us? : () -> Int64, window_key? : @UiHostCore.WindowKey) -> Self[Node]
+pub fn[Node] UiHostSession::new_css_native(@HostDriverCore.HostOps[Node], device? : @UiHostCore.HostDeviceHub, profiler? : @Fabric.FrameProfiler, clock_us? : () -> Int64, window_key? : @UiHostCore.WindowKey) -> Self[Node]
+pub fn[Node] UiHostSession::node_count(Self[Node]) -> Int32
+pub fn[Node] UiHostSession::node_kind_of(Self[Node], Int32) -> @UiHostCore.NativeKind?
+pub fn[Node] UiHostSession::node_testid_of(Self[Node], Int32) -> String?
+pub fn[Node] UiHostSession::parent_of(Self[Node], Int32) -> Int32?
+pub fn[Node] UiHostSession::presentation_frame_of(Self[Node], Int32) -> @Taffy.Rect?
+pub fn[Node] UiHostSession::recycle_pool_stats(Self[Node]) -> RecyclePoolStats
+pub fn[Node] UiHostSession::register_op(Self[Node], String, (Int32?, @UiHostCore.HostPropValue) -> Result[@UiHostCore.HostPropValue, String]) -> Unit
+pub fn[Node] UiHostSession::register_op_namespace(Self[Node], String, (String, Int32?, @UiHostCore.HostPropValue) -> Result[@UiHostCore.HostPropValue, String]) -> Unit
+pub fn[Node] UiHostSession::registered_ops(Self[Node]) -> Array[String]
+pub fn[Node] UiHostSession::registered_views(Self[Node]) -> Array[String]
+pub fn[Node] UiHostSession::relayout(Self[Node], force? : Bool) -> Unit
+pub fn[Node] UiHostSession::remove_child_nodes(Self[Node], HostNode[Node], HostNode[Node]) -> Unit
+pub fn[Node] UiHostSession::remove_prop(Self[Node], Int32, String) -> Unit
+pub fn[Node] UiHostSession::remove_prop_on_node(Self[Node], HostNode[Node], String) -> Unit
+pub fn[Node] UiHostSession::resolved_visual_colors(Self[Node], Int32) -> (@TailwindTokens.RgbaColor, @TailwindTokens.RgbaColor, @FabricStyle.ChromeMode)?
+pub fn[Node] UiHostSession::restyle_and_commit(Self[Node]) -> Unit
+pub fn[Node] UiHostSession::root_id(Self[Node]) -> Int32
+pub fn[Node] UiHostSession::root_node(Self[Node]) -> HostNode[Node]
+pub fn[Node] UiHostSession::run_host_effect(Self[Node], String, target_id? : Int32, String) -> String
+pub fn[Node] UiHostSession::run_host_effect_on_live(Self[Node], String, HostNode[Node]?, String) -> String
+pub fn[Node] UiHostSession::run_op(Self[Node], String, target_id? : Int32, arg? : @UiHostCore.HostPropValue) -> Result[@UiHostCore.HostPropValue, String]
+pub fn[Node] UiHostSession::set_class(Self[Node], Int32, String) -> Unit
+pub fn[Node] UiHostSession::set_dark_mode(Self[Node], Bool) -> Unit
+pub fn[Node] UiHostSession::set_design_system(Self[Node], @TailwindTokens.DesignSystemSpec) -> Unit
+pub fn[Node] UiHostSession::set_diagnostic_handler(Self[Node], ((String) -> Unit)?) -> Unit
+pub fn[Node] UiHostSession::set_display_mode(Self[Node], DisplayMode) -> Unit
+pub fn[Node] UiHostSession::set_event_listener(Self[Node], Int32, has_events? : Bool, ((@UiHostCore.HostEvent) -> Unit)?) -> Unit
+pub fn[Node] UiHostSession::set_global_event_sink(Self[Node], ((Int32, @UiHostCore.HostEvent) -> Unit)?) -> Unit
+pub fn[Node] UiHostSession::set_host_node_events(Self[Node], HostNode[Node], Bool) -> Unit
+pub fn[Node] UiHostSession::set_layout_listener(Self[Node], Int32, ((@Taffy.Rect) -> Unit)?) -> Unit
+pub fn[Node] UiHostSession::set_node_events(Self[Node], Int32, Bool) -> Unit
+pub fn[Node] UiHostSession::set_portal_boundary(Self[Node], Int32, Bool) -> Unit
+pub fn[Node] UiHostSession::set_prop(Self[Node], Int32, @UiHostCore.HostProp) -> Unit
+pub fn[Node] UiHostSession::set_prop_on_node(Self[Node], HostNode[Node], String, @UiHostCore.HostProp) -> Unit
+pub fn[Node] UiHostSession::set_raw_prop(Self[Node], Int32, String, @UiHostCore.HostPropValue) -> Unit
+pub fn[Node] UiHostSession::set_recycle_pool_max_per_kind(Self[Node], Int32) -> Unit
+pub fn[Node] UiHostSession::set_reduce_motion(Self[Node], Bool) -> Unit
+pub fn[Node] UiHostSession::set_rtl(Self[Node], Bool) -> Unit
+pub fn[Node] UiHostSession::set_runtime_hooks(Self[Node], on_before_input? : () -> Unit, on_after_input? : () -> Unit, on_async_style_dirty? : (() -> Unit)?) -> Unit
+pub fn[Node] UiHostSession::set_safe_area(Self[Node], @UiHostCore.Insets) -> Unit
+pub fn[Node] UiHostSession::set_scoped_design_system(Self[Node], String, @TailwindTokens.DesignSystemSpec, dark? : Bool) -> Unit
+pub fn[Node] UiHostSession::set_window_active(Self[Node], Bool) -> Unit
+pub fn[Node] UiHostSession::set_window_key(Self[Node], @UiHostCore.WindowKey) -> Unit
+pub fn[Node] UiHostSession::snapshot_layout_rects(Self[Node]) -> Map[Int32, @Taffy.Rect]
+pub fn[Node] UiHostSession::stale_event_rejected_count(Self[Node]) -> Int64
+pub fn[Node] UiHostSession::style_epoch(Self[Node]) -> UInt64
+pub fn[Node] UiHostSession::view_context(Self[Node]) -> @UiHostCore.ViewSessionContext[Node]
+pub fn[Node] UiHostSession::viewport_dep_counts(Self[Node]) -> (Int32, Int32)
+pub fn[Node] UiHostSession::will_retire_host_node(Self[Node], HostNode[Node]) -> Bool
+pub fn[Node] UiHostSession::window_key(Self[Node]) -> @UiHostCore.WindowKey
+
+// Type aliases
+pub using @HostDriverCore {type DesignHub}
+
+pub using @HostDriverCore {type HostMotionOps}
+
+pub using @HostDriverCore {type HostOps}
+
+// Traits

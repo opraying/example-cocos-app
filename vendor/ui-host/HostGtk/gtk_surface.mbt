@@ -195,7 +195,7 @@ pub struct GtkSurface {
   priv testids : Map[String, Int32]
   priv custom_views : Map[String, @UiHostCore.HostCustomViewSpec[Int32]]
   priv mut share_handler : ((String) -> Bool)?
-  priv mut motion_ops : @UiHostCore.HostMotionOps[Int32]?
+  priv mut motion_ops : @HostDriverCore.HostMotionOps[Int32]?
   priv mut device_hub : @UiHostCore.HostDeviceHub?
   priv resize_subs : Array[@LinuxRuntime.Subscription]
   priv device_subs : Array[@LinuxRuntime.Subscription]
@@ -259,11 +259,11 @@ pub fn GtkSurface::set_share_handler(
 }
 
 ///|
-/// Install or clear an optional `@UiHostCore.HostMotionOps[Int32]` capability
+/// Install or clear an optional `@HostDriverCore.HostMotionOps[Int32]` capability
 /// table (call inside `mount_window(..., setup=fn(surface) { ... })` before mount).
 pub fn GtkSurface::set_motion_ops(
   self : GtkSurface,
-  motion : @UiHostCore.HostMotionOps[Int32]?,
+  motion : @HostDriverCore.HostMotionOps[Int32]?,
 ) -> Unit {
   self.motion_ops = motion
 }

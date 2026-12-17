@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps-ui/PluginSpec"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-kit/UiKitAuthoring",
+}
+
+// Values
+pub let napi_addon_ext : @CapMount.ExtensionTag[NapiAddonDecl]
+
+pub fn[Node] stateless_view(String, () -> @UiHostCore.HostCustomViewSpec[Node]) -> (String, (@UiHostCore.ViewSessionContext[Node]) -> @UiHostCore.HostCustomViewSpec[Node])
+
+// Errors
+
+// Types and methods
+pub struct FeaturePlugin[Node] {
+  name : String
+  version : String
+  caps : Array[@CapMount.AnyCapDef]
+  views : Array[(String, (@UiHostCore.ViewSessionContext[Node]) -> @UiHostCore.HostCustomViewSpec[Node])]
+  allow_system_view_override : Bool
+  kit_defs : Array[(@UiKitAuthoring.ComponentRegistry) -> Result[Unit, @UiKitAuthoring.RegisterError]]
+  system_components : Array[String]
+  extensions : @CapMount.ExtensionBag
+}
+pub fn[Node, T] FeaturePlugin::get_extensions(Self[Node], @CapMount.ExtensionTag[T]) -> Array[T]
+pub fn[Node] FeaturePlugin::new(name~ : String, version? : String, caps? : Array[@CapMount.AnyCapDef], views? : Array[(String, (@UiHostCore.ViewSessionContext[Node]) -> @UiHostCore.HostCustomViewSpec[Node])], allow_system_view_override? : Bool, kit_defs? : Array[(@UiKitAuthoring.ComponentRegistry) -> Result[Unit, @UiKitAuthoring.RegisterError]], system_components? : Array[String], extensions? : @CapMount.ExtensionBag) -> Self[Node]
+pub fn[Node, T] FeaturePlugin::with_extension(Self[Node], @CapMount.ExtensionTag[T], T) -> Self[Node]
+pub fn[Node] FeaturePlugin::with_napi_addon(Self[Node], NapiAddonDecl) -> Self[Node]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NapiAddonDecl {
+  name : String
+  path : String?
+  static_symbol : String?
+  sha256 : String?
+}
+pub fn NapiAddonDecl::new(name~ : String, path? : String, static_symbol? : String, sha256? : String) -> Self
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,1868 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitBehaviors"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/colors/Colors",
+}
+
+// Values
+pub const CALENDAR_WEEKS : Int32 = 6
+
+pub const CALENDAR_YEARS_PER_PAGE : Int32 = 20
+
+pub const CAROUSEL_EPSILON : Double = 0.5
+
+pub const CAROUSEL_FLING : Double = 500.0
+
+pub const CAROUSEL_RUBBER : Double = 0.35
+
+pub const DOCK_DEFAULT_SIZE : Double = 260.0
+
+pub const DOCK_MIN_SIZE : Double = 120.0
+
+pub const MAX_EXTENT : Double = 3_000_000.0
+
+pub const NUMBER_INPUT_PAGE_STEPS : Double = 10.0
+
+pub const SLIDER_FALLBACK_LENGTH : Double = 100.0
+
+pub const SPLIT_DIVIDER_PX : Double = 5.0
+
+pub const STEPPER_PAGE_STEPS : Double = 10.0
+
+pub const TOAST_FLICK : Double = 500.0
+
+pub const TOAST_SWIPE_SLOP : Double = 10.0
+
+pub fn all_emoji_categories() -> Array[EmojiCategory]
+
+pub fn append_terminal_line(Array[TerminalLine], TerminalLine, max_lines? : Int32) -> Array[TerminalLine]
+
+pub fn calendar_first_shown(CalDate, Int32) -> CalDate
+
+pub let calendar_value_ts : String
+
+pub fn calendar_week_count(CalDate, Int32) -> Int32
+
+pub fn calendar_weeks(CalDate, Int32) -> Array[Array[CalDate]]
+
+pub fn carousel_step_index(Int32, Int32, Int32, looping? : Bool) -> Int32
+
+pub fn claims_nav_edge_swipe(Double, Double, Double, edge_width? : Double, slop? : Double) -> Bool
+
+pub fn clamp_split_px(Double, Double, Double, Double, divider_px? : Double) -> Double
+
+pub fn collapse_threshold_px(Double, threshold? : Double?) -> Double
+
+pub fn collapsing_header_height(Double, expanded_height? : Double, collapsed_height? : Double, collapse_range? : Double) -> Double
+
+pub fn collapsing_header_progress(Double, collapse_range? : Double) -> Double
+
+pub fn copy_object_path(ObjectRow) -> String
+
+pub let date_matcher_ts : String
+
+pub fn date_picker_display_format(TimePrecision?, HourCycle) -> String
+
+pub let date_picker_value_ts : String
+
+pub fn date_presets_from_json(@json.Json) -> Result[Array[DatePreset], String]
+
+pub let date_presets_ts : String
+
+pub fn days_in_month(Int32, Int32) -> Int32
+
+pub fn default_emoji_catalog() -> Array[EmojiItem]
+
+pub fn emoji_category_id(EmojiCategory) -> String
+
+pub fn emoji_category_label(EmojiCategory) -> String
+
+pub fn[S : Eq + Hash, M, C : Eq + Hash] explore_bfs(initial~ : S, initial_pending? : Array[C], messages~ : (S) -> Array[M], step~ : (S, M) -> (S, Array[C]), settle~ : (S, C) -> Array[M], invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
+
+pub fn[S : Eq + Hash, M] explore_bfs_pure(initial~ : S, messages~ : (S) -> Array[M], step~ : (S, M) -> S, invariant~ : (S) -> String?, transition? : (S, M, S) -> String?, max_depth? : Int32, max_states? : Int32) -> ExploreResult[S, M]
+
+pub fn filter_emojis(Array[EmojiItem], EmojiCategory, String) -> Array[EmojiItem]
+
+pub fn[T] filter_keep_ancestors(Array[TreeItem[T]], (TreeItem[T]) -> Bool) -> Map[String, Bool]
+
+pub fn filter_object_rows(Array[ObjectRow], String) -> Array[ObjectRow]
+
+pub fn format_chord(Array[(ShortcutMods, String)], apple? : Bool) -> String
+
+pub fn format_shortcut(ShortcutMods, String, apple? : Bool) -> String
+
+pub fn fuzzy_score(String, String) -> Int32?
+
+pub fn hsl_to_rgb(@Colors.Hsl) -> Rgb
+
+pub fn hsv_to_rgb(@Colors.Hsv) -> Rgb
+
+pub fn in_safe_triangle(AimRect, AimPoint, AimPoint, padding? : Double) -> Bool
+
+pub fn is_leap_year(Int32) -> Bool
+
+pub fn is_number_text(String) -> Bool
+
+pub fn menu_item(String, String, shortcut? : String, checked? : Bool, disabled? : Bool, on_select? : () -> Unit) -> MenuEntry
+
+pub fn menu_separator() -> MenuEntry
+
+pub fn menu_submenu(String, String, Array[MenuEntry]) -> MenuEntry
+
+pub fn month_grid(Int32, Int32, week_starts_on? : Int32) -> Array[CalDate?]
+
+pub fn normalize_number_text(String) -> String
+
+pub fn number_input_bounds(Double?, Double?) -> (Double?, Double?)
+
+pub fn number_input_effective_step(Double) -> Double
+
+pub fn number_roller_digit_offset_y(Char, Double) -> Double
+
+pub fn number_roller_format(Int32, prefix? : String, suffix? : String, grouping? : Bool) -> String
+
+pub fn number_roller_slots(String) -> Array[String]
+
+pub fn number_text(Double) -> String
+
+pub fn numeric_can_step_text(String, Bool, Double, Double?, Double?) -> Bool
+
+pub fn numeric_clamp_to(Double, Double?, Double?) -> Double
+
+pub fn numeric_decimals(Double) -> Int32
+
+pub fn numeric_offset(Double, Double) -> Double
+
+pub fn numeric_step_text(String, Bool, Double, Double?, Double?) -> String?
+
+pub fn numeric_steps(Double, Double) -> Double
+
+pub fn object_rows(ObjectValue, Map[String, Bool], limit? : Int32, hide_root? : Bool, query? : String) -> Array[ObjectRow]
+
+pub fn oklch_to_rgb(@Colors.Oklch) -> Rgb
+
+pub fn overlay_place(Double, Double, Double, Double, Double, Double, Double, Double, placement? : String, align? : String, offset? : Double, margin? : Double) -> (Double, Double, String)
+
+pub fn pagination_clamp_page(Double, Int32) -> Int32
+
+pub fn pagination_clamp_total(Double) -> Int32
+
+pub fn pagination_clamp_visible(Double) -> Int32
+
+pub fn pagination_items(Int32, Int32, Int32) -> Array[PaginationItem]
+
+pub fn pagination_places(Int32) -> Int32
+
+pub fn parse_ansi_terminal_line(String, default_tone? : TerminalTone) -> TerminalLine
+
+pub fn parse_number(String) -> Double?
+
+pub fn place_overlay(anchor~ : OverlayRect, popup_w~ : Double, popup_h~ : Double, viewport_w~ : Double, viewport_h~ : Double, side? : OverlaySide, align? : OverlayAlign, offset? : Double, margin? : Double, match_width? : Bool) -> OverlayPlacement
+
+pub fn platform_mods(ShortcutMods, apple? : Bool) -> ShortcutMods
+
+pub fn preview_value(ObjectValue, budget? : Int32) -> String
+
+pub fn push_recent_emoji(Array[String], String, limit? : Int32) -> Array[String]
+
+pub fn resizable_drag(Array[Double], Double, Double, Double) -> Array[Double]
+
+pub fn resizable_format_sizes(Array[Double]) -> String
+
+pub fn resizable_parse_sizes(String) -> Array[Double]
+
+pub fn resize_split_group(Array[SplitSize], Array[SplitNode], Int32, Double, Double, divider_px? : Double) -> Array[SplitSize]
+
+pub fn rgb_to_hsl(Rgb) -> @Colors.Hsl
+
+pub fn rgb_to_hsv(Rgb) -> @Colors.Hsv
+
+pub fn rgb_to_oklch(Rgb) -> @Colors.Oklch
+
+pub fn scrollbar_offset_at(Double, Double, Double, Double) -> Double
+
+pub fn scrollbar_thumb_length(Double, Double, Double, Double) -> Double
+
+pub fn scrollbar_thumb_position(Double, Double, Double, Double) -> Double
+
+pub fn should_commit_pop(Double, Double) -> Bool
+
+pub fn should_snap_collapse(Double, Bool, Double) -> Bool
+
+pub fn solve_split_tree(SplitNode, x~ : Double, y~ : Double, w~ : Double, h~ : Double, divider_px? : Double) -> SplitSolution
+
+pub fn stepper_clamp(Double, Double, Double) -> Double
+
+pub fn stepper_effective_step(Double) -> Double
+
+pub fn stepper_press_next(Double, Double, Double, Double) -> Double
+
+pub fn stepper_press_prev(Double, Double, Double, Double) -> Double
+
+pub fn stepper_range(Double, Double, Double) -> NumericRange
+
+pub fn stepper_step_by(Double, Double, Double, Double, Double) -> Double
+
+pub fn swipe_rubber_band(Double) -> Double
+
+pub fn toast_should_dismiss(Double, Double, threshold? : Double) -> Bool
+
+pub fn toast_stack_distance(Array[Double], Int32, Double, Double) -> (Double, Double)
+
+pub fn toast_stack_heights(Array[Double], Double, Double) -> (Double, Double)
+
+pub fn toast_swipe_across(String, Double, Double) -> Double
+
+pub fn toast_swipe_along(String, Double, Double) -> Double
+
+pub fn toast_swipe_direction(String, String) -> String
+
+pub fn toast_swipe_enabled(String) -> Bool
+
+pub fn toast_swipe_offset(String, Double) -> (Double, Double)
+
+pub fn tone_part_key(Tone) -> String
+
+pub fn toward_submenu(AimRect, AimPoint, AimPoint) -> Bool
+
+pub fn[T] tree_path_to(Array[TreeItem[T]], String) -> Array[String]
+
+pub fn value_kind_tone(ValueKind) -> CodeTone
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AimPoint {
+  x : Double
+  y : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AimRect {
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AspectRatio {
+  Ratio16x9
+  Ratio4x3
+  Ratio1x1
+  Custom(Double)
+}
+pub fn AspectRatio::value(Self) -> Double
+
+pub(all) struct AvatarItem {
+  initials : String
+  bg : UInt32?
+}
+pub fn AvatarItem::new(String, bg? : UInt32?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AxisAnchor {
+  scroll : Double
+  content : Double
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct CalDate {
+  year : Int32
+  month : Int32
+  day : Int32
+}
+pub fn CalDate::add_days(Self, Int32) -> Self
+pub fn CalDate::add_months(Self, Int32) -> Self
+pub fn CalDate::at_wall(Double, Double) -> Self
+pub fn CalDate::checked_new(Int32, Int32, Int32) -> Self?
+pub fn CalDate::compare(Self, Self) -> Int32
+pub fn CalDate::days(Self) -> Int32
+pub fn CalDate::first_of_month(Self) -> Self
+pub fn CalDate::format_iso(Self) -> String
+pub fn CalDate::from_days(Int32) -> Self
+pub fn CalDate::iso(Self) -> String
+pub fn CalDate::new(Int32, Int32, Int32) -> Self
+pub fn CalDate::parse(String) -> Self?
+pub fn CalDate::parse_iso(String) -> Self?
+pub fn CalDate::weekday(Self) -> Int32
+pub impl Compare for CalDate
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CalendarDate {
+  Single(CalDate?)
+  Range(CalDate?, CalDate?)
+}
+pub fn CalendarDate::end(Self) -> CalDate?
+pub fn CalendarDate::from_json(@json.Json) -> Result[Self, String]
+pub fn CalendarDate::is_complete(Self) -> Bool
+pub fn CalendarDate::marks(Self, CalDate) -> CalendarMarks
+pub fn CalendarDate::picked(Self, CalDate) -> Self
+pub fn CalendarDate::shaped(Self, Bool) -> Self
+pub fn CalendarDate::start(Self) -> CalDate?
+pub fn CalendarDate::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CalendarMarks {
+  selected : Bool
+  start : Bool
+  end : Bool
+  middle : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CalendarMode {
+  Days
+  Months
+  Years
+}
+
+pub struct CalendarModel {
+  mut shown : CalendarDate
+  mut mode : CalendarMode
+  mut page : CalDate
+  mut year_page : Int32
+  today : CalDate?
+  mut cursor : CalDate?
+  config : CalendarModelConfig
+}
+pub fn CalendarModel::disabled(Self, CalDate) -> Bool
+pub fn CalendarModel::first_day_of_week(Self) -> Int32
+pub fn CalendarModel::focus_days(Self) -> CalDate
+pub fn CalendarModel::handle_key(Self, String, shift? : Bool, rtl? : Bool) -> (Bool, CalendarDate?)
+pub fn CalendarModel::mode(Self) -> CalendarMode
+pub fn CalendarModel::month_weeks(Self, offset? : Int32) -> Array[Array[CalDate]]
+pub fn CalendarModel::months_count(Self) -> Int32
+pub fn CalendarModel::move_to(Self, CalDate) -> Unit
+pub fn CalendarModel::new(value? : CalendarDate, today? : CalDate?, config? : CalendarModelConfig) -> Self
+pub fn CalendarModel::next_page(Self) -> Unit
+pub fn CalendarModel::page(Self) -> CalDate
+pub fn CalendarModel::pick(Self, CalDate) -> CalendarDate?
+pub fn CalendarModel::prev_page(Self) -> Unit
+pub fn CalendarModel::select_month(Self, Int32) -> Unit
+pub fn CalendarModel::select_year(Self, Int32) -> Unit
+pub fn CalendarModel::set_mode(Self, CalendarMode) -> Unit
+pub fn CalendarModel::show(Self, CalendarDate) -> Unit
+pub fn CalendarModel::shown(Self) -> CalendarDate
+pub fn CalendarModel::shows(Self, CalDate) -> Bool
+pub fn CalendarModel::stop(Self) -> CalDate
+pub fn CalendarModel::toggle_mode(Self, CalendarMode) -> CalendarMode
+pub fn CalendarModel::year_page(Self) -> Int32
+pub fn CalendarModel::year_page_years(Self) -> Array[Int32]
+pub fn CalendarModel::years_range(Self) -> (Int32, Int32)
+
+pub(all) struct CalendarModelConfig {
+  number_of_months : Int32
+  first_day_of_week : Int32
+  disabled_matcher : DateMatcher?
+  year_range : (Int32, Int32)?
+  range : Bool
+}
+pub fn CalendarModelConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CarouselEvent {
+  Change(Int32)
+  DragStart
+  DragEnd
+}
+
+pub struct CarouselModel {
+  track : CarouselTrack
+  count : Int32
+  mut index : Int32
+  looping : Bool
+  vertical : Bool
+}
+pub fn CarouselModel::can_next(Self) -> Bool
+pub fn CarouselModel::can_prev(Self) -> Bool
+pub fn CarouselModel::go_to(Self, Int32) -> Int32?
+pub fn CarouselModel::handle_key(Self, String, rtl? : Bool) -> (Bool, Int32?)
+pub fn CarouselModel::new(count~ : Int32, index? : Int32, looping? : Bool, vertical? : Bool, track? : CarouselTrack) -> Self
+pub fn CarouselModel::next(Self) -> Int32?
+pub fn CarouselModel::prev(Self) -> Int32?
+pub fn CarouselModel::release_drag(Self, Double, Double) -> (Int32, Double)?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CarouselTrack {
+  snaps : Array[Double]
+  max : Double
+  period : Double?
+  slides : Array[(Double, Double)]
+  viewport : Double
+}
+pub fn CarouselTrack::cycle_of(Self, Double) -> Int32
+pub fn CarouselTrack::empty() -> Self
+pub fn CarouselTrack::first_at(Self, Int32) -> Int32
+pub fn CarouselTrack::from_frames(Array[(Double, Double)], Double, looping? : Bool) -> Self
+pub fn CarouselTrack::last_stop(Self, Int32) -> Int32?
+pub fn CarouselTrack::nearest(Self, Double) -> Int32?
+pub fn CarouselTrack::nearest_at(Self, Double) -> (Int32, Double)?
+pub fn CarouselTrack::new(Int32, Double, Double, Double, looping? : Bool) -> Self
+pub fn CarouselTrack::release(Self, Int32, Int32, Double, Double) -> Int32?
+pub fn CarouselTrack::release_at(Self, Int32, Int32, Double, Double) -> (Int32, Double)?
+pub fn CarouselTrack::rest(Self, Int32) -> Double?
+pub fn CarouselTrack::rest_toward(Self, Int32, Double, Int32) -> Double?
+pub fn CarouselTrack::rubber(Self, Double) -> Double
+pub fn CarouselTrack::shift(Self, Int32, Double) -> Double
+pub fn CarouselTrack::step_from(Self, Int32, Int32, Bool, Bool) -> Int32?
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct CellCoord {
+  row : Int32
+  col : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CodeTone {
+  Plain
+  Keyword
+  Literal
+  Str
+  Num
+  Comment
+  TypeName
+  Punctuation
+}
+
+pub struct ColorModel {
+  rgb : Rgb
+  hsv : @Colors.Hsv
+  hsl : @Colors.Hsl
+  oklch : @Colors.Oklch
+  // private fields
+}
+pub fn ColorModel::follow_rgb(Self, Rgb) -> Self
+pub fn ColorModel::from_rgb(Rgb) -> Self
+pub fn ColorModel::from_u32(UInt32, alpha? : Double) -> Self
+pub fn ColorModel::with_hsl(Self, @Colors.Hsl) -> Self
+pub fn ColorModel::with_hsv(Self, @Colors.Hsv) -> Self
+pub fn ColorModel::with_oklch(Self, @Colors.Oklch) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColumnPin {
+  Left
+  Center
+  Right
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ColumnSpec {
+  key : String
+  label : String
+  width : Double
+  min_width : Double
+  max_width : Double
+  pin : ColumnPin
+  grow : Double
+  sortable : Bool
+  resizable : Bool
+}
+pub fn ColumnSpec::new(String, String, width? : Double, min_width? : Double, max_width? : Double, pin? : ColumnPin, grow? : Double, sortable? : Bool, resizable? : Bool) -> Self
+
+pub struct ComboboxState {
+  options : Array[SelectOption]
+  mut query : String
+  mut committed_query : String
+  mut composing : Bool
+  mut selected : Array[String]
+  multiple : Bool
+  mut open : Bool
+  mut highlighted : Int32
+}
+pub fn ComboboxState::commit_highlighted(Self) -> String?
+pub fn ComboboxState::composition_end(Self, String) -> Unit
+pub fn ComboboxState::composition_start(Self) -> Unit
+pub fn ComboboxState::filtered_options(Self) -> Array[(SelectOption, Int32)]
+pub fn ComboboxState::move_highlight(Self, Int32) -> Int32
+pub fn ComboboxState::new(Array[SelectOption], selected? : Array[String], multiple? : Bool, query? : String) -> Self
+pub fn ComboboxState::remove_last_token(Self) -> String?
+pub fn ComboboxState::set_open(Self, Bool) -> Unit
+pub fn ComboboxState::set_query(Self, String) -> Unit
+pub fn ComboboxState::toggle_value(Self, String) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CommandItem {
+  id : String
+  title : String
+  subtitle : String
+  group : String
+  shortcut : String
+  disabled : Bool
+  keywords : Array[String]
+}
+pub fn CommandItem::new(String, String, subtitle? : String, group? : String, shortcut? : String, disabled? : Bool, keywords? : Array[String]) -> Self
+
+pub struct CommandPaletteState {
+  items : Array[CommandItem]
+  mut query : String
+  mut open : Bool
+  mut highlighted : Int32
+  recent_ids : Array[String]
+}
+pub fn CommandPaletteState::execute_highlighted(Self) -> CommandItem?
+pub fn CommandPaletteState::filter_commands(Self) -> Array[ScoredCommand]
+pub fn CommandPaletteState::move_highlight(Self, Int32) -> Int32
+pub fn CommandPaletteState::new(Array[CommandItem], open? : Bool) -> Self
+pub fn CommandPaletteState::record_recent(Self, String) -> Unit
+pub fn CommandPaletteState::set_query(Self, String) -> Unit
+
+pub struct Countdown {
+  // private fields
+}
+pub fn Countdown::left(Self) -> Double?
+pub fn Countdown::new(TimerBook, () -> Unit) -> Self
+pub fn Countdown::pause(Self) -> Unit
+pub fn Countdown::reset(Self, Double) -> Unit
+pub fn Countdown::resume_countdown(Self) -> Unit
+pub fn Countdown::running(Self) -> Bool
+pub fn Countdown::stop(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DataTableRow {
+  id : String
+  cells : Array[String]
+}
+pub fn DataTableRow::new(String, Array[String]) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct DateAt {
+  date : CalDate
+  time : TimeOfDay
+}
+pub fn DateAt::format(Self, String) -> String
+pub fn DateAt::parse(String) -> Self?
+pub fn DateAt::text(Self, TimePrecision?) -> String
+pub impl Compare for DateAt
+
+pub(all) enum DateMatcher {
+  DayOfWeek(Array[Int32])
+  Interval(before~ : CalDate?, after~ : CalDate?)
+  Within(from~ : CalDate?, to~ : CalDate?)
+  Custom((CalDate) -> Bool)
+}
+pub fn DateMatcher::from_json(@json.Json) -> Result[Self, String]
+pub fn DateMatcher::matched(Self, CalDate) -> Bool
+
+pub struct DatePickerModel {
+  calendar : CalendarModel
+  mut open : Bool
+  disabled : Bool
+  range : Bool
+  cleanable : Bool
+  time_precision : TimePrecision?
+  hour_cycle : HourCycle
+  date_format : String?
+  default_time : TimeOfDay
+  mut value : DateTime
+  mut start_time : TimeOfDay
+  mut end_time : TimeOfDay
+  presets : Array[DatePreset]
+  time_editor : SegmentEditor
+}
+pub fn DatePickerModel::apply_preset(Self, Int32) -> DateTime?
+pub fn DatePickerModel::apply_time(Self, TimeOfDay) -> DateTime?
+pub fn DatePickerModel::clear(Self) -> DateTime
+pub fn DatePickerModel::display_text(Self) -> String?
+pub fn DatePickerModel::edits_time(Self) -> Bool
+pub fn DatePickerModel::handle_trigger_key(Self, String) -> (Bool, DateTime?)
+pub fn DatePickerModel::new(value? : DateTime, today? : CalDate?, range? : Bool, open? : Bool, disabled? : Bool, cleanable? : Bool, time_precision? : TimePrecision?, hour_cycle? : HourCycle, date_format? : String?, default_time? : TimeOfDay, presets? : Array[DatePreset], calendar_config? : CalendarModelConfig) -> Self
+pub fn DatePickerModel::pick_date(Self, CalDate) -> DateTime?
+pub fn DatePickerModel::set_open(Self, Bool) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DatePreset {
+  label : String
+  value : DateTime
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DateTime {
+  Single(DateAt?)
+  Range(DateAt?, DateAt?)
+}
+pub fn DateTime::date(Self) -> CalendarDate
+pub fn DateTime::end(Self) -> DateAt?
+pub fn DateTime::format(Self, String) -> String?
+pub fn DateTime::from_json(@json.Json) -> Result[Self, String]
+pub fn DateTime::of(CalendarDate, TimeOfDay, TimeOfDay) -> Self
+pub fn DateTime::start(Self) -> DateAt?
+pub fn DateTime::to_json(Self, TimePrecision?) -> @json.Json
+pub fn DateTime::to_json_as_given(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DockAreaState {
+  version : Int32?
+  center : DockPanelState
+  left_dock : DockEdgeState?
+  right_dock : DockEdgeState?
+  bottom_dock : DockEdgeState?
+}
+pub fn DockAreaState::from_json_string(String) -> Result[Self, String]
+pub fn DockAreaState::new(DockPanelState, left_dock? : DockEdgeState?, right_dock? : DockEdgeState?, bottom_dock? : DockEdgeState?, version? : Int32?) -> Self
+pub fn DockAreaState::resize_dock(Self, DockPlacement, Double) -> Self
+pub fn DockAreaState::to_json_string(Self) -> String
+pub fn DockAreaState::toggle_dock(Self, DockPlacement) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DockEdgeState {
+  panel : DockPanelState
+  placement : DockPlacement
+  size : Double
+  open : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DockPanelInfo {
+  Stack(sizes~ : Array[Double], axis~ : SplitAxis)
+  Tabs(active_index~ : Int32)
+  Panel(id~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DockPanelState {
+  panel_name : String
+  children : Array[DockPanelState]
+  info : DockPanelInfo
+}
+pub fn DockPanelState::leaf(String) -> Self
+pub fn DockPanelState::stack(SplitAxis, Array[Double], Array[Self]) -> Self
+pub fn DockPanelState::tabs(Array[String], active_index? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DockPlacement {
+  Center
+  Left
+  Right
+  Bottom
+}
+pub fn DockPlacement::name(Self) -> String
+pub fn DockPlacement::parse(String) -> Self
+
+pub struct DwellTracker {
+  delay_ms : Double
+  slop : Double
+  mut anchor_x : Double
+  mut anchor_y : Double
+  mut started_ms : Double?
+  mut triggered_val : Bool
+}
+pub fn DwellTracker::at(Self, Double, Double, Double) -> Bool
+pub fn DwellTracker::new(Double, Double) -> Self
+pub fn DwellTracker::off(Self) -> Unit
+pub fn DwellTracker::triggered(Self) -> Bool
+pub fn DwellTracker::waiting(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EmojiCategory {
+  Smileys
+  Gestures
+  Objects
+  Symbols
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmojiItem {
+  glyph : String
+  name : String
+  category : EmojiCategory
+  keywords : Array[String]
+}
+pub fn EmojiItem::new(String, String, EmojiCategory, keywords? : Array[String]) -> Self
+
+pub struct ExclusiveAction {
+  mut busy : Bool
+  mut rev : Int32
+}
+pub fn ExclusiveAction::busy(Self) -> Bool
+pub fn ExclusiveAction::generation(Self) -> Int32
+pub fn ExclusiveAction::new() -> Self
+pub fn ExclusiveAction::reset(Self) -> Unit
+pub fn ExclusiveAction::run(Self) -> ExclusiveHandle?
+
+pub struct ExclusiveHandle {
+  owner : ExclusiveAction
+  rev : Int32
+}
+pub fn ExclusiveHandle::finish(Self) -> Bool
+pub fn ExclusiveHandle::finished(Self) -> Bool
+pub fn ExclusiveHandle::generation(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExploreResult[S, M] {
+  Passed(explored_states~ : Int32, closed~ : Bool)
+  Failed(reason~ : String, shortest_trace~ : Array[M], failing_state~ : S)
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct FocusItem {
+  id : String
+  focusable : Bool
+}
+pub fn FocusItem::new(String, focusable? : Bool) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct FocusRecovery {
+  active_id : String?
+  scopes : Array[FocusScope]
+  history : Array[String]
+  last_list : Array[String]
+  last_list_index : Int32?
+  root_fallback : String?
+}
+pub fn FocusRecovery::active_id(Self) -> String?
+pub fn FocusRecovery::focus(Self, String, list_ids? : Array[String]) -> Self
+pub fn FocusRecovery::history(Self) -> Array[String]
+pub fn FocusRecovery::invariants_ok(Self, Array[FocusItem]) -> String?
+pub fn FocusRecovery::new(initial_focus? : String, root_fallback? : String) -> Self
+pub fn FocusRecovery::pop_scope(Self, String, Array[FocusItem]) -> (Self, String?)
+pub fn FocusRecovery::push_scope(Self, String, initial_focus? : String, fallback? : String) -> Self
+pub fn FocusRecovery::reconcile(Self, Array[FocusItem]) -> (Self, String?)
+pub fn FocusRecovery::reconcile_list(Self, Array[FocusItem], available? : Array[FocusItem]) -> (Self, String?)
+pub fn FocusRecovery::scopes(Self) -> Array[FocusScope]
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct FocusScope {
+  scope_id : String
+  restore_to : String?
+  fallback : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HourCycle {
+  H23
+  H12
+}
+pub fn HourCycle::of_text(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct HoverIntent {
+  grace_ms : Double
+  dwell_ms : Double
+  padding : Double
+  // private fields
+}
+pub fn HoverIntent::active_id(Self) -> String?
+pub fn HoverIntent::is_holding(Self, Double) -> Bool
+pub fn HoverIntent::new(grace_ms? : Double, dwell_ms? : Double, padding? : Double) -> Self
+pub fn HoverIntent::on_enter(Self, String, AimPoint, Double, submenu_panel? : AimRect) -> String?
+pub fn HoverIntent::on_leave(Self, String, Double) -> String?
+pub fn HoverIntent::on_move(Self, AimPoint, Double, submenu_panel? : AimRect) -> String?
+pub fn HoverIntent::pending_id(Self) -> String?
+pub fn HoverIntent::reset(Self) -> Unit
+pub fn HoverIntent::set_submenu_panel(Self, AimRect?) -> Unit
+pub fn HoverIntent::tick(Self, Double) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyEnv {
+  apple : Bool
+  rtl : Bool
+}
+pub fn KeyEnv::new(apple? : Bool, rtl? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyEvent {
+  key : String
+  ctrl : Bool
+  alt : Bool
+  shift : Bool
+  meta : Bool
+  repeat : Bool
+  editing : Bool
+}
+pub fn KeyEvent::new(String, ctrl? : Bool, alt? : Bool, shift? : Bool, meta? : Bool, repeat? : Bool, editing? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyStroke {
+  key : String
+  ctrl : Bool
+  alt : Bool
+  shift : Bool
+  meta : Bool
+}
+pub fn KeyStroke::has_modifier(Self) -> Bool
+pub fn KeyStroke::matches(Self, KeyEvent, KeyEnv, when_? : KeyWhen, directed? : Bool, allow_repeat? : Bool) -> Bool
+pub fn KeyStroke::parse(String, apple? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KeyWhen {
+  Auto
+  Always
+  NotEditing
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LinkKind {
+  Inline
+  Route
+  External
+}
+
+pub struct MenuAimState {
+  mut last_point : AimPoint?
+  mut aim_until_ms : Double
+  grace_ms : Double
+  // private fields
+}
+pub fn MenuAimState::new(grace_ms? : Double) -> Self
+pub fn MenuAimState::reset(Self) -> Unit
+pub fn MenuAimState::should_hold(Self, AimRect?, AimPoint, Double) -> Bool
+
+pub(all) enum MenuEntry {
+  Action(id~ : String, label~ : String, shortcut~ : String, checked~ : Bool, disabled~ : Bool, on_select~ : () -> Unit)
+  Separator
+  Submenu(id~ : String, label~ : String, items~ : Array[MenuEntry])
+}
+
+pub(all) struct MenubarMenu {
+  id : String
+  label : String
+  items : Array[MenuEntry]
+}
+pub fn MenubarMenu::new(String, String, Array[MenuEntry]) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct NavEntry[T] {
+  serial : Int32
+  route : T
+  parked : Bool
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum NavMode {
+  Idle
+  Pushing
+  Popping
+  Dragging
+  Cancelling
+}
+
+pub struct NavStackModel[T] {
+  entries : Array[NavEntry[T]]
+  mut next_serial : Int32
+  mut mode_val : NavMode
+  mut progress_val : Double
+}
+pub fn[T] NavStackModel::begin_drag(Self[T]) -> Bool
+pub fn[T] NavStackModel::begin_pop(Self[T]) -> Bool
+pub fn[T] NavStackModel::can_pop(Self[T]) -> Bool
+pub fn[T] NavStackModel::depth(Self[T]) -> Int32
+pub fn[T] NavStackModel::drag_progress(Self[T], Double) -> Double
+pub fn[T] NavStackModel::items(Self[T]) -> Array[NavEntry[T]]
+pub fn[T] NavStackModel::mode(Self[T]) -> NavMode
+pub fn[T] NavStackModel::new(T) -> Self[T]
+pub fn[T] NavStackModel::pop_immediate(Self[T]) -> NavEntry[T]?
+pub fn[T] NavStackModel::progress(Self[T]) -> Double
+pub fn[T] NavStackModel::push(Self[T], T, animate? : Bool) -> NavEntry[T]
+pub fn[T] NavStackModel::release_drag(Self[T], Double) -> Bool
+pub fn[T] NavStackModel::settle(Self[T]) -> NavEntry[T]?
+pub fn[T] NavStackModel::top(Self[T]) -> NavEntry[T]
+
+pub struct NumberInputModel {
+  mut text : String
+  mut held : Double?
+  mut min : Double?
+  mut max : Double?
+  step : Double
+  disabled : Bool
+  read_only : Bool
+  mut controlled : Bool
+  mut touched : Bool
+  mut pending : (Double, String)?
+}
+pub fn NumberInputModel::can_step(Self, Bool, steps? : Double) -> Bool
+pub fn NumberInputModel::commit(Self) -> Double?
+pub fn NumberInputModel::edit(Self, String) -> (Bool, Double?)
+pub fn NumberInputModel::follow(Self, Double?) -> Unit
+pub fn NumberInputModel::handle_key(Self, String) -> (Bool, Double?, Bool)
+pub fn NumberInputModel::new(value? : Double?, default_value? : Double?, min? : Double?, max? : Double?, step? : Double, disabled? : Bool, read_only? : Bool) -> Self
+pub fn NumberInputModel::set_bounds(Self, Double?, Double?) -> Unit
+pub fn NumberInputModel::step_by(Self, Bool, steps? : Double) -> (Bool, Double?)
+pub fn NumberInputModel::text(Self) -> String
+pub fn NumberInputModel::value(Self) -> Double?
+
+#derive(Eq, @debug.Debug)
+pub struct NumericRange {
+  min : Double
+  max : Double
+  step : Double
+  scale : NumericScale
+}
+pub fn NumericRange::clamp(Self, Double) -> Double
+pub fn NumericRange::format(Self, Double) -> String
+pub fn NumericRange::fraction(Self, Double) -> Double
+pub fn NumericRange::max(Self) -> Double
+pub fn NumericRange::min(Self) -> Double
+pub fn NumericRange::new(Double, Double, Double, NumericScale) -> Self
+pub fn NumericRange::page(Self, Double, Double) -> Double
+pub fn NumericRange::snap(Self, Double) -> Double
+pub fn NumericRange::step(Self) -> Double
+pub fn NumericRange::step_by(Self, Double, Double) -> Double
+pub fn NumericRange::value_at(Self, Double) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NumericScale {
+  Linear
+  Logarithmic
+}
+pub fn NumericScale::of_text(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ObjectNode {
+  row : ObjectRow
+  children : Array[ObjectNode]
+}
+pub fn ObjectNode::build(ObjectValue, Map[String, Bool], limit? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ObjectRow {
+  path : String
+  depth : Int32
+  key : String
+  kind : ValueKind
+  preview : String
+  expandable : Bool
+  expanded : Bool
+  size : Int32
+  more_count : Int32
+  loading : Bool
+  is_circular : Bool
+}
+
+pub(all) enum ObjectValue {
+  VStr(String)
+  VNum(Double)
+  VBool(Bool)
+  VNull
+  VArr(Array[ObjectValue])
+  VObj(Array[(String, ObjectValue)])
+  VLazy(id~ : String, kind~ : ValueKind, preview~ : String, children~ : Array[(String, ObjectValue)]?)
+}
+pub fn ObjectValue::from_json(@json.Json) -> Self
+pub fn ObjectValue::from_json_string(String) -> Result[Self, String]
+pub fn ObjectValue::kind(Self) -> ValueKind
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OpenChangeReason {
+  TriggerPress
+  PressOutside
+  BackdropPress
+  Swipe
+  Cancel
+  Select
+  Hover
+  Focus
+  LongPress
+  ContextMenu
+  InputChange
+  Agent
+}
+pub fn OpenChangeReason::dismisses(Self) -> Bool
+pub fn OpenChangeReason::name(Self) -> String
+
+pub struct OpenState {
+  // private fields
+}
+pub fn OpenState::is_open(Self, controlled? : Bool) -> Bool
+pub fn OpenState::new(default_open? : Bool) -> Self
+pub fn OpenState::request(Self, Bool, OpenChangeReason, controlled? : Bool) -> OpenTransition
+pub fn OpenState::toggle(Self, reason? : OpenChangeReason, controlled? : Bool) -> OpenTransition
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OpenTransition {
+  changed : Bool
+  next_open : Bool
+  emit_open_change : Bool
+  emit_dismiss : Bool
+  reason : OpenChangeReason
+}
+
+pub struct OtpState {
+  length : Int32
+  digits : Array[String]
+  mut focused_idx : Int32
+  alphanumeric : Bool
+}
+pub fn OtpState::backspace_at(Self, Int32) -> Int32
+pub fn OtpState::clear(Self) -> Unit
+pub fn OtpState::input_at(Self, Int32, String) -> Int32
+pub fn OtpState::is_complete(Self) -> Bool
+pub fn OtpState::new(length? : Int32, alphanumeric? : Bool) -> Self
+pub fn OtpState::paste_at(Self, Int32, String) -> Int32
+pub fn OtpState::value(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlayAlign {
+  Start
+  Center
+  End
+}
+pub fn OverlayAlign::name(Self) -> String
+pub fn OverlayAlign::parse(String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct OverlayEntry {
+  id : String
+  role : OverlayRole
+  modal : Bool
+  dismiss_on_escape : Bool
+  dismiss_on_outside_click : Bool
+  trap_focus : Bool
+  parent_id : String?
+}
+pub fn OverlayEntry::new(String, role? : OverlayRole, modal? : Bool, dismiss_on_escape? : Bool, dismiss_on_outside_click? : Bool, trap_focus? : Bool, parent_id? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlayKind {
+  Popup
+  Modal
+  Hint
+  Toast
+  Sheet
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayOutcome {
+  dismissed_ids : Array[String]
+  consumed : Bool
+  trapped : Bool
+  reason : OpenChangeReason?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayPlacement {
+  x : Double
+  y : Double
+  side : OverlaySide
+  width : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayRect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+pub fn OverlayRect::new(Double, Double, Double, Double) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum OverlayRole {
+  Dialog
+  AlertDialog
+  Popover
+  ContextMenu
+  Sheet
+  Tooltip
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlaySide {
+  Top
+  Bottom
+  Left
+  Right
+}
+pub fn OverlaySide::name(Self) -> String
+pub fn OverlaySide::opposite(Self) -> Self
+pub fn OverlaySide::parse(String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct OverlayStack {
+  layers : Array[OverlayEntry]
+}
+pub fn OverlayStack::active_trap_layer(Self) -> String?
+pub fn OverlayStack::can_interact(Self, String?) -> Bool
+pub fn OverlayStack::contains(Self, String) -> Bool
+pub fn OverlayStack::dismiss(Self, String, reason? : OpenChangeReason) -> (Self, OverlayOutcome)
+pub fn OverlayStack::handle_escape(Self) -> (Self, OverlayOutcome)
+pub fn OverlayStack::handle_outside_click(Self, String?) -> (Self, OverlayOutcome)
+pub fn OverlayStack::index_of(Self, String) -> Int32?
+pub fn OverlayStack::invariants_ok(Self) -> String?
+pub fn OverlayStack::is_empty(Self) -> Bool
+pub fn OverlayStack::is_modal_trapped(Self) -> Bool
+pub fn OverlayStack::len(Self) -> Int32
+pub fn OverlayStack::new() -> Self
+pub fn OverlayStack::push(Self, OverlayEntry) -> Self
+pub fn OverlayStack::top(Self) -> OverlayEntry?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PaginationItem {
+  Page(Int32)
+  Ellipsis(Int32, Int32)
+}
+
+pub struct PaginationModel {
+  mut page : Int32
+  mut total_pages : Int32
+  visible_pages : Int32
+  disabled : Bool
+}
+pub fn PaginationModel::can_next(Self) -> Bool
+pub fn PaginationModel::can_prev(Self) -> Bool
+pub fn PaginationModel::items(Self) -> Array[PaginationItem]
+pub fn PaginationModel::new(page? : Int32, total_pages? : Int32, visible_pages? : Int32, disabled? : Bool) -> Self
+pub fn PaginationModel::next(Self) -> Int32?
+pub fn PaginationModel::prev(Self) -> Int32?
+pub fn PaginationModel::set_page(Self, Int32) -> Int32?
+pub fn PaginationModel::set_total(Self, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PresencePhase {
+  Closed
+  Starting
+  Open
+  Ending
+}
+
+pub struct PresenceState {
+  // private fields
+}
+pub fn PresenceState::data_state(Self) -> String
+pub fn PresenceState::is_ending(Self) -> Bool
+pub fn PresenceState::is_mounted(Self) -> Bool
+pub fn PresenceState::is_starting(Self) -> Bool
+pub fn PresenceState::new(initial_open? : Bool) -> Self
+pub fn PresenceState::on_enter_frame(Self) -> PresencePhase
+pub fn PresenceState::on_exit_complete(Self) -> PresencePhase
+pub fn PresenceState::phase(Self) -> PresencePhase
+pub fn PresenceState::sync(Self, open~ : Bool, reduce_motion? : Bool, has_exit_transition? : Bool) -> PresencePhase
+
+pub struct ResizableModel {
+  mut sizes : String
+  horizontal : Bool
+  min : Double
+  disabled : Bool
+}
+pub fn ResizableModel::drag(Self, Double, Double) -> String?
+pub fn ResizableModel::new(default_sizes? : String, horizontal? : Bool, min? : Double, disabled? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rgb {
+  r : Double
+  g : Double
+  b : Double
+  a : Double
+}
+pub fn Rgb::from_u32(UInt32, alpha? : Double) -> Self
+pub fn Rgb::new(Double, Double, Double, a? : Double) -> Self
+pub fn Rgb::to_hex(Self) -> String
+pub fn Rgb::to_u32(Self) -> UInt32
+
+pub struct RovingFocus {
+  orientation : RovingOrientation
+  wrap : Bool
+  home_end : Bool
+  // private fields
+}
+pub fn RovingFocus::active_stop(Self, ArrayView[RovingItem]) -> String?
+pub fn RovingFocus::current(Self) -> String?
+pub fn RovingFocus::handle_key(Self, String, ArrayView[RovingItem], rtl? : Bool) -> String?
+pub fn RovingFocus::is_tab_stop(Self, String, ArrayView[RovingItem]) -> Bool
+pub fn RovingFocus::new(orientation? : RovingOrientation, wrap? : Bool, home_end? : Bool, initial? : String) -> Self
+pub fn RovingFocus::set_current(Self, String?) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RovingItem {
+  id : String
+  disabled : Bool
+}
+pub fn RovingItem::new(String, disabled? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RovingOrientation {
+  Horizontal
+  Vertical
+  Both
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScoredCommand {
+  item : CommandItem
+  score : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScrollConfig {
+  horizontal : Bool
+  indicator : Bool
+  bounces : Bool
+  enabled : Bool
+  paging : Bool
+  snap_interval : Double
+}
+pub fn ScrollConfig::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScrollState {
+  offset_x : Double
+  offset_y : Double
+  content_width : Double
+  content_height : Double
+  viewport_width : Double
+  viewport_height : Double
+}
+pub fn ScrollState::content_along(Self, Bool) -> Double
+pub fn ScrollState::new(offset_x? : Double, offset_y? : Double, content_width? : Double, content_height? : Double, viewport_width? : Double, viewport_height? : Double) -> Self
+pub fn ScrollState::offset_along(Self, Bool) -> Double
+pub fn ScrollState::progress_along(Self, Bool) -> Double
+pub fn ScrollState::range_along(Self, Bool) -> Double
+pub fn ScrollState::viewport_along(Self, Bool) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ScrollbarMode {
+  Scrolling
+  Hover
+  Always
+}
+pub fn ScrollbarMode::of_text(String) -> Self
+
+pub struct ScrollbarModel {
+  horizontal : Bool
+  mode : ScrollbarMode
+  idle_ms : Double
+  min_thumb_length : Double
+  rail_length : Double
+  mut metrics : ScrollState?
+  mut active : Bool
+  mut over_track : Bool
+  mut drag_start_offset : Double?
+  mut deadline_ms : Double?
+}
+pub fn ScrollbarModel::begin_drag(Self) -> Unit
+pub fn ScrollbarModel::drag_by(Self, Double) -> Double?
+pub fn ScrollbarModel::end_drag(Self, Double) -> Unit
+pub fn ScrollbarModel::new(horizontal? : Bool, mode? : ScrollbarMode, idle_ms? : Double, min_thumb_length? : Double, rail_length? : Double) -> Self
+pub fn ScrollbarModel::offset(Self) -> Double
+pub fn ScrollbarModel::on_hover(Self, Bool, Double, is_desktop? : Bool) -> Unit
+pub fn ScrollbarModel::on_scroll(Self, ScrollState, Double) -> Unit
+pub fn ScrollbarModel::position(Self) -> Double
+pub fn ScrollbarModel::press_track(Self, Double) -> Double?
+pub fn ScrollbarModel::range(Self) -> Double
+pub fn ScrollbarModel::scrolls(Self) -> Bool
+pub fn ScrollbarModel::shown(Self) -> Bool
+pub fn ScrollbarModel::takes_pointer(Self, is_desktop? : Bool) -> Bool
+pub fn ScrollbarModel::thumb(Self) -> Double
+pub fn ScrollbarModel::tick(Self, Double) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub struct SegmentEditor {
+  mut time : TimeOfDay
+  mut precision : TimePrecision
+  mut hour_cycle : HourCycle
+  mut segment : TimeSegment
+  mut pending : Int32?
+}
+pub fn SegmentEditor::clear_segment(Self) -> Bool
+pub fn SegmentEditor::copy(Self) -> Self
+pub fn SegmentEditor::handle_key(Self, String) -> (Bool, Bool)
+pub fn SegmentEditor::hour_cycle(Self) -> HourCycle
+pub fn SegmentEditor::input_digit(Self, Int32) -> Bool
+pub fn SegmentEditor::input_period(Self, Bool) -> Bool
+pub fn SegmentEditor::label(Self, TimeSegment) -> String
+pub fn SegmentEditor::move_segment(Self, Int32) -> Bool
+pub fn SegmentEditor::new(TimeOfDay, TimePrecision, HourCycle) -> Self
+pub fn SegmentEditor::precision(Self) -> TimePrecision
+pub fn SegmentEditor::segment(Self) -> TimeSegment
+pub fn SegmentEditor::segments(Self) -> Array[TimeSegment]
+pub fn SegmentEditor::select_segment(Self, TimeSegment) -> Bool
+pub fn SegmentEditor::set_format(Self, TimePrecision, HourCycle) -> Unit
+pub fn SegmentEditor::set_time(Self, TimeOfDay) -> Bool
+pub fn SegmentEditor::step(Self, Int32) -> Bool
+pub fn SegmentEditor::time(Self) -> TimeOfDay
+pub fn SegmentEditor::value(Self, TimeSegment) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SelectOption {
+  value : String
+  label : String
+  group : String
+  disabled : Bool
+}
+pub fn SelectOption::new(String, String, group? : String, disabled? : Bool) -> Self
+
+pub struct SelectState {
+  options : Array[SelectOption]
+  mut selected : Array[String]
+  multiple : Bool
+  mut open : Bool
+  mut highlighted : Int32
+  mut typeahead : String
+  mut last_type_ms : Double
+}
+pub fn SelectState::close_menu(Self) -> Unit
+pub fn SelectState::first_enabled(Self) -> Int32
+pub fn SelectState::handle_typeahead(Self, String, Double, timeout_ms? : Double) -> Int32
+pub fn SelectState::last_enabled(Self) -> Int32
+pub fn SelectState::move_highlight(Self, Int32) -> Int32
+pub fn SelectState::new(Array[SelectOption], selected? : Array[String], multiple? : Bool) -> Self
+pub fn SelectState::open_menu(Self) -> Unit
+pub fn SelectState::select_highlighted(Self) -> Bool
+pub fn SelectState::select_value(Self, String) -> Bool
+pub fn SelectState::selected_labels(Self) -> Array[String]
+pub fn SelectState::toggle_open(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SelectionMode {
+  SelNone
+  Row
+  Rows
+  Cell
+  RectRange
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShortcutEntry {
+  keys : String
+  description : String
+  group : String
+}
+pub fn ShortcutEntry::new(String, String, group? : String) -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct ShortcutMods {
+  ctrl : Bool
+  alt : Bool
+  shift : Bool
+  meta : Bool
+}
+pub fn ShortcutMods::new(ctrl? : Bool, alt? : Bool, shift? : Bool, meta? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SidebarItem {
+  id : String
+  label : String
+  badge : String
+  disabled : Bool
+}
+pub fn SidebarItem::new(String, String, badge? : String, disabled? : Bool) -> Self
+
+#alias(SidebarPresentation)
+#derive(Eq, @debug.Debug)
+pub(all) enum SidebarMode {
+  Auto
+  Split
+  Drawer
+  NativeSplit
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SidebarSection {
+  id : String
+  title : String
+  collapsible : Bool
+  mut open : Bool
+  items : Array[SidebarItem]
+}
+pub fn SidebarSection::new(String, String, Array[SidebarItem], collapsible? : Bool, open? : Bool) -> Self
+
+pub struct SidebarShellState {
+  style : SidebarStyle
+  mut mode : SidebarMode
+  mut collapsed : Bool
+  mut drawer_open : Bool
+  breakpoint : Double
+  mut width : Double
+  min_width : Double
+  max_width : Double
+  mut selected_id : String
+  sections : Array[SidebarSection]
+  mut window_active : Bool
+}
+pub fn SidebarShellState::close_drawer(Self) -> Unit
+pub fn SidebarShellState::effective_mode(Self, Double) -> SidebarMode
+pub fn SidebarShellState::is_drawer(Self, Double) -> Bool
+pub fn SidebarShellState::move_selection(Self, Int32) -> String
+pub fn SidebarShellState::new(Array[SidebarSection], selected_id? : String, style? : SidebarStyle, mode? : SidebarMode, collapsed? : Bool, drawer_open? : Bool, breakpoint? : Double, width? : Double, min_width? : Double, max_width? : Double) -> Self
+pub fn SidebarShellState::open_drawer(Self) -> Unit
+pub fn SidebarShellState::select(Self, String) -> Bool
+pub fn SidebarShellState::set_mode(Self, SidebarMode) -> Unit
+pub fn SidebarShellState::set_selected_id(Self, String) -> Unit
+pub fn SidebarShellState::set_width(Self, Double) -> Double
+pub fn SidebarShellState::set_window_active(Self, Bool) -> Unit
+pub fn SidebarShellState::toggle_collapsed(Self) -> Bool
+pub fn SidebarShellState::toggle_drawer(Self) -> Bool
+pub fn SidebarShellState::toggle_section(Self, String) -> Bool
+pub fn SidebarShellState::visible_items(Self) -> Array[SidebarItem]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SidebarStyle {
+  Plain
+  Inset
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderAxis {
+  Horizontal
+  Vertical
+}
+pub fn SliderAxis::of_text(String) -> Self
+
+pub struct SliderModel {
+  range : NumericRange
+  axis : SliderAxis
+  mut value : SliderValue
+  disabled : Bool
+  mut dragging : SliderThumb?
+  mut drag_moved : Bool
+}
+pub fn SliderModel::ax_range(Self, SliderThumb) -> (Double, Double)
+pub fn SliderModel::drag_to_fraction(Self, Double, thumb? : SliderThumb) -> SliderValue?
+pub fn SliderModel::end_drag(Self) -> SliderValue?
+pub fn SliderModel::fraction(Self, SliderThumb) -> Double
+pub fn SliderModel::handle_key(Self, String, thumb? : SliderThumb) -> (Bool, SliderValue?)
+pub fn SliderModel::nearest_thumb(Self, Double) -> SliderThumb
+pub fn SliderModel::new(value? : SliderValue, min? : Double, max? : Double, step? : Double, scale? : NumericScale, axis? : SliderAxis, disabled? : Bool) -> Self
+pub fn SliderModel::press_at_fraction(Self, Double) -> SliderValue?
+pub fn SliderModel::shown(Self) -> SliderValue
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderThumb {
+  Start
+  End
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SliderValue {
+  Single(Double)
+  Range(Double, Double)
+}
+pub fn SliderValue::end(Self) -> Double
+pub fn SliderValue::from_json(@json.Json) -> Result[Self, String]
+pub fn SliderValue::held(Self, NumericRange) -> Self
+pub fn SliderValue::is_range(Self) -> Bool
+pub fn SliderValue::of(Self, SliderThumb) -> Double
+pub fn SliderValue::set(Self, SliderThumb, Double) -> Self
+pub fn SliderValue::start(Self) -> Double
+pub fn SliderValue::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SortDir {
+  Asc
+  Desc
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SplitAxis {
+  Horizontal
+  Vertical
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SplitDivider {
+  axis : SplitAxis
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+  group_path : Array[Int32]
+  index : Int32
+}
+
+pub(all) enum SplitNode {
+  Leaf(id~ : String, min_size~ : Double, max_size~ : Double, collapsible~ : Bool)
+  Group(axis~ : SplitAxis, sizes~ : Array[SplitSize], children~ : Array[SplitNode])
+}
+pub fn SplitNode::group(SplitAxis, Array[SplitSize], Array[Self]) -> Self
+pub fn SplitNode::leaf(String, min_size? : Double, max_size? : Double, collapsible? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SplitRect {
+  id : String
+  x : Double
+  y : Double
+  w : Double
+  h : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SplitSize {
+  Px(Double)
+  Pct(Double)
+  Flex(Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SplitSolution {
+  panes : Array[SplitRect]
+  dividers : Array[SplitDivider]
+}
+
+pub struct StepperModel {
+  mut value : Double
+  min : Double
+  max : Double
+  step : Double
+  disabled : Bool
+}
+pub fn StepperModel::decrement(Self) -> Double?
+pub fn StepperModel::handle_key(Self, String) -> (Bool, Double?)
+pub fn StepperModel::increment(Self) -> Double?
+pub fn StepperModel::new(value? : Double, min? : Double, max? : Double, step? : Double, disabled? : Bool) -> Self
+pub fn StepperModel::range(Self) -> NumericRange
+pub fn StepperModel::step_by(Self, Double) -> Double?
+
+pub struct SwipeActions {
+  left_width : Double
+  right_width : Double
+  threshold : Double
+  velocity_threshold : Double
+  slop : Double
+  mut offset_val : Double
+  mut start_offset : Double
+  mut locked_axis : Int32
+  mut claim_sign : Int32
+  mut dragging_val : Bool
+  mut open_side_val : SwipeSide?
+}
+pub fn SwipeActions::close(Self) -> Unit
+pub fn SwipeActions::drag_step(Self, Double, Double) -> Bool
+pub fn SwipeActions::dragging(Self) -> Bool
+pub fn SwipeActions::end_drag(Self, vx? : Double) -> SwipeSide?
+pub fn SwipeActions::new(left_width? : Double, right_width? : Double, threshold? : Double, velocity_threshold? : Double, slop? : Double) -> Self
+pub fn SwipeActions::offset(Self) -> Double
+pub fn SwipeActions::open(Self, SwipeSide) -> Unit
+pub fn SwipeActions::open_side(Self) -> SwipeSide?
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum SwipeSide {
+  Left
+  Right
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TableAxis {
+  total : Double
+  viewport : Double
+}
+pub fn TableAxis::anchor_at(Self, Double, pixel_ratio? : Double) -> AxisAnchor
+pub fn TableAxis::content_offset(Self, Double) -> Double
+pub fn TableAxis::content_offset_drag(Self, Double, AxisAnchor) -> Double
+pub fn TableAxis::content_offset_from(Self, Double, AxisAnchor) -> Double
+pub fn TableAxis::extent(Self) -> Double
+pub fn TableAxis::new(Double, Double) -> Self
+pub fn TableAxis::ratio(Self) -> Double
+pub fn TableAxis::reveal(Self, Double, Double, Double) -> Double
+pub fn TableAxis::scaled(Self) -> Bool
+pub fn TableAxis::scroll_f32_for_content(Self, Double) -> Float
+pub fn TableAxis::scroll_offset(Self, Double) -> Double
+pub fn TableAxis::visible_rows(Self, Double, Double, Int32, overscan? : Int32) -> (Int32, Int32)
+
+pub struct TableColumns {
+  specs : Array[ColumnSpec]
+  mut sort_key : String?
+  mut sort_dir : SortDir?
+  // private fields
+}
+pub fn TableColumns::center_end_disp(Self) -> Int32
+pub fn TableColumns::center_start_disp(Self) -> Int32
+pub fn TableColumns::column_at_x(Self, Double, scroll_x? : Double, viewport_w? : Double) -> Int32?
+pub fn TableColumns::def_at(Self, Int32) -> Int32
+pub fn TableColumns::display_of(Self, Int32) -> Int32?
+pub fn TableColumns::display_order(Self) -> Array[Int32]
+pub fn TableColumns::drag_width(Self, Int32, Double) -> Double
+pub fn TableColumns::fixed_left_len(Self) -> Int32
+pub fn TableColumns::fixed_right_len(Self) -> Int32
+pub fn TableColumns::left_zone_width(Self) -> Double
+pub fn TableColumns::len(Self) -> Int32
+pub fn TableColumns::new(Array[ColumnSpec]) -> Self
+pub fn TableColumns::reorder_in_zone(Self, Int32, Int32) -> Bool
+pub fn TableColumns::right_zone_width(Self) -> Double
+pub fn TableColumns::set_room(Self, Double) -> Unit
+pub fn TableColumns::start_of_disp(Self, Int32) -> Double
+pub fn TableColumns::toggle_sort(Self, String) -> (String?, SortDir?)
+pub fn TableColumns::total_width(Self) -> Double
+pub fn TableColumns::width_of(Self, Int32) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TableMove {
+  Up
+  Down
+  Left
+  Right
+  PageUp
+  PageDown
+  First
+  Last
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TableSelection {
+  Empty
+  SingleRow(Int32)
+  MultiRows(Array[Int32])
+  SingleCell(CellCoord)
+  Range(CellCoord, CellCoord)
+}
+
+pub struct TableSelectionState {
+  mode : SelectionMode
+  mut selection : TableSelection
+  mut anchor : CellCoord?
+  mut rows : Int32
+  mut cols : Int32
+  page_size : Int32
+}
+pub fn TableSelectionState::clear(Self) -> Unit
+pub fn TableSelectionState::is_cell_selected(Self, Int32, Int32) -> Bool
+pub fn TableSelectionState::is_row_selected(Self, Int32) -> Bool
+pub fn TableSelectionState::move_selection(Self, TableMove, additive? : Bool) -> TableSelection
+pub fn TableSelectionState::new(mode? : SelectionMode, rows? : Int32, cols? : Int32, page_size? : Int32) -> Self
+pub fn TableSelectionState::select_cell(Self, Int32, Int32, additive? : Bool) -> TableSelection
+pub fn TableSelectionState::select_row(Self, Int32, additive? : Bool, range? : Bool) -> TableSelection
+pub fn TableSelectionState::selected_rows(Self) -> Array[Int32]
+pub fn TableSelectionState::set_dimensions(Self, Int32, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TerminalLine {
+  text : String
+  tone : TerminalTone
+}
+pub fn TerminalLine::new(String, tone? : TerminalTone) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TerminalTone {
+  Info
+  Success
+  Warn
+  Error
+  Dim
+}
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct TimeOfDay {
+  hour : Int32
+  minute : Int32
+  second : Int32
+}
+pub fn TimeOfDay::checked_new(Int32, Int32, Int32) -> Self?
+pub fn TimeOfDay::format_12h(Self) -> String
+pub fn TimeOfDay::format_24h(Self, with_seconds? : Bool) -> String
+pub fn TimeOfDay::midnight() -> Self
+pub fn TimeOfDay::new(Int32, Int32, second? : Int32) -> Self
+pub fn TimeOfDay::parse(String) -> Self?
+pub fn TimeOfDay::shown(Self, TimePrecision, HourCycle) -> String
+pub fn TimeOfDay::step_hour(Self, Int32) -> Self
+pub fn TimeOfDay::step_minute(Self, Int32) -> Self
+pub fn TimeOfDay::text(Self, TimePrecision) -> String
+pub fn TimeOfDay::to_iso(Self) -> String
+pub fn TimeOfDay::truncate(Self, TimePrecision) -> Self
+pub impl Compare for TimeOfDay
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TimePrecision {
+  Minute
+  Second
+}
+pub fn TimePrecision::of_text(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TimeSegment {
+  Hour
+  Minute
+  Second
+  Period
+}
+pub fn TimeSegment::name(Self) -> String
+
+pub struct Timer {
+  // private fields
+}
+pub fn Timer::cancel(Self) -> Unit
+pub fn Timer::pending(Self) -> Bool
+
+pub struct TimerBook {
+  // private fields
+}
+pub fn TimerBook::arm_answer_jobs(Self) -> Unit
+pub fn TimerBook::clear(Self) -> Unit
+pub fn TimerBook::jobs_pending(Self) -> Bool
+pub fn TimerBook::new() -> Self
+pub fn TimerBook::now(Self) -> Double
+pub fn TimerBook::pending(Self) -> Int32
+pub fn TimerBook::queue_answer(Self, () -> Unit) -> Timer
+pub fn TimerBook::queue_flush(Self, () -> Unit) -> Timer
+pub fn TimerBook::queue_frame(Self, () -> Unit) -> Timer
+pub fn TimerBook::run_answer_jobs(Self) -> Int32
+pub fn TimerBook::run_flush_jobs(Self) -> Int32
+pub fn TimerBook::run_frame_jobs(Self) -> Int32
+pub fn TimerBook::set_clock(Self, () -> Double) -> Unit
+pub fn TimerBook::set_interval(Self, Double, () -> Unit) -> Timer
+pub fn TimerBook::set_timeout(Self, Double, () -> Unit) -> Timer
+pub fn TimerBook::tick(Self, Double) -> Int32
+pub fn TimerBook::wait_ms(Self, Double) -> Double?
+
+pub struct ToastItem {
+  id : String
+  countdown : Countdown
+  mut paused : Bool
+  mut dismissed : Bool
+}
+
+pub struct ToastQueue {
+  book : TimerBook
+  items : Array[ToastItem]
+  mut expanded : Bool
+  collapsed_visible : Int32
+  dismissed_ids : Array[String]
+}
+pub fn ToastQueue::dismiss(Self, String) -> Bool
+pub fn ToastQueue::new(book? : TimerBook, collapsed_visible? : Int32) -> Self
+pub fn ToastQueue::push(Self, String, timeout_ms? : Double) -> Unit
+pub fn ToastQueue::set_expanded(Self, Bool) -> Unit
+pub fn ToastQueue::set_paused(Self, String, Bool) -> Unit
+pub fn ToastQueue::tick(Self, Double) -> Array[String]
+pub fn ToastQueue::visible_ids(Self) -> Array[String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ToggleItem {
+  id : String
+  label : String
+  disabled : Bool
+}
+pub fn ToggleItem::new(String, String, disabled? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Tone {
+  Neutral
+  Info
+  Success
+  Warning
+  Danger
+}
+
+pub struct TooltipGroup {
+  warmup_ms : Double
+  cooldown_ms : Double
+  mut active_id : String?
+  mut last_closed_ms : Double
+}
+pub fn TooltipGroup::is_warm(Self, Double) -> Bool
+pub fn TooltipGroup::new(warmup_ms? : Double, cooldown_ms? : Double) -> Self
+
+pub struct TooltipState {
+  id : String
+  mut open : Bool
+  mut hovering : Bool
+  mut focused : Bool
+  disabled : Bool
+  mut pending_open_at_ms : Double?
+}
+pub fn TooltipState::new(String, disabled? : Bool) -> Self
+pub fn TooltipState::on_blur(Self, TooltipGroup, Double) -> Bool
+pub fn TooltipState::on_escape(Self, TooltipGroup, Double) -> Unit
+pub fn TooltipState::on_focus(Self, TooltipGroup) -> Bool
+pub fn TooltipState::on_hover_enter(Self, TooltipGroup, Double) -> Bool
+pub fn TooltipState::on_hover_leave(Self, TooltipGroup, Double) -> Bool
+pub fn TooltipState::tick(Self, TooltipGroup, Double) -> Bool
+
+pub struct TreeFlat[T] {
+  rows : Array[TreeFlatRow[T]]
+  index_by_id : Map[String, Int32]
+}
+pub fn[T] TreeFlat::flatten(Array[TreeItem[T]], Map[String, Bool], filter_pred? : ((TreeItem[T]) -> Bool)?) -> Self[T]
+pub fn[T] TreeFlat::key_move(Self[T], Int32, TreeKey) -> TreeMove
+pub fn[T] TreeFlat::len(Self[T]) -> Int32
+pub fn[T] TreeFlat::row_of(Self[T], String) -> Int32?
+
+pub(all) struct TreeFlatRow[T] {
+  id : String
+  label : String
+  data : T
+  depth : Int32
+  parent_idx : Int32
+  expandable : Bool
+  expanded : Bool
+  disabled : Bool
+}
+
+pub(all) struct TreeItem[T] {
+  id : String
+  label : String
+  data : T
+  children : Array[TreeItem[T]]
+  disabled : Bool
+}
+pub fn[T] TreeItem::new(String, String, T, children? : Array[Self[T]], disabled? : Bool) -> Self[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TreeKey {
+  ArrowUp
+  ArrowDown
+  ArrowLeft
+  ArrowRight
+  Home
+  End
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TreeMove {
+  select_index : Int32
+  toggle_id : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TreeViewRow {
+  id : String
+  label : String
+  depth : Int32
+  has_children : Bool
+  expanded : Bool
+  disabled : Bool
+}
+pub fn TreeViewRow::new(String, String, depth? : Int32, has_children? : Bool, expanded? : Bool, disabled? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TypeaheadItem {
+  id : String
+  label : String
+  disabled : Bool
+}
+pub fn TypeaheadItem::new(String, String, disabled? : Bool) -> Self
+
+pub struct TypeaheadState {
+  timeout_ms : Double
+  // private fields
+}
+pub fn TypeaheadState::buffer(Self) -> String
+pub fn TypeaheadState::new(timeout_ms? : Double) -> Self
+pub fn TypeaheadState::push(Self, String, Double, ArrayView[TypeaheadItem], current_id? : String) -> String?
+pub fn TypeaheadState::reset(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ValueKind {
+  StrKind
+  NumKind
+  BoolKind
+  NullKind
+  ArrKind
+  ObjKind
+  LazyKind
+}
+
+pub struct VirtualListModel {
+  default_height : Double
+  // private fields
+}
+pub fn VirtualListModel::count(Self) -> Int32
+pub fn VirtualListModel::height_of(Self, Int32) -> Double
+pub fn VirtualListModel::index_at_offset(Self, Double) -> Int32
+pub fn VirtualListModel::new(Int32, default_height? : Double) -> Self
+pub fn VirtualListModel::offset_of(Self, Int32) -> Double
+pub fn VirtualListModel::set_count(Self, Int32) -> Unit
+pub fn VirtualListModel::set_height(Self, Int32, Double) -> Unit
+pub fn VirtualListModel::total_height(Self) -> Double
+pub fn VirtualListModel::visible_range(Self, Double, Double, overscan? : Int32) -> (Int32, Int32)
+
+// Type aliases
+pub using @Colors {type Hsl}
+
+pub using @Colors {type Hsv}
+
+pub using @Colors {type Oklch}
+
+// Traits

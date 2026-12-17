@@ -1,0 +1,11 @@
+import {
+  "opraying/caps/CapMount" @cap_mount,
+  "opraying/caps/CapTable" @cap_table,
+}
+
+import {
+  "opraying/caps/AppLinks" @app_links,
+  "opraying/caps/CapMount" @cap_mount,
+} for "test"
+
+supported_targets = "native+js"

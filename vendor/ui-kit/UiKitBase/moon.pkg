@@ -1,0 +1,14 @@
+// Unstyled headless accessible UI primitives (`opraying/ui-kit/UiKitBase`, `native+js`).
+import {
+  "opraying/ui/Ui",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitSpec",
+}
+
+import {
+  "opraying/ui/Ui",
+  "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKitBase",
+} for "test"
+
+supported_targets = "native+js"

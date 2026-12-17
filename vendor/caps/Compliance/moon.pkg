@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/json",
+}
+
+import {
+  "opraying/caps/Compliance" @compliance,
+} for "test"
+
+supported_targets = "native+js"

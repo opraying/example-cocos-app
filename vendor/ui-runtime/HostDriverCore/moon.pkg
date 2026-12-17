@@ -1,0 +1,8 @@
+import {
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/fabric/FabricStyle",
+  "opraying/ui-core/UiHostCore",
+}
+
+supported_targets = "native+js"

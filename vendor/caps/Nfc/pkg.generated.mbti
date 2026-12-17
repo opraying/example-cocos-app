@@ -1,0 +1,66 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Nfc"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decode_ndef_message(Bytes) -> Result[Array[NdefRecordKind], String]
+
+pub fn encode_ndef_message(Array[NdefRecordKind]) -> Bytes
+
+// Errors
+
+// Types and methods
+pub struct MemoryNfcDriver {
+  // private fields
+}
+pub fn MemoryNfcDriver::is_session_active(Self) -> Bool
+pub fn MemoryNfcDriver::last_alert_message(Self) -> String
+pub fn MemoryNfcDriver::new(available? : Bool) -> Self
+pub fn MemoryNfcDriver::register_tag(Self, NfcTag) -> Unit
+pub fn MemoryNfcDriver::set_apdu_handler(Self, (String, Bytes) -> Result[Bytes, String]) -> Unit
+pub fn MemoryNfcDriver::simulate_tag_detected(Self, NfcTag) -> Bool
+pub fn MemoryNfcDriver::tag_by_uid(Self, String) -> NfcTag?
+pub impl NfcDriver for MemoryNfcDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NdefRecordKind {
+  Empty
+  Text(String, String)
+  Uri(String)
+  Mime(String, Bytes)
+  External(String, Bytes)
+}
+
+pub struct NfcHost {
+  // private fields
+}
+pub fn NfcHost::is_available(Self) -> Bool
+pub fn[D : NfcDriver] NfcHost::new(D) -> Self
+pub fn NfcHost::new_dyn(&NfcDriver) -> Self
+pub fn NfcHost::start_session(Self, String, (NfcTag) -> Unit) -> Bool
+pub fn NfcHost::stop_session(Self) -> Unit
+pub fn NfcHost::transceive_apdu(Self, String, Bytes, (Result[Bytes, String]) -> Unit) -> Unit
+pub fn NfcHost::write_ndef(Self, String, Array[NdefRecordKind], (Result[Unit, String]) -> Unit) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NfcTag {
+  uid_hex : String
+  techs : Array[String]
+  records : Array[NdefRecordKind]
+  writable : Bool
+  max_bytes : Int32
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait NfcDriver {
+  fn is_available(Self) -> Bool
+  fn start_session(Self, String, (NfcTag) -> Unit) -> Bool
+  fn stop_session(Self) -> Unit
+  fn write_ndef(Self, String, Array[NdefRecordKind], (Result[Unit, String]) -> Unit) -> Unit
+  fn transceive_apdu(Self, String, Bytes, (Result[Bytes, String]) -> Unit) -> Unit
+}

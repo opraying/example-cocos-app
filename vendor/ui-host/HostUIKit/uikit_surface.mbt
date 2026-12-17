@@ -1,6 +1,6 @@
 ///|
 /// Pure-MoonBit iOS / iPadOS / visionOS UIKit host backend (`UIKitSurface`)
-/// implementing `@UiHostCore.HostOps[Int32]` with pure frame-driven
+/// implementing `@HostDriverCore.HostOps[Int32]` with pure frame-driven
 /// `opraying/taffy` layout (`engine_layout = true`), Light/Dark `UIUserInterfaceStyle`
 /// semantic tokens, SF Symbols, controlled `UITextField` IME guards, 60fps
 /// animation frames, gestures, haptics, `DeviceHub` integration, E2E helpers,
@@ -278,7 +278,7 @@ pub struct UIKitSurface {
   priv mut frame_sub : @Objc2Runtime.Subscription?
   priv font_cache : Map[UIKitFontKey, @UIKit.UIFont]
   priv custom_views : Map[String, @UiHostCore.HostCustomViewSpec[Int32]]
-  priv mut motion_ops : @UiHostCore.HostMotionOps[Int32]?
+  priv mut motion_ops : @HostDriverCore.HostMotionOps[Int32]?
   priv mut share_handler : ((String) -> Bool)?
   priv mut device_hub : @UiHostCore.HostDeviceHub?
   priv env_listeners : Array[(Bool, Bool, Bool, @UiHostCore.Insets) -> Unit]
@@ -528,7 +528,7 @@ pub fn UIKitSurface::new(window : @UIKit.UIWindow) -> UIKitSurface {
 /// (call inside `mount_window(..., setup=fn(surface) { ... })` before root mount).
 pub fn UIKitSurface::set_motion_ops(
   self : UIKitSurface,
-  ops : @UiHostCore.HostMotionOps[Int32]?,
+  ops : @HostDriverCore.HostMotionOps[Int32]?,
 ) -> Unit {
   self.motion_ops = ops
 }

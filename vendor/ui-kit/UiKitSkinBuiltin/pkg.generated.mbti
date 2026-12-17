@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitSkinBuiltin"
+
+import {
+  "opraying/ui-kit/UiKitSkinCore",
+}
+
+// Values
+pub fn apple_hig() -> @UiKitSkinCore.Skin
+
+pub fn builtin_skins() -> Array[SkinEntry]
+
+pub fn cartridge() -> @UiKitSkinCore.Skin
+
+pub fn default_skin() -> @UiKitSkinCore.Skin
+
+pub fn eightbit() -> @UiKitSkinCore.Skin
+
+pub fn find_skin(String) -> @UiKitSkinCore.Skin?
+
+pub fn material3() -> @UiKitSkinCore.Skin
+
+pub fn shadcn() -> @UiKitSkinCore.Skin
+
+pub fn tokyo90s() -> @UiKitSkinCore.Skin
+
+pub fn winui3() -> @UiKitSkinCore.Skin
+
+// Errors
+
+// Types and methods
+pub struct SkinEntry {
+  name : String
+  aliases : Array[String]
+  // private fields
+}
+pub fn SkinEntry::matches(Self, String) -> Bool
+pub fn SkinEntry::skin(Self) -> @UiKitSkinCore.Skin
+
+// Type aliases
+
+// Traits

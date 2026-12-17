@@ -40,6 +40,7 @@ priv struct AndroidCanvasState {
   mut last_ops : Int32
   mut renders : Int32
   mut emit : ((@UiHostCore.HostEvent) -> Unit)?
+  mut resize_enabled : Bool
   // Input
   mut input : @UiHostCore.InputStream?
   mut input_enabled : Bool
@@ -972,6 +973,7 @@ fn AndroidSurface::make_android_canvas_spec(
           last_ops: 0,
           renders: 0,
           emit: None,
+          resize_enabled: false,
           input: None,
           input_enabled: false,
           wheel: Horizontal,
@@ -1017,6 +1019,10 @@ fn AndroidSurface::make_android_canvas_spec(
             ignore(st.set_batch(bs))
             st.invalidate()
           })
+          return
+        }
+        CustomProp("resize_enabled", Bool(on)) => {
+          st.resize_enabled = on
           return
         }
         _ => ()
@@ -1075,6 +1081,10 @@ fn AndroidSurface::make_android_canvas_spec(
             st.set_input_enabled(false)
             return
           }
+          "resize_enabled" => {
+            st.resize_enabled = false
+            return
+          }
           _ => return
         }
         st.invalidate()
@@ -1091,6 +1101,12 @@ fn AndroidSurface::make_android_canvas_spec(
         st.layout_w = w
         st.layout_h = h
         with_jni_frame(fn() { st.invalidate() })
+        if st.resize_enabled && w > 0.0 && h > 0.0 {
+          match st.emit {
+            Some(emit) => emit(Custom("resize", [Num(w), Num(h)]))
+            None => ()
+          }
+        }
       }
     },
     run_command=fn(id, name, arg) {

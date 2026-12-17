@@ -1,0 +1,5 @@
+import {
+  "opraying/caps/Iap" @iap,
+} for "test"
+
+supported_targets = "native+js"

@@ -2,7 +2,7 @@ import {
   "opraying/cocos2d/input",
   "opraying/cocos-app/UiCore" @core,
   "opraying/cocos-app/BackendMacos" @backend_macos,
-  "opraying/ui-host/UiHost",
+  "opraying/ui-runtime/UiHost" @UiHost,
   "opraying/ui-host/HostAppKit",
   "opraying/objc2/AppKit",
   "opraying/objc2/Foundation",

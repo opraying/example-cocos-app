@@ -92,7 +92,7 @@ pub struct DomNativeSurface {
   priv nodes : Map[Int32, DomNode]
   priv testids : Map[String, Int32]
   priv custom_views : Map[String, @UiHostCore.HostCustomViewSpec[Int32]]
-  priv mut motion_ops : @UiHostCore.HostMotionOps[Int32]?
+  priv mut motion_ops : @HostDriverCore.HostMotionOps[Int32]?
   priv mut device_hub : @UiHostCore.HostDeviceHub?
   priv env_unsubs : Array[() -> Unit]
   priv mut adopt_el_override : @Dom.Element?
@@ -925,12 +925,12 @@ pub fn DomNativeSurface::apply_css_stylesheet(
 }
 
 ///|
-/// Build a `@UiHostCore.HostOps[Int32]` table for CSS-Native mode without binding
+/// Build a `@HostDriverCore.HostOps[Int32]` table for CSS-Native mode without binding
 /// `apply_visuals` or `apply_layout`, enabling `moonc` DCE of Taffy & FabricStyle.
 pub fn DomNativeSurface::host_ops_css_native(
   self : DomNativeSurface,
-) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(parent, child, anchor) {
@@ -1060,7 +1060,7 @@ pub fn DomNativeSurface::register_view(
 /// (call inside `mount(..., setup=fn(surface) { ... })` before root mount).
 pub fn DomNativeSurface::set_motion_ops(
   self : DomNativeSurface,
-  ops : @UiHostCore.HostMotionOps[Int32]?,
+  ops : @HostDriverCore.HostMotionOps[Int32]?,
 ) -> Unit {
   self.motion_ops = ops
 }

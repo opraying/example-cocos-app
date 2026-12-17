@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/HostDriverCore"
+
+import {
+  "opraying/fabric/FabricStyle",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-core/UiHostCore",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct DesignHub {
+  // private fields
+}
+pub fn DesignHub::active_design_system(Self) -> @TailwindTokens.DesignSystemSpec
+pub fn DesignHub::new(design? : @TailwindTokens.DesignSystemSpec) -> Self
+pub fn DesignHub::on_design_system(Self, (@TailwindTokens.DesignSystemSpec) -> Unit) -> () -> Unit
+pub fn DesignHub::on_scoped_design(Self, (String, @TailwindTokens.DesignSystemSpec, Bool?) -> Unit) -> () -> Unit
+pub fn DesignHub::scoped_design_system(Self, String) -> (@TailwindTokens.DesignSystemSpec, Bool?)?
+pub fn DesignHub::scoped_designs_snapshot(Self) -> Array[(String, @TailwindTokens.DesignSystemSpec, Bool?)]
+pub fn DesignHub::set_design_system(Self, @TailwindTokens.DesignSystemSpec) -> Unit
+pub fn DesignHub::set_scoped_design_system(Self, String, @TailwindTokens.DesignSystemSpec, dark? : Bool) -> Unit
+
+pub struct HostMotionOps[Node] {
+  animate_frame : (Node, @Taffy.Rect, @Taffy.Rect, @UiHostCore.AnimTransition) -> Unit
+  animate_visuals : (Node, @FabricStyle.NodeVisuals, @FabricStyle.NodeVisuals, @FabricStyle.VisualPatch, @UiHostCore.AnimTransition) -> Unit
+  animate_presence_enter : (Node, @UiHostCore.PresenceEffect, @UiHostCore.AnimTransition) -> Unit
+  retire_node : (Node, @UiHostCore.PresenceEffect, @UiHostCore.AnimTransition, () -> Unit) -> Bool
+  presentation_frame : (Node) -> @Taffy.Rect?
+  cancel_node : (Node) -> Unit
+  sync_keyframe_animation : (Node, String?) -> Unit
+}
+pub fn[Node] HostMotionOps::make(animate_frame~ : (Node, @Taffy.Rect, @Taffy.Rect, @UiHostCore.AnimTransition) -> Unit, animate_visuals~ : (Node, @FabricStyle.NodeVisuals, @FabricStyle.NodeVisuals, @FabricStyle.VisualPatch, @UiHostCore.AnimTransition) -> Unit, animate_presence_enter? : (Node, @UiHostCore.PresenceEffect, @UiHostCore.AnimTransition) -> Unit, retire_node? : (Node, @UiHostCore.PresenceEffect, @UiHostCore.AnimTransition, () -> Unit) -> Bool, presentation_frame? : (Node) -> @Taffy.Rect?, cancel_node? : (Node) -> Unit, sync_keyframe_animation? : (Node, String?) -> Unit) -> Self[Node]
+
+pub struct HostOps[Node] {
+  root_node : () -> Node
+  create_node : (@UiHostCore.NativeKind) -> Node
+  insert_before : (Node, Node, Node?) -> Unit
+  detach_node : (Node) -> Unit
+  destroy_node : (Node) -> Unit
+  set_prop : (Node, @UiHostCore.HostProp) -> Unit
+  set_listener : (Node, ((@UiHostCore.HostEvent) -> Unit)?) -> Unit
+  run_host_effect : (String, Node?, String) -> String
+  set_window_title : (String) -> Unit
+  schedule_flush : ((() -> Unit) -> Unit)?
+  schedule_frame : (((Double) -> Unit) -> Unit)?
+  commit : () -> Unit
+  engine_layout : Bool
+  viewport_size : () -> (Double, Double, Double)
+  titlebar_safe_insets : () -> @UiHostCore.Insets
+  measure_leaf : (Node, Double?, Double?) -> (Double, Double)
+  leaf_baseline : (Node) -> Double?
+  set_frame : (Node, Double, Double, Double, Double) -> Unit
+  set_scroll_content_size : (Node, Double, Double) -> Unit
+  set_scroll_offset : (Node, Double, Double) -> Unit
+  bring_to_front : (Node, Node) -> Unit
+  set_popover_frame : (Node, Double, Double) -> Unit
+  apply_visuals : (Node, @FabricStyle.NodeVisuals, @FabricStyle.VisualPatch) -> Unit
+  apply_layout : (Node, @Taffy.LayoutStyle?) -> Unit
+  set_tracked_states : (Node, UInt32) -> Unit
+  custom_views : Map[String, @UiHostCore.HostCustomViewSpec[Node]]
+  motion : HostMotionOps[Node]?
+  surface : @UiHostCore.SurfaceDyn?
+  should_recycle : (@UiHostCore.NativeKind, Node) -> Bool
+  prepare_for_recycle : (@UiHostCore.NativeKind, Node) -> Unit
+  on_reuse_recycled : (@UiHostCore.NativeKind, Node) -> Unit
+}
+pub fn[Node] HostOps::define_view(Self[Node], String, @UiHostCore.HostCustomViewSpec[Node]) -> Unit
+pub fn[Node, S] HostOps::host_surface(Self[Node], @UiHostCore.SurfaceSlot[S]) -> S?
+pub fn[Node] HostOps::make(root_node~ : () -> Node, create_node~ : (@UiHostCore.NativeKind) -> Node, insert_before~ : (Node, Node, Node?) -> Unit, detach_node~ : (Node) -> Unit, destroy_node~ : (Node) -> Unit, set_prop~ : (Node, @UiHostCore.HostProp) -> Unit, set_listener~ : (Node, ((@UiHostCore.HostEvent) -> Unit)?) -> Unit, run_host_effect? : (String, Node?, String) -> String, set_window_title? : (String) -> Unit, schedule_flush? : (() -> Unit) -> Unit, schedule_frame? : ((Double) -> Unit) -> Unit, commit? : () -> Unit, engine_layout? : Bool, viewport_size? : () -> (Double, Double, Double), titlebar_safe_insets? : () -> @UiHostCore.Insets, measure_leaf? : (Node, Double?, Double?) -> (Double, Double), leaf_baseline? : (Node) -> Double?, set_frame? : (Node, Double, Double, Double, Double) -> Unit, set_scroll_content_size? : (Node, Double, Double) -> Unit, set_scroll_offset? : (Node, Double, Double) -> Unit, bring_to_front? : (Node, Node) -> Unit, set_popover_frame? : (Node, Double, Double) -> Unit, apply_visuals? : (Node, @FabricStyle.NodeVisuals, @FabricStyle.VisualPatch) -> Unit, apply_layout? : (Node, @Taffy.LayoutStyle?) -> Unit, set_tracked_states? : (Node, UInt32) -> Unit, custom_views? : Map[String, @UiHostCore.HostCustomViewSpec[Node]], motion? : HostMotionOps[Node], surface? : @UiHostCore.SurfaceDyn, should_recycle? : (@UiHostCore.NativeKind, Node) -> Bool, prepare_for_recycle? : (@UiHostCore.NativeKind, Node) -> Unit, on_reuse_recycled? : (@UiHostCore.NativeKind, Node) -> Unit) -> Self[Node]
+
+// Type aliases
+
+// Traits
+pub(open) trait PresentationHost {
+  fn model_frame_of(Self, Int32) -> (Double, Double, Double, Double)?
+  fn set_presentation_opacity(Self, Int32, Double?) -> Unit
+  fn set_presentation_transform(Self, Int32, (Double, Double, Double, Double, Double, Double)?) -> Unit
+  fn set_presentation_size(Self, Int32, (Double, Double)?) -> Unit
+  fn set_presentation_paint_parts(Self, Int32, (Double, Double, Double, Double)?, Double?, Double?, (Double, Double, Double, Double)?) -> Unit
+  fn reset_presentation_paint(Self, Int32) -> Unit
+  fn set_presentation_interactive(Self, Int32, Bool) -> Unit
+  fn request_frame(Self, (Double) -> Unit) -> Unit
+  fn reduce_motion(Self) -> Bool
+  fn set_motion_ops(Self, HostMotionOps[Int32]?) -> Unit
+}

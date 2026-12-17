@@ -1,0 +1,10 @@
+import {
+  "opraying/reactive/Reactive",
+  "opraying/reconciler/ReconcilerKernel",
+}
+
+import {
+  "moonbitlang/core/bench",
+} for "test"
+
+supported_targets = "native+js"

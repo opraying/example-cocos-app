@@ -146,9 +146,11 @@ pub let surface_slot : @UiHostCore.SurfaceSlot[GtkSurface] = @UiHostCore.Surface
 )
 
 ///|
-/// Build a `@UiHostCore.HostOps[Int32]` table backed by this GTK4 surface.
-pub fn GtkSurface::host_ops(self : GtkSurface) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+/// Build a `@HostDriverCore.HostOps[Int32]` table backed by this GTK4 surface.
+pub fn GtkSurface::host_ops(
+  self : GtkSurface,
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(parent, child, anchor) {

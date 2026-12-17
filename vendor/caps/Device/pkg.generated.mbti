@@ -1,0 +1,304 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Device"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn clamp_brightness(Double) -> Double
+
+pub fn compute_burn_in_pixel_offset(Int32, Double) -> (Double, Double)
+
+pub fn compute_round_watch_safe_insets(Double, Double) -> SafeAreaInsets
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AmbientDisplayState {
+  active : Bool
+  low_bit_ambient : Bool
+  burn_in_protection : Bool
+  burn_in_offset_x : Double
+  burn_in_offset_y : Double
+}
+pub fn AmbientDisplayState::inactive() -> Self
+pub fn AmbientDisplayState::new(active? : Bool, low_bit_ambient? : Bool, burn_in_protection? : Bool, burn_in_offset_x? : Double, burn_in_offset_y? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DeviceFormFactor {
+  Phone
+  Tablet
+  Desktop
+  Watch
+  Tv
+  Car
+  Headset
+  Web
+}
+pub fn DeviceFormFactor::from_wire_name(String) -> Self?
+pub fn DeviceFormFactor::to_string(Self) -> String
+pub fn DeviceFormFactor::wire_name(Self) -> String
+
+pub struct DeviceHost(&DeviceDriver)
+pub fn DeviceHost::ambient_state(Self) -> AmbientDisplayState
+pub fn DeviceHost::brightness(Self) -> Double
+pub fn DeviceHost::capture_screen_png(Self, ScreenCaptureTarget) -> Result[Bytes, String]
+pub fn DeviceHost::current_app_icon(Self) -> String?
+pub fn DeviceHost::device_identity(Self) -> DeviceIdentity
+pub fn DeviceHost::disk_space(Self) -> DiskSpaceInfo
+pub fn DeviceHost::dispatch_op(Self, String, String) -> String
+pub fn DeviceHost::effective_orientation_lock(Self) -> OrientationLock
+pub fn DeviceHost::fold_info(Self) -> FoldFeatureInfo
+pub fn DeviceHost::form_factor(Self) -> DeviceFormFactor
+pub fn DeviceHost::hide_splash_screen(Self) -> Bool
+pub fn DeviceHost::hold_splash_screen(Self) -> Bool
+pub fn DeviceHost::install_provenance(Self) -> InstallProvenance
+pub fn DeviceHost::is_pointer_locked(Self) -> Bool
+pub fn DeviceHost::is_splash_held(Self) -> Bool
+pub fn[D : DeviceDriver] DeviceHost::new(D) -> Self
+pub fn DeviceHost::new_dyn(&DeviceDriver) -> Self
+pub fn DeviceHost::off_ambient_change(Self, Int32) -> Unit
+pub fn DeviceHost::off_fold_change(Self, Int32) -> Bool
+pub fn DeviceHost::off_rotary_crown(Self, Int32) -> Unit
+pub fn DeviceHost::off_user_screenshot(Self, Int32) -> Bool
+pub fn DeviceHost::on_ambient_change(Self, (AmbientDisplayState) -> Unit) -> Int32
+pub fn DeviceHost::on_fold_change(Self, (FoldFeatureInfo) -> Unit) -> Int32
+pub fn DeviceHost::on_rotary_crown(Self, (RotaryCrownEvent) -> Unit) -> Int32
+pub fn DeviceHost::on_user_screenshot(Self, (ScreenshotEvent) -> Unit) -> Int32
+pub fn DeviceHost::open_app_settings(Self) -> Bool
+pub fn DeviceHost::pop_orientation_lock(Self, String) -> OrientationLock
+pub fn DeviceHost::push_orientation_lock(Self, String, OrientationLock) -> OrientationLock
+pub fn DeviceHost::safe_area_insets(Self) -> SafeAreaInsets
+pub fn DeviceHost::set_app_icon(Self, String?) -> Result[Unit, String]
+pub fn DeviceHost::set_brightness(Self, Double) -> Bool
+pub fn DeviceHost::set_deferred_system_gestures(Self, ScreenEdgeMask, Array[ExclusionRect]) -> Bool
+pub fn DeviceHost::set_pointer_lock(Self, Bool) -> Bool
+pub fn DeviceHost::set_system_bars(Self, SystemBarsSpec) -> Bool
+pub fn DeviceHost::supports_alternate_icons(Self) -> Bool
+pub fn DeviceHost::system_bars(Self) -> SystemBarsSpec
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DeviceIdentity {
+  device_name : String
+  device_model : String
+  os_version : String
+}
+pub fn DeviceIdentity::new(device_name? : String, device_model? : String, os_version? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DevicePosture {
+  Flat
+  Tabletop
+  Book
+  HalfOpened
+}
+pub fn DevicePosture::from_wire_name(String) -> Self?
+pub fn DevicePosture::wire_name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiskSpaceInfo {
+  total_bytes : Int64
+  available_bytes : Int64
+  opportunistic_bytes : Int64
+}
+pub fn DiskSpaceInfo::new(total_bytes? : Int64, available_bytes? : Int64, opportunistic_bytes? : Int64) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ExclusionRect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+pub fn ExclusionRect::new(Double, Double, Double, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FoldFeatureInfo {
+  posture : DevicePosture
+  hinge_rect : ExclusionRect?
+  is_separating : Bool
+  occlusion_type : String
+}
+pub fn FoldFeatureInfo::flat() -> Self
+pub fn FoldFeatureInfo::new(posture? : DevicePosture, hinge_rect? : ExclusionRect?, is_separating? : Bool, occlusion_type? : String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct InstallProvenance {
+  source : InstallSourceKind
+  installer_package : String?
+  installed_at_ms : Int64
+  updated_at_ms : Int64
+}
+pub fn InstallProvenance::new(source? : InstallSourceKind, installer_package? : String?, installed_at_ms? : Int64, updated_at_ms? : Int64) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InstallSourceKind {
+  AppStore
+  TestFlight
+  PlayStore
+  SideLoaded
+  Development
+  Enterprise
+  Web
+  Other(String)
+}
+pub fn InstallSourceKind::wire_name(Self) -> String
+
+pub struct MemoryDeviceDriver {
+  // private fields
+}
+pub fn MemoryDeviceDriver::ambient_listener_count(Self) -> Int32
+pub fn MemoryDeviceDriver::captured_targets(Self) -> Array[ScreenCaptureTarget]
+pub fn MemoryDeviceDriver::deferred_edges(Self) -> ScreenEdgeMask
+pub fn MemoryDeviceDriver::emit_rotary_crown(Self, RotaryCrownEvent) -> Unit
+pub fn MemoryDeviceDriver::exclusion_rects(Self) -> Array[ExclusionRect]
+pub fn MemoryDeviceDriver::fold_listener_count(Self) -> Int32
+pub fn MemoryDeviceDriver::new(supports_alternate_icons? : Bool, brightness? : Double, pointer_lock_supported? : Bool, provenance? : InstallProvenance, disk_space? : DiskSpaceInfo, identity? : DeviceIdentity) -> Self
+pub fn MemoryDeviceDriver::orientation_scope_count(Self) -> Int32
+pub fn MemoryDeviceDriver::rotary_crown_listener_count(Self) -> Int32
+pub fn MemoryDeviceDriver::screenshot_listener_count(Self) -> Int32
+pub fn MemoryDeviceDriver::set_allowed_icons(Self, Array[String]?) -> Unit
+pub fn MemoryDeviceDriver::set_alternate_icons_supported(Self, Bool) -> Unit
+pub fn MemoryDeviceDriver::set_ambient_state(Self, AmbientDisplayState) -> Unit
+pub fn MemoryDeviceDriver::set_capture_result(Self, Result[Bytes, String]) -> Unit
+pub fn MemoryDeviceDriver::set_device_identity(Self, DeviceIdentity) -> Unit
+pub fn MemoryDeviceDriver::set_disk_space(Self, DiskSpaceInfo) -> Unit
+pub fn MemoryDeviceDriver::set_form_factor(Self, DeviceFormFactor) -> Unit
+pub fn MemoryDeviceDriver::set_install_provenance(Self, InstallProvenance) -> Unit
+pub fn MemoryDeviceDriver::set_pointer_lock_supported(Self, Bool) -> Unit
+pub fn MemoryDeviceDriver::set_safe_area_insets(Self, SafeAreaInsets) -> Unit
+pub fn MemoryDeviceDriver::settings_open_count(Self) -> Int32
+pub fn MemoryDeviceDriver::simulate_fold_change(Self, FoldFeatureInfo) -> Unit
+pub fn MemoryDeviceDriver::simulate_screenshot(Self, ScreenshotEvent) -> Unit
+pub impl DeviceDriver for MemoryDeviceDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OrientationLock {
+  Unspecified
+  Portrait
+  PortraitUpsideDown
+  Landscape
+  LandscapeLeft
+  LandscapeRight
+  All
+}
+pub fn OrientationLock::from_wire_name(String) -> Self?
+pub fn OrientationLock::wire_name(Self) -> String
+
+pub struct OrientationLockStack {
+  // private fields
+}
+pub fn OrientationLockStack::clear(Self) -> Unit
+pub fn OrientationLockStack::effective(Self) -> OrientationLock
+pub fn OrientationLockStack::entries(Self) -> Array[(String, OrientationLock)]
+pub fn OrientationLockStack::is_empty(Self) -> Bool
+pub fn OrientationLockStack::len(Self) -> Int32
+pub fn OrientationLockStack::new() -> Self
+pub fn OrientationLockStack::pop(Self, String) -> OrientationLock
+pub fn OrientationLockStack::push(Self, String, OrientationLock) -> OrientationLock
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RotaryCrownEvent {
+  delta : Double
+  velocity : Double
+  timestamp_ms : Int64
+}
+pub fn RotaryCrownEvent::new(Double, velocity? : Double, timestamp_ms? : Int64) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SafeAreaInsets {
+  top : Double
+  right : Double
+  bottom : Double
+  left : Double
+  is_round_display : Bool
+}
+pub fn SafeAreaInsets::new(top? : Double, right? : Double, bottom? : Double, left? : Double, is_round_display? : Bool) -> Self
+pub fn SafeAreaInsets::zero() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ScreenCaptureTarget {
+  PrimaryDisplay
+  Display(Int32)
+  Window(Int32)
+  AppView
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScreenEdgeMask {
+  top : Bool
+  bottom : Bool
+  left : Bool
+  right : Bool
+}
+pub fn ScreenEdgeMask::all() -> Self
+pub fn ScreenEdgeMask::new(top? : Bool, bottom? : Bool, left? : Bool, right? : Bool) -> Self
+pub fn ScreenEdgeMask::none() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScreenshotEvent {
+  timestamp_ms : Int64
+  display_id : Int32
+}
+pub fn ScreenshotEvent::new(timestamp_ms? : Int64, display_id? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SystemBarStyle {
+  Auto
+  LightContent
+  DarkContent
+}
+pub fn SystemBarStyle::from_wire_name(String) -> Self?
+pub fn SystemBarStyle::wire_name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SystemBarsSpec {
+  style : SystemBarStyle
+  hide_status_bar : Bool
+  hide_navigation_bar : Bool
+  status_bar_color_hex : String?
+  nav_bar_color_hex : String?
+}
+pub fn SystemBarsSpec::default() -> Self
+pub fn SystemBarsSpec::new(style? : SystemBarStyle, hide_status_bar? : Bool, hide_navigation_bar? : Bool, status_bar_color_hex? : String?, nav_bar_color_hex? : String?) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait DeviceDriver {
+  fn supports_alternate_icons(Self) -> Bool = _
+  fn current_app_icon(Self) -> String? = _
+  fn set_app_icon(Self, String?) -> Result[Unit, String] = _
+  fn brightness(Self) -> Double = _
+  fn set_brightness(Self, Double) -> Bool = _
+  fn capture_screen_png(Self, ScreenCaptureTarget) -> Result[Bytes, String] = _
+  fn push_orientation_lock(Self, String, OrientationLock) -> OrientationLock = _
+  fn pop_orientation_lock(Self, String) -> OrientationLock = _
+  fn effective_orientation_lock(Self) -> OrientationLock = _
+  fn set_deferred_system_gestures(Self, ScreenEdgeMask, Array[ExclusionRect]) -> Bool = _
+  fn set_pointer_lock(Self, Bool) -> Bool = _
+  fn is_pointer_locked(Self) -> Bool = _
+  fn install_provenance(Self) -> InstallProvenance = _
+  fn disk_space(Self) -> DiskSpaceInfo = _
+  fn device_identity(Self) -> DeviceIdentity = _
+  fn open_app_settings(Self) -> Bool = _
+  fn hold_splash_screen(Self) -> Bool = _
+  fn hide_splash_screen(Self) -> Bool = _
+  fn is_splash_held(Self) -> Bool = _
+  fn set_system_bars(Self, SystemBarsSpec) -> Bool = _
+  fn system_bars(Self) -> SystemBarsSpec = _
+  fn on_user_screenshot(Self, (ScreenshotEvent) -> Unit) -> Int32 = _
+  fn off_user_screenshot(Self, Int32) -> Bool = _
+  fn fold_info(Self) -> FoldFeatureInfo = _
+  fn on_fold_change(Self, (FoldFeatureInfo) -> Unit) -> Int32 = _
+  fn off_fold_change(Self, Int32) -> Bool = _
+  fn form_factor(Self) -> DeviceFormFactor = _
+  fn safe_area_insets(Self) -> SafeAreaInsets = _
+  fn ambient_state(Self) -> AmbientDisplayState = _
+  fn on_rotary_crown(Self, (RotaryCrownEvent) -> Unit) -> Int32 = _
+  fn off_rotary_crown(Self, Int32) -> Unit = _
+  fn on_ambient_change(Self, (AmbientDisplayState) -> Unit) -> Int32 = _
+  fn off_ambient_change(Self, Int32) -> Unit = _
+}

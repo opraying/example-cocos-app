@@ -6,7 +6,8 @@ import {
   "opraying/motion/MotionUi",
   "opraying/motion/MotionWidget",
   "opraying/motion/MotionCa",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
   "opraying/ui-host/HostAppKit",
   "opraying/ui-host/HostMotionCommon",
   "opraying/taffy/Taffy",
@@ -18,7 +19,7 @@ import {
 }
 
 import {
-  "opraying/ui-host/UiHost",
+  "opraying/ui-runtime/UiHost",
 } for "test"
 
 supported_targets = "native"

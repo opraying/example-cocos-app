@@ -315,7 +315,7 @@ pub fn AndroidSurface::set_presentation_interactive(
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn model_frame_of(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn model_frame_of(
   self,
   id,
 ) {
@@ -323,7 +323,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn model_frame_of(
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentation_opacity(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn set_presentation_opacity(
   self,
   id,
   v,
@@ -332,7 +332,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentatio
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentation_transform(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn set_presentation_transform(
   self,
   id,
   m,
@@ -341,7 +341,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentatio
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentation_size(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn set_presentation_size(
   self,
   id,
   s,
@@ -350,7 +350,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentatio
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentation_paint_parts(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn set_presentation_paint_parts(
   self,
   id,
   bg,
@@ -368,7 +368,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentatio
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn reset_presentation_paint(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn reset_presentation_paint(
   self,
   id,
 ) {
@@ -376,7 +376,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn reset_presentat
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentation_interactive(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn set_presentation_interactive(
   self,
   id,
   on,
@@ -385,7 +385,7 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_presentatio
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn request_frame(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn request_frame(
   self,
   cb,
 ) {
@@ -393,14 +393,14 @@ pub impl @UiHostCore.PresentationHost for AndroidSurface with fn request_frame(
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn reduce_motion(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn reduce_motion(
   self,
 ) {
   AndroidSurface::reduce_motion(self)
 }
 
 ///|
-pub impl @UiHostCore.PresentationHost for AndroidSurface with fn set_motion_ops(
+pub impl @HostDriverCore.PresentationHost for AndroidSurface with fn set_motion_ops(
   self,
   ops,
 ) {

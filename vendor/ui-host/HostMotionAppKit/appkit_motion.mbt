@@ -1,6 +1,6 @@
 ///|
 /// AppKit UI Motion compositor bridge (`AppKitMotion`) implementing
-/// `@UiHostCore.HostMotionOps[Int32]` over `@MotionCa.CABackend`.
+/// `@HostDriverCore.HostMotionOps[Int32]` over `@MotionCa.CABackend`.
 ///
 /// Mount via `@HostAppKit.mount_window(window, app, props, setup=fn(s) {
 ///   ignore(@UiMotionAppKit.AppKitMotion::attach(s))
@@ -193,20 +193,61 @@ fn apply_tailwind_keyframe_to_layer(
     layer.remove_animation_for_key(anim_key)
     return
   }
+  let bounds = layer.bounds()
+  let ap = layer.anchor_point()
+  let cx = bounds.size.width * (0.5 - ap.x)
+  let cy = bounds.size.height * (0.5 - ap.y)
   let ca_anim : @QuartzCore.CAAnimation = match k {
-    Spin => {
-      let basic = @QuartzCore.CABasicAnimation::animation_with_key_path(
-        Some(ca_ns("transform.rotation.z")),
-      )
-      basic.set_from_value(Some(ca_num(0.0).as_nsobject()))
-      basic.set_to_value(Some(ca_num(2.0 * @math.PI).as_nsobject()))
-      let ca = basic.as_caanimation()
-      ca.set_timing_function(Some(ca_linear_timing()))
-      let t = ca.as_camediatiming()
-      t.set_duration(1.0)
-      t.set_repeat_count(1.0e20)
-      ca
-    }
+    Spin =>
+      if cx != 0.0 || cy != 0.0 {
+        let steps = 24
+        let kt_arr : Array[@Foundation.NSNumber] = []
+        let tf_arr : Array[@Foundation.NSObject] = []
+        let mut i = 0
+        while i <= steps {
+          let frac = i.to_double() / steps.to_double()
+          let theta = 2.0 * @math.PI * frac
+          let c = @math.cos(theta)
+          let s = @math.sin(theta)
+          let t3d : @QuartzCore.CATransform3D = {
+            ..@QuartzCore.CATransform3D::identity(),
+            m11: c,
+            m12: s,
+            m21: -s,
+            m22: c,
+            m41: cx * (1.0 - c) + cy * s,
+            m42: cy * (1.0 - c) - cx * s,
+          }
+          kt_arr.push(ca_num(frac))
+          tf_arr.push(
+            @QuartzCore.ns_value_value_with_ca_transform3_d(t3d).as_nsobject(),
+          )
+          i += 1
+        }
+        let kf = @QuartzCore.CAKeyframeAnimation::animation_with_key_path(
+          Some(ca_ns("transform")),
+        )
+        kf.set_values(Some(@Foundation.NSArray::from_objects(tf_arr)))
+        kf.set_key_times(Some(@Foundation.NSArrayOf::from_array(kt_arr)))
+        let ca = kf.as_caanimation()
+        ca.set_timing_function(Some(ca_linear_timing()))
+        let t = ca.as_camediatiming()
+        t.set_duration(1.0)
+        t.set_repeat_count(1.0e20)
+        ca
+      } else {
+        let basic = @QuartzCore.CABasicAnimation::animation_with_key_path(
+          Some(ca_ns("transform.rotation.z")),
+        )
+        basic.set_from_value(Some(ca_num(0.0).as_nsobject()))
+        basic.set_to_value(Some(ca_num(2.0 * @math.PI).as_nsobject()))
+        let ca = basic.as_caanimation()
+        ca.set_timing_function(Some(ca_linear_timing()))
+        let t = ca.as_camediatiming()
+        t.set_duration(1.0)
+        t.set_repeat_count(1.0e20)
+        ca
+      }
     Pulse => {
       let kf = @QuartzCore.CAKeyframeAnimation::animation_with_key_path(
         Some(ca_ns("opacity")),
@@ -279,30 +320,69 @@ fn apply_tailwind_keyframe_to_layer(
     }
     Ping => {
       let ease = ca_timing_fn(0.0, 0.0, 0.2, 1.0)
-      let scale = @QuartzCore.CAKeyframeAnimation::animation_with_key_path(
-        Some(ca_ns("transform.scale")),
-      )
-      scale.set_values(
-        Some(
-          @Foundation.NSArray::from_objects([
-            ca_num(1.0).as_nsobject(),
-            ca_num(2.0).as_nsobject(),
-            ca_num(2.0).as_nsobject(),
-          ]),
-        ),
-      )
-      scale.set_key_times(
-        Some(
-          @Foundation.NSArrayOf::from_array([
-            ca_num(0.0),
-            ca_num(0.75),
-            ca_num(1.0),
-          ]),
-        ),
-      )
-      scale.set_timing_functions(
-        Some(@Foundation.NSArrayOf::from_array([ease, ca_linear_timing()])),
-      )
+      let scale_anim : @QuartzCore.CAAnimation = if cx != 0.0 || cy != 0.0 {
+        let mk_scale = fn(sv : Double) -> @Foundation.NSObject {
+          let t3d : @QuartzCore.CATransform3D = {
+            ..@QuartzCore.CATransform3D::identity(),
+            m11: sv,
+            m22: sv,
+            m41: cx * (1.0 - sv),
+            m42: cy * (1.0 - sv),
+          }
+          @QuartzCore.ns_value_value_with_ca_transform3_d(t3d).as_nsobject()
+        }
+        let tf = @QuartzCore.CAKeyframeAnimation::animation_with_key_path(
+          Some(ca_ns("transform")),
+        )
+        tf.set_values(
+          Some(
+            @Foundation.NSArray::from_objects([
+              mk_scale(1.0),
+              mk_scale(2.0),
+              mk_scale(2.0),
+            ]),
+          ),
+        )
+        tf.set_key_times(
+          Some(
+            @Foundation.NSArrayOf::from_array([
+              ca_num(0.0),
+              ca_num(0.75),
+              ca_num(1.0),
+            ]),
+          ),
+        )
+        tf.set_timing_functions(
+          Some(@Foundation.NSArrayOf::from_array([ease, ca_linear_timing()])),
+        )
+        tf.as_caanimation()
+      } else {
+        let scale = @QuartzCore.CAKeyframeAnimation::animation_with_key_path(
+          Some(ca_ns("transform.scale")),
+        )
+        scale.set_values(
+          Some(
+            @Foundation.NSArray::from_objects([
+              ca_num(1.0).as_nsobject(),
+              ca_num(2.0).as_nsobject(),
+              ca_num(2.0).as_nsobject(),
+            ]),
+          ),
+        )
+        scale.set_key_times(
+          Some(
+            @Foundation.NSArrayOf::from_array([
+              ca_num(0.0),
+              ca_num(0.75),
+              ca_num(1.0),
+            ]),
+          ),
+        )
+        scale.set_timing_functions(
+          Some(@Foundation.NSArrayOf::from_array([ease, ca_linear_timing()])),
+        )
+        scale.as_caanimation()
+      }
       let op = @QuartzCore.CAKeyframeAnimation::animation_with_key_path(
         Some(ca_ns("opacity")),
       )
@@ -330,10 +410,7 @@ fn apply_tailwind_keyframe_to_layer(
       let grp = @QuartzCore.CAAnimationGroup::animation()
       grp.set_animations(
         Some(
-          @Foundation.NSArrayOf::from_array([
-            scale.as_caanimation(),
-            op.as_caanimation(),
-          ]),
+          @Foundation.NSArrayOf::from_array([scale_anim, op.as_caanimation()]),
         ),
       )
       let ca = grp.as_caanimation()
@@ -376,11 +453,11 @@ fn upgrade_residual_if_non_additive_active(
 }
 
 ///|
-/// Build the `@UiHostCore.HostMotionOps[Int32]` vtable backed by `self`.
+/// Build the `@HostDriverCore.HostMotionOps[Int32]` vtable backed by `self`.
 pub fn AppKitMotion::motion_ops(
   self : AppKitMotion,
-) -> @UiHostCore.HostMotionOps[Int32] {
-  @UiHostCore.HostMotionOps::make(
+) -> @HostDriverCore.HostMotionOps[Int32] {
+  @HostDriverCore.HostMotionOps::make(
     animate_frame=fn(node_id, from_rect, to_rect, tr) {
       let curve = curve_of_transition(tr)
       if curve.is_instant() {

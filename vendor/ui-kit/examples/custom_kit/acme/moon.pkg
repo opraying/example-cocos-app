@@ -1,0 +1,14 @@
+// Third-party component kit example (Component Authoring Spec §8 P5): a
+// namespaced component (`acme:Rating`) defined and registered only with the
+// public ui-kit API — no change to ui / ui-kit / ui-native code.
+import {
+  "opraying/ui/Ui",
+  "opraying/ui-kit/UiKit",
+  "opraying/ui-kit/UiKitSpec" @spec,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitComponents",
+  "moonbitlang/core/debug",
+}
+
+supported_targets = "native+js"

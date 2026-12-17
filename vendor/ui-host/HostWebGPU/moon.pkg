@@ -3,8 +3,8 @@
 // canvas views' native layers (CAMetalLayer, WinUI 3 SwapChainPanel, HWND),
 // exposed to hosts as a @UiGpu.GpuBatchRenderer, plus an offscreen renderer.
 import {
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
   "opraying/ui-host/UiCanvasWebGPU",
   "opraying/webgpu/WebGPU" @gpu,
   "opraying/webgpu/WebGPUNative" @native,

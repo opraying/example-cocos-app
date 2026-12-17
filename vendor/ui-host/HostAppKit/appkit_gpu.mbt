@@ -75,6 +75,7 @@ fn AppKitGpuNative::drop_batch_layer(self : AppKitGpuNative) -> Unit {
   }
 }
 
+///|
 fn AppKitGpuNative::release_surfaces(self : AppKitGpuNative) -> Unit {
   match self.surf_front {
     Some(s) => s.release()
@@ -279,13 +280,7 @@ fn appkit_gpu_present_batch(
           match @CoreGraphics.cg_create_bgra8_srgb_iosurface(px.0, px.1) {
             Some(fresh) =>
               match
-                @HostAppleCg.render_hdb1_to_iosurface(
-                  dw,
-                  dh,
-                  b,
-                  fresh,
-                  scale~,
-                ) {
+                @HostAppleCg.render_hdb1_to_iosurface(dw, dh, b, fresh, scale~) {
                 Some(ops) => {
                   n.surf_front = Some(fresh)
                   n.present_iosurface(fresh, scale)
@@ -314,13 +309,7 @@ fn appkit_gpu_present_batch(
           match back_opt {
             Some(back) =>
               match
-                @HostAppleCg.render_hdb1_to_iosurface(
-                  dw,
-                  dh,
-                  b,
-                  back,
-                  scale~,
-                ) {
+                @HostAppleCg.render_hdb1_to_iosurface(dw, dh, b, back, scale~) {
                 Some(ops) => {
                   n.surf_front = Some(back)
                   n.surf_back = Some(front)
@@ -570,7 +559,12 @@ pub fn register_gpu_view(
         layer.set_masks_to_bounds(true)
         layer.set_frame_rect(0.0, 0.0, w, h)
       })
-      if n.metal_layer.update_drawable_size_if_changed(w, h, scale, n.size_cache) {
+      if n.metal_layer.update_drawable_size_if_changed(
+          w,
+          h,
+          scale,
+          n.size_cache,
+        ) {
         n.layer_scale = 0.0
       }
       Some(@UiGpu.gpu_pixel_size(w, h, scale))
@@ -708,6 +702,6 @@ pub fn register_gpu_view(
     },
   )
   let views = @UiGpuView.GpuViews::new(driver)
-  views.install(session)
+  views.install(session.view_context())
   { natives, views, cbs, has_device, }
 }

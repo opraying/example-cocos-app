@@ -1,0 +1,12 @@
+// The eight builtin skins as lazy `Skin` entries (Component Authoring Spec
+// §3.7 v2). Depends only on UiKitSkinCore (+ tailwind tokens for bases).
+import {
+  "opraying/tailwind/TailwindTokens" @tw,
+  "opraying/ui-kit/UiKitSkinCore" @skin,
+}
+
+import {
+  "opraying/tailwind/Tailwind" @tw_compiler,
+} for "test"
+
+supported_targets = "native+js"

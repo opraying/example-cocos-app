@@ -1,0 +1,21 @@
+// Direct MountedNativeRoot <-> CapSession lifecycle attachment (`supported_targets = "native+js"`).
+import {
+  "opraying/caps/CapSession",
+  "opraying/ui-runtime/UiNativeReconciler",
+}
+
+import {
+  "opraying/caps-ui/CapsUi",
+  "opraying/caps/CapBundle",
+  "opraying/caps/CapError",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapSession",
+  "opraying/caps/CapTable",
+  "opraying/caps/Tray",
+  "opraying/ui-runtime/HostTesting",
+  "opraying/ui-runtime/UiNativeCaps",
+  "opraying/ui-runtime/UiNativeReconciler",
+  "opraying/ui/Ui",
+} for "test"
+
+supported_targets = "native+js"

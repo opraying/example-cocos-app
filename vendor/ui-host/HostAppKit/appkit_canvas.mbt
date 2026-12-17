@@ -28,6 +28,7 @@ priv struct AppKitCanvasState {
   mut last_ops : Int32
   mut renders : Int32
   mut emit : ((@UiHostCore.HostEvent) -> Unit)?
+  mut resize_enabled : Bool
   /// `backend` prop (`"native"` | `"webgpu"`)
   mut backend : String
   /// `CAMetalLayer` sublayer used by an installed batch renderer
@@ -158,6 +159,7 @@ fn AppKitCanvasState::new(view : @AppKit.NSView) -> AppKitCanvasState {
     last_ops: 0,
     renders: 0,
     emit: None,
+    resize_enabled: false,
     backend: @UiGpu.default_gpu_backend(),
     metal_layer: None,
     batch_live: false,
@@ -542,6 +544,7 @@ pub fn register_canvas_view(
           }
           CustomProp(key, Str(s)) if key == @UiCanvas.CANVAS_DAMAGE_PROP =>
             st.damage = @UiCanvas.canvas_damage_decode(s)
+          CustomProp("resize_enabled", Bool(on)) => st.resize_enabled = on
           _ => ()
         }
       },
@@ -581,6 +584,7 @@ pub fn register_canvas_view(
             st.backend = @UiGpu.default_gpu_backend()
             st.dirty = true
           }
+          "resize_enabled" => st.resize_enabled = false
           _ => ()
         }
       },
@@ -590,6 +594,12 @@ pub fn register_canvas_view(
           st.layout_w = w
           st.layout_h = h
           st.dirty = true
+          if st.resize_enabled && w > 0.0 && h > 0.0 {
+            match st.emit {
+              Some(emit) => emit(Custom("resize", [Num(w), Num(h)]))
+              None => ()
+            }
+          }
         }
       },
       run_command=fn(id, name, arg) {

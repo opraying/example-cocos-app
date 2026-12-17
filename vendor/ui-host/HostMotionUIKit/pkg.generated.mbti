@@ -7,8 +7,9 @@ import {
   "opraying/motion/MotionCurve",
   "opraying/motion/MotionLower",
   "opraying/objc2/QuartzCore",
+  "opraying/ui-core/UiHostCore",
   "opraying/ui-host/HostUIKit",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
 }
 
 // Values
@@ -23,7 +24,7 @@ pub struct UIKitMotion {
   // private fields
 }
 pub fn UIKitMotion::attach(@HostUIKit.UIKitSurface, clock_origin? : Double) -> Self
-pub fn UIKitMotion::motion_ops(Self) -> @UiHostCore.HostMotionOps[Int32]
+pub fn UIKitMotion::motion_ops(Self) -> @HostDriverCore.HostMotionOps[Int32]
 pub fn UIKitMotion::new((Int32, @MotionLower.Channel) -> @QuartzCore.CALayer?, clock_origin? : Double) -> Self
 pub fn UIKitMotion::set_clock_origin(Self, Double?) -> Unit
 pub fn UIKitMotion::set_speed(Self, Double) -> Unit

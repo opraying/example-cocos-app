@@ -15,10 +15,11 @@ import {
   "opraying/objc2/WebKit",
   "opraying/taffy/Taffy",
   "opraying/tailwind/TailwindTokens",
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
-  "opraying/ui-host/UiHost",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
 }
 
 // Values
@@ -141,7 +142,7 @@ pub fn AppKitSurface::drag_testid(Self, String, (Double, Double), (Double, Doubl
 pub fn AppKitSurface::edit_testid(Self, String, String) -> Bool
 pub fn AppKitSurface::frame_by_testid(Self, String) -> @Taffy.Rect?
 pub fn AppKitSurface::has_custom_view(Self, String) -> Bool
-pub fn AppKitSurface::host_ops(Self) -> @UiHostCore.HostOps[Int32]
+pub fn AppKitSurface::host_ops(Self) -> @HostDriverCore.HostOps[Int32]
 pub fn AppKitSurface::is_dark_mode(Self) -> Bool
 pub fn AppKitSurface::is_headless(Self) -> Bool
 pub fn AppKitSurface::is_occluded(Self) -> Bool
@@ -162,7 +163,7 @@ pub fn AppKitSurface::send_mouse_testid(Self, String, WindowMouse, Double, Doubl
 pub fn AppKitSurface::send_to_back(Self, Int32) -> Unit
 pub fn AppKitSurface::send_wheel_testid(Self, String, Double, Double, Double, Double, mods? : @UiHostCore.InputModifiers) -> Bool
 pub fn AppKitSurface::set_appearance(Self, Bool?) -> Unit
-pub fn AppKitSurface::set_motion_ops(Self, @UiHostCore.HostMotionOps[Int32]?) -> Unit
+pub fn AppKitSurface::set_motion_ops(Self, @HostDriverCore.HostMotionOps[Int32]?) -> Unit
 pub fn AppKitSurface::set_num_testid(Self, String, Double) -> Bool
 pub fn AppKitSurface::set_share_handler(Self, ((String) -> Bool)?) -> Unit
 pub fn AppKitSurface::set_viewport_size(Self, Double, Double) -> Unit

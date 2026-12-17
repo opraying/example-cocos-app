@@ -1,0 +1,165 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Auth"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn base64url_encode(Bytes) -> String
+
+pub fn build_google_oauth_url(String, String, Array[String], PkcePair, String, nonce? : String?, hosted_domain? : String?) -> String
+
+pub fn pkce_s256_challenge(String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AppleCredentialState {
+  Authorized
+  Revoked
+  NotFound
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AppleSignInCredential {
+  user_id : String
+  email : String?
+  full_name : String?
+  identity_token : String
+  authorization_code : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AppleSignInRequest {
+  scopes : Array[String]
+  nonce : String?
+}
+
+pub struct AuthHost {
+  // private fields
+}
+pub fn AuthHost::apple_credential_state(Self, String, (AppleCredentialState) -> Unit) -> Unit
+pub fn AuthHost::authenticate_passkey(Self, PasskeyChallenge, (Result[PasskeyAssertion, String]) -> Unit) -> Unit
+pub fn AuthHost::create_passkey(Self, PasskeyChallenge, (Result[PasskeyAssertion, String]) -> Unit) -> Unit
+pub fn AuthHost::dispatch_op(Self, String, String) -> String
+pub fn AuthHost::is_supported(Self) -> Bool
+pub fn[D : AuthDriver] AuthHost::new(D) -> Self
+pub fn AuthHost::new_dyn(&AuthDriver) -> Self
+pub fn AuthHost::sign_in_google_device_code(Self, GoogleSignInRequest, (DeviceCodePrompt) -> Unit, (GoogleAuthResult) -> Unit) -> Unit
+pub fn AuthHost::sign_in_with_apple(Self, AppleSignInRequest, (Result[AppleSignInCredential, String]) -> Unit) -> Unit
+pub fn AuthHost::sign_in_with_google(Self, GoogleSignInRequest, (GoogleAuthResult) -> Unit) -> Unit
+pub fn AuthHost::sign_out_google(Self) -> Result[Unit, String]
+pub fn AuthHost::start_oauth_session(Self, OAuthSessionSpec, (Result[String, String]) -> Unit) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DeviceCodePrompt {
+  user_code : String
+  verification_uri : String
+  expires_in_sec : Int32
+  interval_sec : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GoogleAuthClients {
+  ios_client_id : String?
+  android_client_id : String?
+  web_client_id : String?
+  desktop_client_id : String?
+}
+pub fn GoogleAuthClients::has_any(Self) -> Bool
+pub fn GoogleAuthClients::new(ios_client_id? : String?, android_client_id? : String?, web_client_id? : String?, desktop_client_id? : String?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GoogleAuthResult {
+  SignedIn(GoogleUserCredential)
+  Cancelled
+  Unavailable(String)
+  Failed(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GoogleSignInRequest {
+  clients : GoogleAuthClients
+  scopes : Array[String]
+  nonce : String?
+  hosted_domain : String?
+}
+pub fn GoogleSignInRequest::new(GoogleAuthClients, scopes? : Array[String], nonce? : String?, hosted_domain? : String?) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GoogleUserCredential {
+  user_id : String
+  email : String
+  display_name : String?
+  avatar_url : String?
+  id_token : String
+  access_token : String?
+  server_auth_code : String?
+}
+
+pub struct MemoryAuthDriver {
+  // private fields
+}
+pub fn MemoryAuthDriver::google_sign_in_count(Self) -> Int32
+pub fn MemoryAuthDriver::google_sign_out_count(Self) -> Int32
+pub fn MemoryAuthDriver::is_google_signed_in(Self) -> Bool
+pub fn MemoryAuthDriver::last_google_sign_in_request(Self) -> GoogleSignInRequest?
+pub fn MemoryAuthDriver::last_oauth_session(Self) -> OAuthSessionSpec?
+pub fn MemoryAuthDriver::new(supported? : Bool, apple_user_id? : String, apple_email? : String?, apple_full_name? : String?) -> Self
+pub fn MemoryAuthDriver::oauth_session_count(Self) -> Int32
+pub fn MemoryAuthDriver::set_apple_credential_state(Self, String, AppleCredentialState) -> Unit
+pub fn MemoryAuthDriver::set_google_profile(Self, String, String, display_name? : String?, avatar_url? : String?) -> Unit
+pub fn MemoryAuthDriver::set_google_result_override(Self, GoogleAuthResult?) -> Unit
+pub fn MemoryAuthDriver::set_oauth_callback(Self, String?) -> Unit
+pub impl AuthDriver for MemoryAuthDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OAuthSessionSpec {
+  auth_url : String
+  callback_scheme : String
+  ephemeral : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PasskeyAssertion {
+  credential_id : String
+  rp_id : String
+  client_data_json : String
+  authenticator_data : Bytes
+  signature : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PasskeyChallenge {
+  rp_id : String
+  challenge_b64url : String
+  user_id : String?
+  user_name : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PkcePair {
+  verifier : String
+  challenge : String
+  challenge_method : String
+}
+pub fn PkcePair::from_entropy(Bytes) -> Self
+pub fn PkcePair::from_verifier(String) -> Self
+pub fn PkcePair::verify(Self, String) -> Bool
+
+// Type aliases
+
+// Traits
+pub(open) trait AuthDriver {
+  fn is_supported(Self) -> Bool
+  fn start_oauth_session(Self, OAuthSessionSpec, (Result[String, String]) -> Unit) -> Unit
+  fn sign_in_with_apple(Self, AppleSignInRequest, (Result[AppleSignInCredential, String]) -> Unit) -> Unit
+  fn apple_credential_state(Self, String, (AppleCredentialState) -> Unit) -> Unit
+  fn create_passkey(Self, PasskeyChallenge, (Result[PasskeyAssertion, String]) -> Unit) -> Unit
+  fn authenticate_passkey(Self, PasskeyChallenge, (Result[PasskeyAssertion, String]) -> Unit) -> Unit
+  fn sign_in_with_google(Self, GoogleSignInRequest, (GoogleAuthResult) -> Unit) -> Unit = _
+  fn sign_in_google_device_code(Self, GoogleSignInRequest, (DeviceCodePrompt) -> Unit, (GoogleAuthResult) -> Unit) -> Unit = _
+  fn sign_out_google(Self) -> Result[Unit, String] = _
+}

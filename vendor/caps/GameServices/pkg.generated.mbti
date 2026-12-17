@@ -1,0 +1,92 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/GameServices"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AchievementProgress {
+  id : String
+  percent : Double
+  unlocked : Bool
+}
+pub fn AchievementProgress::from_percent(String, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GamePlayer {
+  player_id : String
+  display_name : String
+  avatar_url : String?
+  authenticated : Bool
+}
+
+pub struct GameServicesHost(&GameServicesDriver)
+pub fn GameServicesHost::authenticate(Self) -> Result[GamePlayer, String]
+pub fn GameServicesHost::dispatch_op(Self, String) -> String
+pub fn GameServicesHost::is_available(Self) -> Bool
+pub fn GameServicesHost::load_scores(Self, String, scope? : LeaderboardScope, span? : LeaderboardTimeSpan, max? : Int32) -> Result[Array[LeaderboardEntry], String]
+pub fn[D : GameServicesDriver] GameServicesHost::new(D) -> Self
+pub fn GameServicesHost::new_dyn(&GameServicesDriver) -> Self
+pub fn GameServicesHost::report_achievement(Self, String, Double) -> Result[AchievementProgress, String]
+pub fn GameServicesHost::show_achievements_overlay(Self) -> Bool
+pub fn GameServicesHost::show_leaderboard_overlay(Self, String) -> Bool
+pub fn GameServicesHost::submit_score(Self, String, Int64) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LeaderboardEntry {
+  rank : Int32
+  player_id : String
+  display_name : String
+  score : Int64
+  formatted_score : String
+  timestamp_ms : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LeaderboardScope {
+  Global
+  Friends
+}
+pub fn LeaderboardScope::code(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LeaderboardTimeSpan {
+  Today
+  Week
+  AllTime
+}
+pub fn LeaderboardTimeSpan::code(Self) -> String
+
+pub struct MemoryGameServicesDriver {
+  // private fields
+}
+pub fn MemoryGameServicesDriver::achievement_percent(Self, String) -> Double?
+pub fn MemoryGameServicesDriver::achievements_overlay_count(Self) -> Int32
+pub fn MemoryGameServicesDriver::add_friend(Self, String) -> Unit
+pub fn MemoryGameServicesDriver::is_signed_in(Self) -> Bool
+pub fn MemoryGameServicesDriver::leaderboard_overlays(Self) -> Array[String]
+pub fn MemoryGameServicesDriver::new(available? : Bool, player_id? : String, display_name? : String, avatar_url? : String?, clock_ms? : Int64) -> Self
+pub fn MemoryGameServicesDriver::seed_score(Self, String, String, String, Int64, Int64) -> Unit
+pub fn MemoryGameServicesDriver::set_auth_error(Self, String?) -> Unit
+pub fn MemoryGameServicesDriver::set_available(Self, Bool) -> Unit
+pub fn MemoryGameServicesDriver::set_clock_ms(Self, Int64) -> Unit
+pub impl GameServicesDriver for MemoryGameServicesDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait GameServicesDriver {
+  fn is_available(Self) -> Bool = _
+  fn authenticate(Self) -> Result[GamePlayer, String] = _
+  fn report_achievement(Self, String, Double) -> Result[AchievementProgress, String] = _
+  fn submit_score(Self, String, Int64) -> Result[Unit, String] = _
+  fn load_scores(Self, String, LeaderboardScope, LeaderboardTimeSpan, Int32) -> Result[Array[LeaderboardEntry], String] = _
+  fn show_achievements_overlay(Self) -> Bool = _
+  fn show_leaderboard_overlay(Self, String) -> Bool = _
+}

@@ -1,0 +1,314 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Crypto"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+}
+
+// Values
+pub fn aes_gcm_decrypt_pure(Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+
+pub fn aes_gcm_decrypt_with_tag(Bytes, Bytes, Bytes, Bytes, tag_bits? : Int32) -> Bytes raise CryptoError
+
+pub fn aes_gcm_encrypt_pure(Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+
+pub fn aes_gcm_encrypt_with_tag(Bytes, Bytes, Bytes, Bytes, tag_bits? : Int32) -> Bytes raise CryptoError
+
+pub fn bridge_last_error() -> String
+
+pub fn bridge_last_meta_json() -> String
+
+pub fn bytes_concat(Bytes, Bytes) -> Bytes
+
+pub fn bytes_slice(Bytes, Int32, Int32) -> Bytes
+
+pub fn bytes_to_hex(Bytes) -> String
+
+pub fn constant_time_eq(Bytes, Bytes) -> Bool
+
+pub fn crypto_cap_mount(driver? : &CryptoDriver?, sha256? : ((Bytes) -> Bytes)?, random_bytes? : ((Int32) -> Result[Bytes, String])?) -> @CapMount.CapMount[CryptoCapHost]
+
+pub fn crypto_cap_table() -> @CapTable.CapTable[CryptoCapHost]
+
+pub fn crypto_dispatch(String, Bytes, Bytes) -> Bytes
+
+pub fn crypto_get_random_values(Int32) -> Bytes
+
+pub fn crypto_random_uuid() -> String
+
+pub fn crypto_reset_session(Int32, Int32) -> Unit
+
+pub fn ed25519_public_key_from_seed(Bytes) -> Bytes raise CryptoError
+
+pub fn ed25519_sign(Bytes, Bytes) -> Bytes raise CryptoError
+
+pub fn ed25519_unwrap_pkcs8(Bytes) -> Bytes raise CryptoError
+
+pub fn ed25519_unwrap_spki(Bytes) -> Bytes raise CryptoError
+
+pub fn ed25519_verify(Bytes, Bytes, Bytes) -> Bool
+
+pub fn ed25519_verify_or_raise(Bytes, Bytes, Bytes) -> Unit raise CryptoError
+
+pub fn ed25519_wrap_pkcs8(Bytes) -> Bytes raise CryptoError
+
+pub fn ed25519_wrap_spki(Bytes) -> Bytes raise CryptoError
+
+pub fn hash_bytes_alg(HashAlgorithm, Bytes) -> Bytes
+
+pub fn hex_to_bytes(String) -> Bytes raise CryptoError
+
+pub fn hkdf_bytes_alg(HashAlgorithm, Bytes, Bytes, Bytes, Int32) -> Bytes raise CryptoError
+
+pub fn hkdf_derive_bits(HashAlgorithm, Bytes, Bytes, Bytes, Int32) -> Bytes raise CryptoError
+
+pub fn hkdf_sha256_bytes(Bytes, Bytes, Bytes, Int32) -> Bytes raise CryptoError
+
+pub fn hmac_bytes_alg(HashAlgorithm, Bytes, Bytes) -> Bytes
+
+pub fn hmac_verify(HashAlgorithm, Bytes, Bytes, Bytes) -> Bool
+
+pub fn is_apple_commoncrypto_available() -> Bool
+
+pub fn parse_hash_alg_or_raise(String) -> HashAlgorithm raise CryptoError
+
+pub fn parse_hash_algorithm(String) -> HashAlgorithm?
+
+pub fn pbkdf2_derive_bits(HashAlgorithm, Bytes, Bytes, Int32, Int32) -> Bytes raise CryptoError
+
+pub fn pbkdf2_hmac_bytes_alg(HashAlgorithm, Bytes, Bytes, Int32, Int32) -> Bytes raise CryptoError
+
+pub fn pbkdf2_hmac_sha256_bytes(Bytes, Bytes, Int32, Int32) -> Bytes raise CryptoError
+
+pub fn platform_tls_crypto_mappings() -> Array[PlatformTlsCryptoMapping]
+
+pub fn sha1_bytes(Bytes) -> Bytes
+
+pub fn sha256_bytes(Bytes) -> Bytes
+
+pub fn sha384_bytes(Bytes) -> Bytes
+
+pub fn sha512_bytes(Bytes) -> Bytes
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror CryptoError {
+  UnsupportedAlgorithm(String)
+  InvalidKeyLength
+  InvalidIvLength
+  AuthenticationFailed
+  InvalidParameter(String)
+  InternalError(String)
+  NotSupported(String)
+  DataError(String)
+  OperationError(String)
+  InvalidAccessError(String)
+  QuotaExceededError(String)
+  InvalidJson(String)
+}
+pub impl Show for CryptoError
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror TlsError {
+  InvalidConfig(String)
+  HandshakeFailed(String)
+  CertificateRejected(String)
+  PinMismatch(String)
+  IoFailed(String)
+  Closed(String)
+}
+
+// Types and methods
+pub(all) struct AppleCommonCrypto {
+  fallback : PureMoonBitCrypto
+}
+pub fn AppleCommonCrypto::aes_gcm_decrypt(Self, Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+pub fn AppleCommonCrypto::aes_gcm_encrypt(Self, Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+pub fn AppleCommonCrypto::digest(Self, HashAlgorithm, Bytes) -> Bytes raise CryptoError
+pub fn AppleCommonCrypto::hkdf(Self, HashAlgorithm, Bytes, Bytes, Bytes, Int32) -> Bytes raise CryptoError
+pub fn AppleCommonCrypto::hmac(Self, HashAlgorithm, Bytes, Bytes) -> Bytes raise CryptoError
+pub fn AppleCommonCrypto::new() -> Self
+pub fn AppleCommonCrypto::pbkdf2(Self, HashAlgorithm, Bytes, Bytes, Int32, Int32) -> Bytes raise CryptoError
+pub fn AppleCommonCrypto::random_bytes(Self, Int32) -> Bytes raise CryptoError
+pub impl SubtleCryptoDriver for AppleCommonCrypto
+
+pub struct CryptoCapHost {
+  // private fields
+}
+pub fn CryptoCapHost::dispatch(Self, String, Bytes, Bytes) -> Result[Bytes, String]
+pub fn CryptoCapHost::get_random_values(Self, Int32) -> Result[Bytes, String]
+pub fn CryptoCapHost::last_error(Self) -> String
+pub fn CryptoCapHost::last_meta_json(Self) -> String
+pub fn CryptoCapHost::new(driver? : &CryptoDriver?, sha256? : ((Bytes) -> Bytes)?, random_bytes? : ((Int32) -> Result[Bytes, String])?) -> Self
+pub fn CryptoCapHost::random_bytes(Self, Int32) -> Result[Bytes, String]
+pub fn CryptoCapHost::random_uuid(Self) -> Result[String, String]
+pub fn CryptoCapHost::reset_session(Self) -> Unit
+pub fn CryptoCapHost::session(Self) -> CryptoSession
+pub fn CryptoCapHost::sha256_hex(Self, Bytes) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CryptoKeyAlg {
+  Hmac(HashAlgorithm)
+  AesGcm(Int32)
+  Hkdf
+  Pbkdf2
+  Ed25519
+}
+pub fn CryptoKeyAlg::equal(Self, Self) -> Bool
+pub fn CryptoKeyAlg::not_equal(Self, Self) -> Bool
+pub fn CryptoKeyAlg::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CryptoKeyType {
+  Secret
+  Public
+  Private
+}
+pub fn CryptoKeyType::equal(Self, Self) -> Bool
+pub fn CryptoKeyType::not_equal(Self, Self) -> Bool
+pub fn CryptoKeyType::to_repr(Self) -> @debug.Repr
+
+pub struct CryptoSession {
+  // private fields
+}
+pub fn CryptoSession::clear_keys(Self) -> Unit
+pub fn CryptoSession::dispatch(Self, String, Bytes, Bytes) -> (String, Bytes) raise CryptoError
+pub fn CryptoSession::get_random_values(Self, Int32) -> Bytes raise CryptoError
+pub fn CryptoSession::key_count(Self) -> Int32
+pub fn[D : CryptoDriver] CryptoSession::new(D) -> Self
+pub fn CryptoSession::new_dyn(&CryptoDriver) -> Self
+pub fn CryptoSession::new_memory(seed? : UInt64) -> Self
+pub fn CryptoSession::random_uuid(Self) -> String raise CryptoError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HashAlgorithm {
+  Sha1
+  Sha256
+  Sha384
+  Sha512
+}
+pub fn HashAlgorithm::block_len(Self) -> Int32
+pub fn HashAlgorithm::digest_len(Self) -> Int32
+pub fn HashAlgorithm::name(Self) -> String
+
+pub(all) struct LoopbackTlsDriver {
+  server_spki_pin : String
+  supported_alpn : Array[String]
+}
+pub fn LoopbackTlsDriver::backend_name(Self) -> String
+pub fn LoopbackTlsDriver::connect(Self, TlsClientConfig) -> &TlsSession raise TlsError
+pub fn LoopbackTlsDriver::new(String, supported_alpn? : Array[String]) -> Self
+pub impl TlsDriver for LoopbackTlsDriver
+
+pub struct LoopbackTlsSession {
+  host : String
+  alpn : String?
+  mut cur_state : TlsStreamState
+  inbox : Array[Byte]
+}
+pub fn LoopbackTlsSession::close(Self) -> Unit
+pub fn LoopbackTlsSession::negotiated_alpn(Self) -> String?
+pub fn LoopbackTlsSession::peer_host(Self) -> String
+pub fn LoopbackTlsSession::read(Self, Int32) -> Bytes raise TlsError
+pub fn LoopbackTlsSession::shutdown(Self) -> Unit raise TlsError
+pub fn LoopbackTlsSession::state(Self) -> TlsStreamState
+pub fn LoopbackTlsSession::tls_version(Self) -> TlsVersion
+pub fn LoopbackTlsSession::write(Self, Bytes) -> Int32 raise TlsError
+pub impl TlsSession for LoopbackTlsSession
+
+pub struct MemoryCryptoDriver {
+  // private fields
+}
+pub fn MemoryCryptoDriver::fill_random(Self, Int32) -> Bytes raise CryptoError
+pub fn MemoryCryptoDriver::new(seed? : UInt64) -> Self
+pub impl CryptoDriver for MemoryCryptoDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlatformTlsCryptoMapping {
+  target : String
+  crypto_owner : String
+  tls_owner : String
+  retires_openssl_dlopen : Bool
+  retires_private_cc_gcm_spi : Bool
+  sdk_gap : String
+}
+
+pub(all) struct PureMoonBitCrypto {
+  mut rng_counter : UInt64
+}
+pub fn PureMoonBitCrypto::aes_gcm_decrypt(Self, Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+pub fn PureMoonBitCrypto::aes_gcm_encrypt(Self, Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+pub fn PureMoonBitCrypto::digest(Self, HashAlgorithm, Bytes) -> Bytes raise CryptoError
+pub fn PureMoonBitCrypto::hkdf(Self, HashAlgorithm, Bytes, Bytes, Bytes, Int32) -> Bytes raise CryptoError
+pub fn PureMoonBitCrypto::hmac(Self, HashAlgorithm, Bytes, Bytes) -> Bytes raise CryptoError
+pub fn PureMoonBitCrypto::new() -> Self
+pub fn PureMoonBitCrypto::pbkdf2(Self, HashAlgorithm, Bytes, Bytes, Int32, Int32) -> Bytes raise CryptoError
+pub fn PureMoonBitCrypto::random_bytes(Self, Int32) -> Bytes raise CryptoError
+pub impl SubtleCryptoDriver for PureMoonBitCrypto
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TlsClientConfig {
+  host : String
+  port : Int32
+  alpn_protocols : Array[String]
+  min_version : TlsVersion
+  trust_policy : TlsTrustPolicy
+  timeout_ms : Int32
+}
+pub fn TlsClientConfig::default(String, Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TlsStreamState {
+  Handshaking
+  Open
+  Shutdown
+  Closed
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TlsTrustPolicy {
+  SystemRoots
+  CustomCaPem(String)
+  Sha256SpkiPins(Array[String])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TlsVersion {
+  Tls12
+  Tls13
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait CryptoDriver {
+  fn fill_random(Self, Int32) -> Bytes raise CryptoError
+}
+
+pub(open) trait SubtleCryptoDriver {
+  fn digest(Self, HashAlgorithm, Bytes) -> Bytes raise CryptoError
+  fn hmac(Self, HashAlgorithm, Bytes, Bytes) -> Bytes raise CryptoError
+  fn aes_gcm_encrypt(Self, Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+  fn aes_gcm_decrypt(Self, Bytes, Bytes, Bytes, Bytes) -> Bytes raise CryptoError
+  fn hkdf(Self, HashAlgorithm, Bytes, Bytes, Bytes, Int32) -> Bytes raise CryptoError
+  fn pbkdf2(Self, HashAlgorithm, Bytes, Bytes, Int32, Int32) -> Bytes raise CryptoError
+  fn random_bytes(Self, Int32) -> Bytes raise CryptoError
+}
+
+pub(open) trait TlsDriver {
+  fn backend_name(Self) -> String
+  fn connect(Self, TlsClientConfig) -> &TlsSession raise TlsError
+}
+
+pub(open) trait TlsSession {
+  fn peer_host(Self) -> String
+  fn negotiated_alpn(Self) -> String?
+  fn tls_version(Self) -> TlsVersion
+  fn state(Self) -> TlsStreamState
+  fn write(Self, Bytes) -> Int32 raise TlsError
+  fn read(Self, Int32) -> Bytes raise TlsError
+  fn shutdown(Self) -> Unit raise TlsError
+  fn close(Self) -> Unit
+}

@@ -6,13 +6,14 @@ import {
   "opraying/motion/MotionCurve",
   "opraying/motion/MotionUi",
   "opraying/taffy/Taffy",
-  "opraying/ui-host/UiHostCore",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
 }
 
 // Values
 pub fn curve_of_transition(@UiHostCore.AnimTransition) -> @MotionCurve.Curve
 
-pub fn[S : @UiHostCore.PresentationHost] presentation_target(S) -> PresentationTarget
+pub fn[S : @HostDriverCore.PresentationHost] presentation_target(S) -> PresentationTarget
 
 // Errors
 
@@ -23,9 +24,9 @@ pub struct PresentationMotion {
 }
 pub fn PresentationMotion::active_keyframe_animation(Self, Int32) -> String?
 pub fn PresentationMotion::advance(Self, Double) -> Bool
-pub fn[S : @UiHostCore.PresentationHost] PresentationMotion::attach(S) -> Self
+pub fn[S : @HostDriverCore.PresentationHost] PresentationMotion::attach(S) -> Self
 pub fn PresentationMotion::has_active(Self) -> Bool
-pub fn PresentationMotion::motion_ops(Self) -> @UiHostCore.HostMotionOps[Int32]
+pub fn PresentationMotion::motion_ops(Self) -> @HostDriverCore.HostMotionOps[Int32]
 pub fn PresentationMotion::new(PresentationTarget) -> Self
 pub fn PresentationMotion::set_speed(Self, Double) -> Unit
 pub fn PresentationMotion::speed(Self) -> Double
@@ -64,7 +65,7 @@ pub fn SamplerMotion::active_keyframe_animation(Self, Int32) -> String?
 pub fn SamplerMotion::advance_to(Self, Double) -> Array[@MotionUi.SampledUpdate]
 pub fn SamplerMotion::clock(Self) -> Double
 pub fn SamplerMotion::has_active(Self) -> Bool
-pub fn SamplerMotion::motion_ops(Self) -> @UiHostCore.HostMotionOps[Int32]
+pub fn SamplerMotion::motion_ops(Self) -> @HostDriverCore.HostMotionOps[Int32]
 pub fn SamplerMotion::new(resolve_size? : (Int32) -> (Double, Double), resolve_frame? : (Int32) -> @Taffy.Rect?, on_retire_start? : (Int32) -> Unit) -> Self
 pub fn SamplerMotion::playback_rate(Self) -> Double
 pub fn SamplerMotion::set_playback_rate(Self, Double) -> Unit

@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Haptics"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum HapticStyle {
+  Light
+  Medium
+  Heavy
+  Selection
+  Success
+  Warning
+  Error
+}
+
+pub struct HapticsHost(&HapticsDriver)
+pub fn HapticsHost::impact(Self, HapticStyle) -> Bool
+pub fn HapticsHost::is_supported(Self) -> Bool
+pub fn[D : HapticsDriver] HapticsHost::new(D) -> Self
+pub fn HapticsHost::new_dyn(&HapticsDriver) -> Self
+pub fn HapticsHost::selection(Self) -> Bool
+
+pub struct MemoryHapticsDriver {
+  // private fields
+}
+pub fn MemoryHapticsDriver::new(supported? : Bool) -> Self
+pub fn MemoryHapticsDriver::recorded(Self) -> Array[HapticStyle]
+pub impl HapticsDriver for MemoryHapticsDriver
+
+pub struct NoopHapticsDriver(Unit)
+pub fn NoopHapticsDriver::new() -> Self
+pub impl HapticsDriver for NoopHapticsDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait HapticsDriver {
+  fn is_supported(Self) -> Bool
+  fn trigger(Self, HapticStyle) -> Bool
+}

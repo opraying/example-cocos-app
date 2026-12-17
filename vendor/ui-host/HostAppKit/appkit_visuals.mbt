@@ -2073,8 +2073,15 @@ fn AppKitSurface::apply_visuals_on_node(
           if appkit_node_is_label(node) {
             appkit_label_set_alignment(node, align)
           } else {
+            node.label_align = align
             match node.field {
-              Some(tf) => tf.as_nscontrol().set_alignment(align)
+              Some(tf) => {
+                tf.as_nscontrol().set_alignment(align)
+                if !node.placeholder_text.is_empty() &&
+                  (node.kind == TextField || node.kind == SearchField) {
+                  sync_field_placeholder(node)
+                }
+              }
               None => ()
             }
           }
@@ -2257,10 +2264,22 @@ fn AppKitSurface::apply_visuals_on_node(
                   _ => ()
                 }
                 btn.as_nscontrol().set_font(Some(sys_font))
+                let is_glass_bezel = match sys.kind {
+                  Button(Glass) if node.kind != Checkbox &&
+                    node.kind != RowButton => true
+                  _ => false
+                }
                 match sys.text_color {
                   Some(tc) =>
                     btn.set_content_tint_color(Some(rgba_to_nscolor(tc)))
-                  None => btn.set_content_tint_color(None)
+                  None =>
+                    if is_glass_bezel {
+                      btn.set_content_tint_color(
+                        Some(@AppKit.NSColor::label_color()),
+                      )
+                    } else {
+                      btn.set_content_tint_color(None)
+                    }
                 }
               }
               None => ()

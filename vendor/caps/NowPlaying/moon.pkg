@@ -1,0 +1,5 @@
+import {
+  "opraying/caps/NowPlaying" @now_playing,
+} for "test"
+
+supported_targets = "native+js"

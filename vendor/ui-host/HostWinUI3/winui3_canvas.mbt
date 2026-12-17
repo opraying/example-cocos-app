@@ -33,6 +33,7 @@ priv struct WinUI3CanvasState {
   mut renders : Int32
   mut last_ms : Double
   mut emit : ((@UiHostCore.HostEvent) -> Unit)?
+  mut resize_enabled : Bool
 }
 
 ///|
@@ -341,6 +342,7 @@ fn WinUI3Surface::make_winui3_canvas_spec(
         renders: 0,
         last_ms: 0.0,
         emit: None,
+        resize_enabled: false,
       }
       id
     },
@@ -389,6 +391,10 @@ fn WinUI3Surface::make_winui3_canvas_spec(
         }
         CustomProp("backend", Str(s)) =>
           st.backend = @UiGpu.normalize_gpu_backend(s)
+        CustomProp("resize_enabled", Bool(on)) => {
+          st.resize_enabled = on
+          return
+        }
         _ => return
       }
       self.invalidate_d2d_canvas(st)
@@ -409,6 +415,10 @@ fn WinUI3Surface::make_winui3_canvas_spec(
         "width" => st.prop_w = 0.0
         "height" => st.prop_h = 0.0
         "backend" => st.backend = @UiGpu.default_gpu_backend()
+        "resize_enabled" => {
+          st.resize_enabled = false
+          return
+        }
         _ => return
       }
       self.invalidate_d2d_canvas(st)
@@ -422,6 +432,12 @@ fn WinUI3Surface::make_winui3_canvas_spec(
         st.layout_w = w
         st.layout_h = h
         self.invalidate_d2d_canvas(st)
+        if st.resize_enabled && w > 0.0 && h > 0.0 {
+          match st.emit {
+            Some(emit) => emit(Custom("resize", [Num(w), Num(h)]))
+            None => ()
+          }
+        }
       }
     },
     run_command=fn(id, name, arg) {

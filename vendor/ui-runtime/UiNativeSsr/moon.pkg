@@ -1,0 +1,22 @@
+// Portable SSR package (`opraying/ui-native/UiNativeSsr`, `native+js`, zero JS runtime imports).
+import {
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui/Ui",
+  "opraying/ui/UiHtml",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostSsr",
+  "opraying/ui-runtime/UiNativeReconciler",
+}
+
+import {
+  "moonbitlang/core/async",
+  "opraying/ui-runtime/UiNative",
+} for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)
+
+supported_targets = "native+js"

@@ -7,12 +7,15 @@ priv struct FakeSurface {
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn model_frame_of(_, _id) {
+impl @HostDriverCore.PresentationHost for FakeSurface with fn model_frame_of(
+  _,
+  _id,
+) {
   Some((0.0, 0.0, 40.0, 20.0))
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_opacity(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn set_presentation_opacity(
   self,
   id,
   v,
@@ -21,7 +24,7 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_opaci
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_transform(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn set_presentation_transform(
   _,
   _,
   _,
@@ -30,7 +33,7 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_trans
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_size(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn set_presentation_size(
   _,
   _,
   _,
@@ -39,7 +42,7 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_size(
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_paint_parts(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn set_presentation_paint_parts(
   self,
   id,
   bg,
@@ -51,7 +54,7 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_paint
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn reset_presentation_paint(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn reset_presentation_paint(
   _,
   _,
 ) {
@@ -59,7 +62,7 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn reset_presentation_pai
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_interactive(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn set_presentation_interactive(
   _,
   _,
   _,
@@ -68,7 +71,7 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn set_presentation_inter
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn request_frame(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn request_frame(
   self,
   cb,
 ) {
@@ -76,12 +79,12 @@ impl @UiHostCore.PresentationHost for FakeSurface with fn request_frame(
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn reduce_motion(_) {
+impl @HostDriverCore.PresentationHost for FakeSurface with fn reduce_motion(_) {
   false
 }
 
 ///|
-impl @UiHostCore.PresentationHost for FakeSurface with fn set_motion_ops(
+impl @HostDriverCore.PresentationHost for FakeSurface with fn set_motion_ops(
   self,
   ops,
 ) {

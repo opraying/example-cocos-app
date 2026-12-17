@@ -1,0 +1,11 @@
+import {
+  "opraying/caps/Crypto" @crypto,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}
+
+import {
+  "opraying/caps/Auth" @auth,
+} for "test"
+
+supported_targets = "native+js"

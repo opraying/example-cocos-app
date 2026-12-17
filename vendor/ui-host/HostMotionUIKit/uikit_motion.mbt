@@ -1,6 +1,6 @@
 ///|
 /// UIKit (iOS / iPadOS / visionOS) UI Motion compositor bridge (`UIKitMotion`)
-/// implementing `@UiHostCore.HostMotionOps[Int32]` over `@MotionCa.CABackend`
+/// implementing `@HostDriverCore.HostMotionOps[Int32]` over `@MotionCa.CABackend`
 /// with `centered_anchor = true` matching UIKit's default `anchorPoint = (0.5, 0.5)`.
 ///
 /// Mount via `@HostUIKit.mount_window(window, app, props, setup=fn(s) {
@@ -399,11 +399,11 @@ fn upgrade_residual_if_non_additive_active(
 }
 
 ///|
-/// Build the `@UiHostCore.HostMotionOps[Int32]` vtable backed by `self`.
+/// Build the `@HostDriverCore.HostMotionOps[Int32]` vtable backed by `self`.
 pub fn UIKitMotion::motion_ops(
   self : UIKitMotion,
-) -> @UiHostCore.HostMotionOps[Int32] {
-  @UiHostCore.HostMotionOps::make(
+) -> @HostDriverCore.HostMotionOps[Int32] {
+  @HostDriverCore.HostMotionOps::make(
     animate_frame=fn(node_id, from_rect, to_rect, tr) {
       let curve = curve_of_transition(tr)
       if curve.is_instant() {

@@ -1,0 +1,44 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/UiNativeSsr"
+
+import {
+  "moonbitlang/core/json",
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostSsr",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub async fn[Props, Model, Msg] render_to_html(@Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, url? : String, design? : @TailwindTokens.DesignSystemSpec, dark? : Bool, device_hub? : @UiHostCore.HostDeviceHub, head? : ArrayView[@Ui.HeadEntry], include_root? : Bool, include_base_css? : Bool, include_theme_vars? : Bool, viewport_mode? : @UiHostCore.WebViewportMode, collect_css? : Bool, sheet? : @Tailwind.TailwindSheet, budget_ms? : Int32, setup_surface? : (@HostSsr.SsrSurface) -> Unit, setup_session? : (@UiHost.UiHostSession[Int32]) -> Unit) -> NativeSsrResult[Model]
+
+pub fn[Props, Model, Msg] render_to_html_sync(@Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, url? : String, design? : @TailwindTokens.DesignSystemSpec, dark? : Bool, device_hub? : @UiHostCore.HostDeviceHub, head? : ArrayView[@Ui.HeadEntry], include_root? : Bool, include_base_css? : Bool, include_theme_vars? : Bool, viewport_mode? : @UiHostCore.WebViewportMode, collect_css? : Bool, sheet? : @Tailwind.TailwindSheet, setup_surface? : (@HostSsr.SsrSurface) -> Unit, setup_session? : (@UiHost.UiHostSession[Int32]) -> Unit) -> NativeSsrResult[Model]
+
+pub fn ssr_base_theme_css(viewport_mode? : @UiHostCore.WebViewportMode) -> String
+
+pub fn ssr_base_theme_css_with_options(@UiHostCore.WebBaseCssOptions) -> String
+
+// Errors
+
+// Types and methods
+pub struct NativeSsrResult[Model] {
+  html : String
+  css : String
+  head_html : String
+  html_attrs : String
+  body_attrs : String
+  model : Model
+  state_json : @json.Json
+  failures : Array[(String, String, String)]
+  timed_out : Bool
+}
+pub fn[Model] NativeSsrResult::document_html(Self[Model], root_id? : String, state_script_id? : String, style_id? : String, client_script_src? : String, include_base_viewport? : Bool, include_style? : Bool) -> String
+
+// Type aliases
+pub using @UiHostCore {type WebBaseCssOptions}
+
+pub using @UiHostCore {type WebViewportMode}
+
+// Traits

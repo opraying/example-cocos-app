@@ -1,0 +1,16 @@
+// Pure-MoonBit FIPS/NIST/RFC SubtleCrypto + TlsDriver contracts,
+// ZERO native C stubs (`cc_probe.c` retired in Slice O).
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "opraying/host-value/HostValue",
+  "opraying/caps/CapTable" @cap_table,
+  "opraying/caps/CapMount" @cap_mount,
+}
+
+import {
+  "opraying/caps/Crypto" @crypto,
+} for "test"
+
+supported_targets = "native+js"

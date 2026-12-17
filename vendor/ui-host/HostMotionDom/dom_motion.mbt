@@ -1,6 +1,6 @@
 ///|
 /// Browser DOM UI Motion compositor bridge (`DomMotion`) implementing
-/// `@UiHostCore.HostMotionOps[Int32]` over `@MotionWaapi.WaapiBackend`
+/// `@HostDriverCore.HostMotionOps[Int32]` over `@MotionWaapi.WaapiBackend`
 /// (`opraying/ui-native/UiMotionDom`, `js` target, zero raw `extern "js"`).
 ///
 /// Mount via `@HostDom.mount(doc, container, app, props, setup=fn(s) {
@@ -154,11 +154,11 @@ pub fn DomMotion::stats(self : DomMotion) -> DomMotionStats {
 }
 
 ///|
-/// Build the `@UiHostCore.HostMotionOps[Int32]` vtable backed by `self`.
+/// Build the `@HostDriverCore.HostMotionOps[Int32]` vtable backed by `self`.
 pub fn DomMotion::motion_ops(
   self : DomMotion,
-) -> @UiHostCore.HostMotionOps[Int32] {
-  @UiHostCore.HostMotionOps::make(
+) -> @HostDriverCore.HostMotionOps[Int32] {
+  @HostDriverCore.HostMotionOps::make(
     animate_frame=fn(node_id, from_rect, to_rect, tr) {
       let curve = curve_of_transition(tr)
       if curve.is_instant() {

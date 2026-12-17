@@ -1,0 +1,101 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Location"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn haversine_distance_m(Double, Double, Double, Double) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Coordinates {
+  lat : Double
+  lon : Double
+  altitude : Double
+  accuracy_m : Double
+  speed_mps : Double
+  heading_deg : Double
+  timestamp_ms : Int64
+}
+pub fn Coordinates::new(Double, Double, altitude? : Double, accuracy_m? : Double, speed_mps? : Double, heading_deg? : Double, timestamp_ms? : Int64) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GeofenceEvent {
+  Entered(String)
+  Exited(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GeofenceRegion {
+  id : String
+  lat : Double
+  lon : Double
+  radius_m : Double
+}
+
+pub struct LocationHost {
+  // private fields
+}
+pub fn LocationHost::add_geofence(Self, GeofenceRegion) -> Bool
+pub fn LocationHost::is_supported(Self) -> Bool
+pub fn LocationHost::locate(Self, LocationRequest, (Result[Coordinates, String]) -> Unit) -> Unit
+pub fn[D : LocationDriver] LocationHost::new(D) -> Self
+pub fn LocationHost::new_dyn(&LocationDriver) -> Self
+pub fn LocationHost::on_geofence(Self, (GeofenceEvent) -> Unit) -> Unit
+pub fn LocationHost::remove_geofence(Self, String) -> Bool
+pub fn LocationHost::reverse_geocode(Self, Double, Double, (Result[ReverseGeocode, String]) -> Unit) -> Unit
+pub fn LocationHost::start_watch(Self, LocationRequest, (Coordinates) -> Unit) -> Int32
+pub fn LocationHost::stop_watch(Self, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LocationPrecision {
+  Approximate
+  Precise
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LocationRequest {
+  precision : LocationPrecision
+  background : Bool
+  distance_filter_m : Double
+}
+pub fn LocationRequest::new(precision? : LocationPrecision, background? : Bool, distance_filter_m? : Double) -> Self
+
+pub struct MemoryLocationDriver {
+  // private fields
+}
+pub fn MemoryLocationDriver::active_watch_count(Self) -> Int32
+pub fn MemoryLocationDriver::current_location(Self) -> Coordinates?
+pub fn MemoryLocationDriver::geofence_count(Self) -> Int32
+pub fn MemoryLocationDriver::new(supported? : Bool, initial? : Coordinates?) -> Self
+pub fn MemoryLocationDriver::push_location(Self, Coordinates) -> Unit
+pub fn MemoryLocationDriver::register_geocode(Self, Double, Double, ReverseGeocode, max_distance_m? : Double) -> Unit
+pub fn MemoryLocationDriver::set_default_geocode(Self, ReverseGeocode?) -> Unit
+pub impl LocationDriver for MemoryLocationDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReverseGeocode {
+  name : String
+  locality : String
+  region : String
+  country : String
+  postal_code : String
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait LocationDriver {
+  fn is_supported(Self) -> Bool
+  fn locate(Self, LocationRequest, (Result[Coordinates, String]) -> Unit) -> Unit
+  fn start_watch(Self, LocationRequest, (Coordinates) -> Unit) -> Int32
+  fn stop_watch(Self, Int32) -> Unit
+  fn add_geofence(Self, GeofenceRegion) -> Bool
+  fn remove_geofence(Self, String) -> Bool
+  fn on_geofence(Self, (GeofenceEvent) -> Unit) -> Unit
+  fn reverse_geocode(Self, Double, Double, (Result[ReverseGeocode, String]) -> Unit) -> Unit
+}

@@ -1,0 +1,42 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/CapError"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror CapError {
+  Unsupported(String)
+  PermissionDenied(String)
+  Cancelled(String)
+  InvalidArgument(String)
+  QuotaExceeded(String)
+  NotFound(String)
+  Timeout(String)
+  Io(String)
+}
+pub fn CapError::code(Self) -> String
+pub fn CapError::domain(Self) -> String
+pub fn CapError::is_cancelled(Self) -> Bool
+pub fn CapError::is_permission_denied(Self) -> Bool
+pub fn CapError::is_timeout(Self) -> Bool
+pub fn CapError::is_unavailable(Self) -> Bool
+pub fn CapError::message(Self) -> String
+pub fn CapError::to_string(Self) -> String
+pub impl Show for CapError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum PermissionPolicy {
+  CheckOnly
+  PromptIfNeeded
+  PromptOrGuide
+}
+
+// Type aliases
+
+// Traits

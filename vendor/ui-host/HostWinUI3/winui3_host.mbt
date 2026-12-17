@@ -1626,11 +1626,11 @@ pub let surface_slot : @UiHostCore.SurfaceSlot[WinUI3Surface] = @UiHostCore.Surf
 )
 
 ///|
-/// Build a `@UiHostCore.HostOps[Int32]` table backed by this WinUI 3 surface.
+/// Build a `@HostDriverCore.HostOps[Int32]` table backed by this WinUI 3 surface.
 pub fn WinUI3Surface::host_ops(
   self : WinUI3Surface,
-) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(p, c, a) { self.insert_before(p, c, a) },

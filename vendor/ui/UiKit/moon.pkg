@@ -1,0 +1,6 @@
+import {
+  "opraying/ui/Ui",
+  "opraying/ui/UiHtml",
+}
+
+supported_targets = "native+js"

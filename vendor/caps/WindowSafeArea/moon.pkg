@@ -1,0 +1,9 @@
+// Portable safe-area insets and class padding. js and native.
+// No @js, no undefined, no extern. Guest façade is guest-core.
+import {
+  "moonbitlang/core/string",
+}
+
+supported_targets = "native+js"
+
+warnings = "-implicit_impl_as_method"

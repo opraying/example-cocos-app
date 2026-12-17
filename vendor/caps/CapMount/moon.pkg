@@ -1,0 +1,13 @@
+// Engine-neutral capability mount: a CapTable plus the host lifecycle
+// (lazy creation, per-frame pump, events, reload policy, teardown).
+import {
+  "opraying/caps/CapTable",
+  "opraying/host-value/HostValue",
+}
+
+import {
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+} for "test"
+
+supported_targets = "native+js"

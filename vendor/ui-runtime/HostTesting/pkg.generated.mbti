@@ -1,0 +1,380 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/HostTesting"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/fabric/FabricStyle",
+  "opraying/taffy/Taffy",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
+}
+
+// Values
+pub fn[Node] assert_layout_cache_parity(@UiHost.UiHostSession[Node], tolerance? : Double) -> Unit raise Failure
+
+pub fn[Node] assert_quiet_at_rest(@UiHost.UiHostSession[Node], frames? : Int32, dt_ms? : Double) -> Unit raise Failure
+
+pub fn[Node] assert_ui_craft(@UiHost.UiHostSession[Node], include_layout_audit? : Bool, check_layout_parity? : Bool, parity_tolerance? : Double) -> UiCraftAuditReport raise Failure
+
+pub fn[Node] contrast_faults(@UiHost.UiHostSession[Node], min_ratio? : Double) -> Array[ContrastFault]
+
+pub fn count_non_uniform_rgba(Bytes, Int32, Int32) -> Int32
+
+pub fn diff_rgba_frames(Bytes, Bytes, Int32, Int32) -> RgbaDiffSummary
+
+pub fn diff_rgba_frames_resized(Bytes, Int32, Int32, Bytes, Int32, Int32) -> RgbaDiffSummary
+
+pub fn[Node] focus_visible_faults(@UiHost.UiHostSession[Node], min_visible_px? : Double) -> Array[UiCraftFault]
+
+pub fn[Node] layout_cache_parity_diffs(@UiHost.UiHostSession[Node], tolerance? : Double) -> Array[LayoutCacheDiff]
+
+pub fn[Node] light_audit(@UiHost.UiHostSession[Node], include_layout_audit? : Bool) -> UiCraftAuditReport
+
+pub let mock_surface_slot : @UiHostCore.SurfaceSlot[MockNativeHost]
+
+pub fn register_canvas_view(MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_default_plugins(MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_gpu_view(MockNativeHost, @UiHost.UiHostSession[Int32], on_surface_ready? : (MockGpuSurfaceEvent) -> Unit, on_surface_resize? : (MockGpuSurfaceEvent) -> Unit, on_surface_destroy? : (Int32, Int32) -> Unit) -> Unit
+
+pub fn register_switch_view(MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_video_view(MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn register_webview_view(MockNativeHost, @UiHost.UiHostSession[Int32]) -> Unit
+
+pub fn[Node] scroll_faults(@UiHost.UiHostSession[Node]) -> Array[UiCraftFault]
+
+pub let surface_slot : @UiHostCore.SurfaceSlot[MockNativeHost]
+
+pub fn[Node] unasked_frame_faults(@UiHost.UiHostSession[Node], frames? : Int32, dt_ms? : Double) -> Array[UiCraftFault]
+
+pub fn[Node] unnamed_press_faults(@UiHost.UiHostSession[Node]) -> Array[UiCraftFault]
+
+pub fn[Node] unseen_press_faults(@UiHost.UiHostSession[Node], min_visible_px? : Double) -> Array[UiCraftFault]
+
+pub fn wcag_contrast_ratio(@TailwindTokens.RgbaColor, @TailwindTokens.RgbaColor) -> Double
+
+pub fn wcag_relative_luminance(@TailwindTokens.RgbaColor) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ContrastFault {
+  node_id : Int32
+  label : String
+  testid : String
+  x : Double
+  y : Double
+  fg : @TailwindTokens.RgbaColor
+  bg : @TailwindTokens.RgbaColor
+  ratio : Double
+}
+pub impl Show for ContrastFault
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FilmFrameReport {
+  index : Int32
+  label : String
+  time_ms : Double
+  width : Double
+  height : Double
+  node_count : Int32
+  audit_faults : Int32
+  scroll_faults : Int32
+  unseen_press : Int32
+  unnamed_press : Int32
+  parity_diffs : Int32
+  relayout_us : Int64
+  changed_pixels : Int32
+  total_pixels : Int32
+  changed_pct : Double
+  non_uniform_pixels : Int32
+  png_path : String
+}
+pub fn FilmFrameReport::to_json(Self) -> @json.Json
+pub impl Show for FilmFrameReport
+
+pub struct FilmRecorder[Node] {
+  // private fields
+}
+pub fn[Node] FilmRecorder::capture(Self[Node], dt_ms? : Double, advance_session? : Bool, label? : String, width? : Double, height? : Double, measure_relayout? : Bool, force_relayout? : Bool, relayout_us? : Int64, png_path? : String, changed_pixels? : Int32, total_pixels? : Int32, changed_pct? : Double, non_uniform_pixels? : Int32) -> FilmFrameReport
+pub fn[Node] FilmRecorder::frames(Self[Node]) -> Array[FilmFrameReport]
+pub fn[Node] FilmRecorder::new(@UiHost.UiHostSession[Node], include_layout_audit? : Bool, parity_tolerance? : Double, clock_us? : () -> Int64) -> Self[Node]
+pub fn[Node] FilmRecorder::report(Self[Node]) -> FilmReport
+pub fn[Node] FilmRecorder::to_json(Self[Node]) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FilmReport {
+  frames : Array[FilmFrameReport]
+  total_frames : Int32
+  total_duration_ms : Double
+  max_audit_faults : Int32
+  total_parity_diffs : Int32
+}
+pub fn FilmReport::to_json(Self) -> @json.Json
+pub impl Show for FilmReport
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InputStep {
+  PointerDown(testid~ : String, x~ : Double, y~ : Double, time_ms~ : Double)
+  PointerMove(testid~ : String, x~ : Double, y~ : Double, time_ms~ : Double)
+  PointerUp(testid~ : String, x~ : Double, y~ : Double, time_ms~ : Double)
+  PointerCancel(testid~ : String)
+  PressIn(testid~ : String)
+  PressOut(testid~ : String)
+  Click(testid~ : String)
+  Hover(testid~ : String, entered~ : Bool)
+  Focus(testid~ : String, focused~ : Bool)
+  KeyDown(testid~ : String, key~ : String)
+  Edit(testid~ : String, value~ : String)
+  Scroll(testid~ : String, x~ : Double, y~ : Double)
+  Pan(testid~ : String, phase~ : @UiHostCore.PanPhase, gesture~ : @UiHostCore.PanGesture)
+  Resize(width~ : Double, height~ : Double, scale~ : Double)
+  AdvanceFrame(dt_ms~ : Double)
+  Flush
+}
+pub impl Show for InputStep
+
+pub struct InputTape {
+  // private fields
+}
+pub fn InputTape::advance_frame(Self, Double) -> Unit
+pub fn InputTape::clear(Self) -> Unit
+pub fn InputTape::click(Self, String) -> Unit
+pub fn InputTape::edit(Self, String, String) -> Unit
+pub fn InputTape::flush(Self) -> Unit
+pub fn InputTape::focus(Self, String, Bool) -> Unit
+pub fn InputTape::hover(Self, String, Bool) -> Unit
+pub fn InputTape::is_empty(Self) -> Bool
+pub fn InputTape::key_down(Self, String, String) -> Unit
+pub fn InputTape::length(Self) -> Int32
+pub fn InputTape::new(steps? : Array[InputStep]) -> Self
+pub fn InputTape::pointer_cancel(Self, String) -> Unit
+pub fn InputTape::pointer_down(Self, String, Double, Double, time_ms? : Double) -> Unit
+pub fn InputTape::pointer_move(Self, String, Double, Double, time_ms? : Double) -> Unit
+pub fn InputTape::pointer_up(Self, String, Double, Double, time_ms? : Double) -> Unit
+pub fn InputTape::push(Self, InputStep) -> Unit
+pub fn[Node] InputTape::record(Self, @UiHost.UiHostSession[Node], device_hub? : @UiHostCore.HostDeviceHub) -> () -> Unit
+pub fn[Node] InputTape::replay(Self, @UiHost.UiHostSession[Node], on_resize? : (Double, Double, Double) -> Unit) -> Int32
+pub fn InputTape::replay_mock(Self, MockNativeHost, @UiHost.UiHostSession[Int32]) -> Int32
+pub fn InputTape::resize(Self, Double, Double, scale? : Double) -> Unit
+pub fn InputTape::scroll(Self, String, Double, Double) -> Unit
+pub fn InputTape::steps(Self) -> Array[InputStep]
+pub fn InputTape::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LayoutCacheDiff {
+  node_id : Int32
+  testid : String
+  detail : String
+  cached : @Taffy.Rect?
+  fresh : @Taffy.Rect?
+}
+pub impl Show for LayoutCacheDiff
+
+pub(all) struct MockGpuSurfaceEvent {
+  host_node_id : Int32
+  handle : Int32
+  width : Double
+  height : Double
+  pixel_width : Int32
+  pixel_height : Int32
+  scale : Double
+  format : @UiGpu.GpuPixelFormat
+}
+
+pub struct MockNativeHost {
+  // private fields
+}
+pub fn MockNativeHost::alloc_custom_node(Self, String) -> Int32
+pub fn MockNativeHost::back_exit_count(Self) -> Int32
+pub fn MockNativeHost::change_num(Self, Int32, Double) -> Unit
+pub fn MockNativeHost::children_of(Self, Int32) -> Array[Int32]
+pub fn MockNativeHost::click(Self, Int32) -> Unit
+pub fn MockNativeHost::clipboard_text(Self) -> String
+pub fn MockNativeHost::commit_count(Self) -> Int32
+pub fn MockNativeHost::created_count(Self) -> Int32
+pub fn MockNativeHost::custom_view_names(Self) -> Array[String]
+pub fn MockNativeHost::define_view(Self, String, @UiHostCore.HostCustomViewSpec[Int32]) -> Unit
+pub fn MockNativeHost::destroyed_count(Self) -> Int32
+pub fn MockNativeHost::dismiss_popover(Self, Int32) -> Unit
+pub fn MockNativeHost::edit_text(Self, Int32, String) -> Unit
+pub fn MockNativeHost::focus(Self, Int32, Bool) -> Unit
+pub fn MockNativeHost::focused_node(Self) -> Int32?
+pub fn MockNativeHost::frame_of(Self, Int32) -> @Taffy.Rect?
+pub fn MockNativeHost::frame_updates_of(Self, Int32) -> Int32
+pub fn MockNativeHost::front_child_of(Self, Int32) -> Int32?
+pub fn MockNativeHost::has_custom_view(Self, String) -> Bool
+pub fn MockNativeHost::host_ops(Self) -> @HostDriverCore.HostOps[Int32]
+pub fn MockNativeHost::host_ops_with(Self, schedule_flush? : (() -> Unit) -> Unit, schedule_frame? : ((Double) -> Unit) -> Unit) -> @HostDriverCore.HostOps[Int32]
+pub fn MockNativeHost::hover(Self, Int32, Bool) -> Unit
+pub fn MockNativeHost::insert_count(Self) -> Int32
+pub fn MockNativeHost::kind_of(Self, Int32) -> @UiHostCore.NativeKind?
+pub fn MockNativeHost::last_announcement(Self) -> String
+pub fn MockNativeHost::last_opened_url(Self) -> String
+pub fn MockNativeHost::last_shared(Self) -> String
+pub fn MockNativeHost::last_status_bar(Self) -> String
+pub fn MockNativeHost::live_node_count(Self) -> Int32
+pub fn MockNativeHost::measure_count(Self) -> Int32
+pub fn MockNativeHost::new(echo_controlled? : Bool, viewport_w? : Double, viewport_h? : Double, scale? : Double, titlebar_safe_left? : Double, recycle? : Bool) -> Self
+pub fn MockNativeHost::node_by_testid(Self, String) -> Int32?
+pub fn MockNativeHost::opacity_of(Self, Int32) -> Double
+pub fn MockNativeHost::pointer_cancel(Self, Int32) -> Unit
+pub fn MockNativeHost::pointer_down(Self, Int32, Double, Double, time_ms? : Double) -> Unit
+pub fn MockNativeHost::pointer_move(Self, Int32, Double, Double, time_ms? : Double) -> Unit
+pub fn MockNativeHost::pointer_up(Self, Int32, Double, Double, time_ms? : Double) -> Unit
+pub fn MockNativeHost::pooled_count(Self) -> Int32
+pub fn MockNativeHost::popover_size_of(Self, Int32) -> (Double, Double)?
+pub fn MockNativeHost::press_in(Self, Int32) -> Unit
+pub fn MockNativeHost::press_key(Self, Int32, String) -> Unit
+pub fn MockNativeHost::press_out(Self, Int32) -> Unit
+pub fn MockNativeHost::prop_of(Self, Int32, String) -> @UiHostCore.HostProp?
+pub fn MockNativeHost::recycled_count(Self) -> Int32
+pub fn MockNativeHost::reset_counters(Self) -> Unit
+pub fn MockNativeHost::reused_count(Self) -> Int32
+pub fn MockNativeHost::root_id(Self) -> Int32
+pub fn MockNativeHost::scroll_content_size_of(Self, Int32) -> (Double, Double)?
+pub fn MockNativeHost::scroll_offset_of(Self, Int32) -> (Double, Double)
+pub fn MockNativeHost::scroll_to(Self, Int32, Double, Double) -> Unit
+pub fn MockNativeHost::select_item(Self, Int32, String) -> Unit
+pub fn MockNativeHost::selection_of(Self, Int32) -> (Int32, Int32)?
+pub fn MockNativeHost::set_frame_count(Self) -> Int32
+pub fn MockNativeHost::set_motion_ops(Self, @HostDriverCore.HostMotionOps[Int32]?) -> Unit
+pub fn MockNativeHost::set_prop_count(Self) -> Int32
+pub fn MockNativeHost::set_recycling_enabled(Self, Bool) -> Unit
+pub fn MockNativeHost::set_viewport(Self, Double, Double, scale? : Double) -> Unit
+pub fn MockNativeHost::snapshot_json(Self) -> @json.Json
+pub fn MockNativeHost::text_of(Self, Int32) -> String
+pub fn MockNativeHost::toggle_bool(Self, Int32, Bool) -> Unit
+pub fn MockNativeHost::tracked_states_of(Self, Int32) -> UInt32
+pub fn MockNativeHost::transform_of(Self, Int32) -> (Double, Double, Double, Double)
+pub fn MockNativeHost::trigger_refresh(Self, Int32) -> Unit
+pub fn MockNativeHost::vibrate_count(Self) -> Int32
+pub fn MockNativeHost::visual_patch_count(Self) -> Int32
+pub fn MockNativeHost::visuals_of(Self, Int32) -> @FabricStyle.NodeVisuals?
+pub fn MockNativeHost::window_title(Self) -> String
+pub impl @UiHostCore.NativeViewHost for MockNativeHost
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RgbaDiffSummary {
+  changed_pixels : Int32
+  total_pixels : Int32
+  changed_pct : Double
+  diff_min_x : Int32
+  diff_min_y : Int32
+  diff_max_x : Int32
+  diff_max_y : Int32
+  max_channel_delta : Int32
+}
+pub fn RgbaDiffSummary::to_json(Self) -> @json.Json
+pub impl Show for RgbaDiffSummary
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SizesAxis {
+  Width
+  Height
+  Left
+  Top
+}
+pub impl Show for SizesAxis
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SizesFault {
+  kind : SizesFaultKind
+  axis : SizesAxis
+  node_id : Int32
+  testid : String
+  prev_val : Double
+  curr_val : Double
+  dt_ms : Double
+  detail : String
+}
+pub impl Show for SizesFault
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SizesFaultKind {
+  Jump
+  VelocitySpike
+  Reversal
+}
+pub impl Show for SizesFaultKind
+
+pub struct SizesSteadyAudit {
+  jump_tol_px : Double
+  max_vel_px_per_s : Double
+  min_reversal_px : Double
+  reversal_window_ms : Double
+  input_grace_ms : Double
+  exempt_ids : Map[Int32, Bool]
+  // private fields
+}
+pub fn SizesSteadyAudit::exempt(Self, Int32) -> Unit
+pub fn SizesSteadyAudit::faults(Self) -> Array[SizesFault]
+pub fn SizesSteadyAudit::new(jump_tol_px? : Double, max_vel_px_per_s? : Double, min_reversal_px? : Double, reversal_window_ms? : Double, input_grace_ms? : Double) -> Self
+pub fn SizesSteadyAudit::reset(Self, clear_exempt? : Bool) -> Unit
+pub fn[Node] SizesSteadyAudit::step(Self, @UiHost.UiHostSession[Node], Double, input_active? : Bool) -> Array[SizesFault]
+
+pub struct TestDevice {
+  // private fields
+}
+pub fn TestDevice::hub(Self) -> @UiHostCore.HostDeviceHub
+pub fn TestDevice::new(initial? : @UiHostCore.DeviceState) -> Self
+pub fn TestDevice::open_deep_link(Self, String) -> Unit
+pub fn TestDevice::press_back(Self) -> Bool
+pub fn TestDevice::set_accessibility(Self, reduce_motion? : Bool, screen_reader? : Bool, bold_text? : Bool, high_contrast? : Bool) -> Unit
+pub fn TestDevice::set_app_state(Self, @UiHostCore.AppLifecycleState) -> Unit
+pub fn TestDevice::set_color_scheme(Self, @UiHostCore.ColorScheme) -> Unit
+pub fn TestDevice::set_dimensions(Self, Double, Double, scale? : Double) -> Unit
+pub fn TestDevice::set_keyboard(Self, visible~ : Bool, height? : Double, animation_duration_ms? : Double) -> Unit
+pub fn TestDevice::set_layout_direction(Self, @UiHostCore.LayoutDirection) -> Unit
+pub fn TestDevice::set_status_bar_style(Self, @UiHostCore.StatusBarStyle) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UiCraftAuditReport {
+  scroll_faults : Array[UiCraftFault]
+  unseen_press_faults : Array[UiCraftFault]
+  unnamed_press_faults : Array[UiCraftFault]
+  layout_faults : Array[UiCraftFault]
+  faults : Array[UiCraftFault]
+}
+pub fn UiCraftAuditReport::fault_count(Self) -> Int32
+pub fn UiCraftAuditReport::format_summary(Self) -> String
+pub fn UiCraftAuditReport::has_faults(Self) -> Bool
+pub impl Show for UiCraftAuditReport
+
+#derive(Eq, @debug.Debug)
+pub(all) struct UiCraftFault {
+  kind : UiCraftFaultKind
+  node_id : Int32
+  ancestor_id : Int32
+  node_kind : @UiHostCore.NativeKind
+  testid : String
+  detail : String
+  rect : @Taffy.Rect
+}
+pub impl Show for UiCraftFault
+
+#derive(Eq, @debug.Debug)
+pub(all) enum UiCraftFaultKind {
+  ScrollUnboundedAncestor
+  UnseenPressZeroSize
+  UnseenPressClipped
+  UnnamedPress
+  UnaskedLayoutPass
+  UnaskedRectDrift
+  ContrastTooLow
+  FocusNotVisible
+  LayoutGeometry(@UiHost.LayoutAuditIssueKind)
+}
+pub impl Show for UiCraftFaultKind
+
+// Type aliases
+
+// Traits

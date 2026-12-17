@@ -1,0 +1,98 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Power"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BatteryState {
+  level : Double
+  charging : Bool
+  low_power_mode : Bool
+}
+pub fn BatteryState::new(level? : Double, charging? : Bool, low_power_mode? : Bool) -> Self
+
+pub struct MemoryPowerDriver {
+  // private fields
+}
+pub fn MemoryPowerDriver::emit_lifecycle(Self, PowerLifecycleEvent) -> Unit
+pub fn MemoryPowerDriver::new(battery? : BatteryState, thermal? : ThermalState, network? : NetworkStatus, idle_seconds? : Double) -> Self
+pub fn MemoryPowerDriver::set_battery(Self, BatteryState) -> Unit
+pub fn MemoryPowerDriver::set_idle_seconds(Self, Double) -> Unit
+pub fn MemoryPowerDriver::set_network_status(Self, NetworkStatus) -> Unit
+pub fn MemoryPowerDriver::set_thermal_state(Self, ThermalState) -> Unit
+pub impl PowerDriver for MemoryPowerDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NetworkKind {
+  Offline
+  Wifi
+  Cellular
+  Ethernet
+  Other
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NetworkStatus {
+  online : Bool
+  kind : NetworkKind
+  metered : Bool
+  constrained : Bool
+}
+pub fn NetworkStatus::new(online? : Bool, kind? : NetworkKind, metered? : Bool, constrained? : Bool) -> Self
+
+pub struct PowerHost(&PowerDriver)
+pub fn PowerHost::battery(Self) -> BatteryState
+pub fn PowerHost::idle_seconds(Self) -> Double
+pub fn PowerHost::is_keep_awake(Self, WakeLockKind) -> Bool
+pub fn PowerHost::is_low_power(Self) -> Bool
+pub fn PowerHost::is_online(Self) -> Bool
+pub fn PowerHost::network_status(Self) -> NetworkStatus
+pub fn[D : PowerDriver] PowerHost::new(D) -> Self
+pub fn PowerHost::new_dyn(&PowerDriver) -> Self
+pub fn PowerHost::on_lifecycle(Self, (PowerLifecycleEvent) -> Unit) -> Unit
+pub fn PowerHost::on_network_change(Self, (NetworkStatus) -> Unit) -> Unit
+pub fn PowerHost::set_keep_awake(Self, WakeLockKind, Bool) -> Bool
+pub fn PowerHost::thermal_state(Self) -> ThermalState
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PowerLifecycleEvent {
+  Suspend
+  Resume
+  ScreenLocked
+  ScreenUnlocked
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ThermalState {
+  Nominal
+  Fair
+  Serious
+  Critical
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WakeLockKind {
+  Display
+  System
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait PowerDriver {
+  fn battery(Self) -> BatteryState
+  fn thermal_state(Self) -> ThermalState
+  fn set_keep_awake(Self, WakeLockKind, Bool) -> Bool
+  fn is_keep_awake(Self, WakeLockKind) -> Bool
+  fn network_status(Self) -> NetworkStatus
+  fn on_network_change(Self, (NetworkStatus) -> Unit) -> Unit
+  fn on_lifecycle(Self, (PowerLifecycleEvent) -> Unit) -> Unit
+  fn idle_seconds(Self) -> Double
+}

@@ -7,8 +7,8 @@ import {
   "opraying/js/WebGPU" @jsgpu,
   "opraying/webgpu/WebGPU" @gpu,
   "opraying/webgpu/WebGPUBrowser" @browser,
-  "opraying/ui-host/UiCanvas",
-  "opraying/ui-host/UiGpu",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
   "opraying/ui-host/UiCanvasWebGPU",
   "opraying/ui-host/HostDom",
 }

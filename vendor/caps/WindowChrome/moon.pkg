@@ -1,0 +1,6 @@
+// Portable window-chrome presets + expand/resolve. js and native.
+// No @js, no undefined, no extern. Guest façade is guest-core.
+
+supported_targets = "native+js"
+
+warnings = "-implicit_impl_as_method-reserved_keyword"

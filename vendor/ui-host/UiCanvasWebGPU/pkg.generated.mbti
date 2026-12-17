@@ -3,7 +3,7 @@ package "opraying/ui-host/UiCanvasWebGPU"
 
 import {
   "moonbitlang/core/debug",
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
   "opraying/webgpu/WebGPU",
 }
 

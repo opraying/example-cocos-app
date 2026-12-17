@@ -1,0 +1,183 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitIcons"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/colors/Colors",
+  "opraying/ui-core/UiCanvas",
+}
+
+// Values
+pub fn all_icon_ids() -> Array[IconId]
+
+pub fn emit_icon_ops(@UiCanvas.DrawBatchBuilder, IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double) -> Unit
+
+pub fn icon_view_spec(IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double, prefer_native_symbol? : Bool, cache? : IconDrawingCache) -> IconViewSpec
+
+pub fn lucide_spec(IconId) -> IconSpec
+
+pub fn render_icon_batch(IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double) -> Bytes
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct IconCacheKey {
+  id : IconId
+  size_q : Int32
+  rgba : UInt32
+  stroke_width_q : Int32
+}
+
+pub(all) struct IconDrawingCache {
+  entries : Map[IconCacheKey, Bytes]
+}
+pub fn IconDrawingCache::clear(Self) -> Unit
+pub fn IconDrawingCache::get_or_render(Self, IconId, size? : Double, color? : @Colors.Color, stroke_width? : Double) -> Bytes
+pub fn IconDrawingCache::len(Self) -> Int32
+pub fn IconDrawingCache::new() -> Self
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum IconId {
+  Check
+  X
+  Plus
+  Minus
+  Search
+  Filter
+  Settings
+  Sliders
+  Menu
+  MoreHorizontal
+  MoreVertical
+  Trash
+  Edit
+  Copy
+  Clipboard
+  CheckCheck
+  Save
+  Download
+  Upload
+  Share
+  ExternalLink
+  Refresh
+  RotateCcw
+  RotateCw
+  Undo
+  Redo
+  Lock
+  Unlock
+  Eye
+  EyeOff
+  Bell
+  Bookmark
+  Star
+  Heart
+  Pin
+  Tag
+  Flag
+  Home
+  User
+  Users
+  ArrowUp
+  ArrowDown
+  ArrowLeft
+  ArrowRight
+  ChevronUp
+  ChevronDown
+  ChevronLeft
+  ChevronRight
+  ChevronsUpDown
+  CornerDownLeft
+  File
+  FileText
+  FileCode
+  FilePlus
+  Folder
+  FolderOpen
+  FolderPlus
+  Code
+  Terminal
+  GitBranch
+  GitCommit
+  GitMerge
+  GitPullRequest
+  Bug
+  Cpu
+  Database
+  Layers
+  Layout
+  Sidebar
+  PanelLeft
+  PanelRight
+  PanelBottom
+  Columns
+  Maximize
+  Minimize
+  Command
+  Play
+  Pause
+  StopSquare
+  SkipBack
+  SkipForward
+  Volume2
+  VolumeX
+  Image
+  Video
+  Mic
+  Info
+  AlertCircle
+  AlertTriangle
+  HelpCircle
+  CheckCircle
+  XCircle
+  Loader
+  Sparkles
+  Sun
+  Moon
+  Zap
+  Clock
+  Calendar
+  Palette
+  Pipette
+}
+pub fn IconId::from_name(String) -> Self?
+pub fn IconId::name(Self) -> String
+pub fn IconId::sf_symbol(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct IconSpec {
+  id : IconId
+  view_box : Double
+  cmds : Array[PathCmd]
+  sf_symbol : String?
+  default_stroke_width : Double
+}
+
+pub(all) struct IconViewSpec {
+  id : IconId
+  size : Double
+  color : @Colors.Color
+  sf_symbol : String?
+  prefer_native_symbol : Bool
+  batch : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PathCmd {
+  MoveTo(Double, Double)
+  LineTo(Double, Double)
+  HLineTo(Double)
+  VLineTo(Double)
+  CubicTo(Double, Double, Double, Double, Double, Double)
+  QuadTo(Double, Double, Double, Double)
+  ArcTo(Double, Double, Double, Bool, Bool, Double, Double)
+  Close
+  Rect(Double, Double, Double, Double, Double)
+  Circle(Double, Double, Double)
+  Line(Double, Double, Double, Double)
+}
+
+// Type aliases
+
+// Traits

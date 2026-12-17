@@ -1,0 +1,115 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Companion"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CompanionHost(&CompanionDriver)
+pub fn CompanionHost::dispatch_op(Self, String, String) -> String
+pub fn CompanionHost::drain_files(Self) -> Array[CompanionTransferredFile]
+pub fn CompanionHost::drain_messages(Self) -> Array[CompanionMessage]
+pub fn CompanionHost::drain_user_info(Self) -> Array[String]
+pub fn CompanionHost::get_application_context(Self) -> String
+pub fn[D : CompanionDriver] CompanionHost::new(D) -> Self
+pub fn CompanionHost::new_dyn(&CompanionDriver) -> Self
+pub fn CompanionHost::off_application_context(Self, Int32) -> Unit
+pub fn CompanionHost::off_file_received(Self, Int32) -> Unit
+pub fn CompanionHost::off_message(Self, Int32) -> Unit
+pub fn CompanionHost::off_reachability_change(Self, Int32) -> Unit
+pub fn CompanionHost::off_reply(Self, Int32) -> Unit
+pub fn CompanionHost::on_application_context(Self, (String) -> Unit) -> Int32
+pub fn CompanionHost::on_file_received(Self, (CompanionTransferredFile) -> Unit) -> Int32
+pub fn CompanionHost::on_message(Self, (CompanionMessage) -> Unit) -> Int32
+pub fn CompanionHost::on_reachability_change(Self, (CompanionStatus) -> Unit) -> Int32
+pub fn CompanionHost::on_reply(Self, (String, String) -> Unit) -> Int32
+pub fn CompanionHost::queue_user_info(Self, String) -> Result[Unit, String]
+pub fn CompanionHost::reply_to_message(Self, String, String) -> Result[Unit, String]
+pub fn CompanionHost::send_message(Self, String, wants_reply? : Bool) -> Result[String, String]
+pub fn CompanionHost::set_application_context(Self, String) -> Result[Unit, String]
+pub fn CompanionHost::status(Self) -> CompanionStatus
+pub fn CompanionHost::transfer_file(Self, String, metadata_json? : String) -> Result[Unit, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompanionMessage {
+  id : String
+  text : String
+  wants_reply : Bool
+  timestamp_ms : Int64
+}
+pub fn CompanionMessage::new(String, String, wants_reply? : Bool, timestamp_ms? : Int64) -> Self
+pub fn CompanionMessage::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompanionStatus {
+  supported : Bool
+  paired : Bool
+  companion_app_installed : Bool
+  reachable : Bool
+}
+pub fn CompanionStatus::new(supported? : Bool, paired? : Bool, companion_app_installed? : Bool, reachable? : Bool) -> Self
+pub fn CompanionStatus::to_json(Self) -> @json.Json
+pub fn CompanionStatus::unsupported() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompanionTransferredFile {
+  path : String
+  metadata_json : String
+  timestamp_ms : Int64
+}
+pub fn CompanionTransferredFile::new(String, metadata_json? : String, timestamp_ms? : Int64) -> Self
+pub fn CompanionTransferredFile::to_json(Self) -> @json.Json
+
+pub struct MemoryCompanionDriver {
+  // private fields
+}
+pub fn MemoryCompanionDriver::inject_file(Self, CompanionTransferredFile) -> Unit
+pub fn MemoryCompanionDriver::inject_message(Self, CompanionMessage) -> Unit
+pub fn MemoryCompanionDriver::new(supported? : Bool, paired? : Bool, companion_app_installed? : Bool, reachable? : Bool, initial_clock_ms? : Int64) -> Self
+pub fn MemoryCompanionDriver::new_paired() -> (Self, Self)
+pub fn MemoryCompanionDriver::received_replies(Self) -> Array[(String, String)]
+pub fn MemoryCompanionDriver::sent_application_context(Self) -> String
+pub fn MemoryCompanionDriver::sent_files(Self) -> Array[CompanionTransferredFile]
+pub fn MemoryCompanionDriver::sent_messages(Self) -> Array[CompanionMessage]
+pub fn MemoryCompanionDriver::sent_replies(Self) -> Array[(String, String)]
+pub fn MemoryCompanionDriver::sent_user_info(Self) -> Array[String]
+pub fn MemoryCompanionDriver::set_clock_ms(Self, Int64) -> Unit
+pub fn MemoryCompanionDriver::set_status(Self, CompanionStatus) -> Unit
+pub impl CompanionDriver for MemoryCompanionDriver
+
+pub struct UnsupportedCompanionDriver {
+}
+pub fn UnsupportedCompanionDriver::new() -> Self
+pub impl CompanionDriver for UnsupportedCompanionDriver
+
+// Type aliases
+
+// Traits
+pub(open) trait CompanionDriver {
+  fn status(Self) -> CompanionStatus = _
+  fn send_message(Self, String, Bool) -> Result[String, String] = _
+  fn reply_to_message(Self, String, String) -> Result[Unit, String] = _
+  fn queue_user_info(Self, String) -> Result[Unit, String] = _
+  fn drain_user_info(Self) -> Array[String] = _
+  fn set_application_context(Self, String) -> Result[Unit, String] = _
+  fn get_application_context(Self) -> String = _
+  fn transfer_file(Self, String, String) -> Result[Unit, String] = _
+  fn drain_messages(Self) -> Array[CompanionMessage] = _
+  fn drain_files(Self) -> Array[CompanionTransferredFile] = _
+  fn on_message(Self, (CompanionMessage) -> Unit) -> Int32 = _
+  fn off_message(Self, Int32) -> Unit = _
+  fn on_reply(Self, (String, String) -> Unit) -> Int32 = _
+  fn off_reply(Self, Int32) -> Unit = _
+  fn on_application_context(Self, (String) -> Unit) -> Int32 = _
+  fn off_application_context(Self, Int32) -> Unit = _
+  fn on_file_received(Self, (CompanionTransferredFile) -> Unit) -> Int32 = _
+  fn off_file_received(Self, Int32) -> Unit = _
+  fn on_reachability_change(Self, (CompanionStatus) -> Unit) -> Int32 = _
+  fn off_reachability_change(Self, Int32) -> Unit = _
+}

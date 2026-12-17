@@ -1,0 +1,7 @@
+import {
+  "opraying/ui/Ui",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native+js"

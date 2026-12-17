@@ -1,0 +1,139 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitSystem"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/fabric/FabricStyle",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn[Msg, R] activity_indicator(animating? : Bool, control_size? : SystemControlSize, size? : SystemControlSize, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] bind_class(@Ui.ViewNode[Msg, R], () -> String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] button(String, on_press? : Msg, on_click? : () -> Unit, bezel? : SystemBezel, control_size? : SystemControlSize, size? : SystemControlSize, symbol? : String, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] checkbox(String, checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] color_well(hex? : String, on_change? : (String) -> Msg, on_color? : (String) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] custom_view(String, props? : ArrayView[(String, @Ui.PropValue)], spacing? : Double, padding? : @UiHostCore.Insets, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, grow? : Bool, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, border? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, children? : ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] date_picker(epoch_ms? : Double, mode? : NativeDateMode, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] divider(vertical? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] dyn_progress(() -> Double, min? : Double, max? : Double, indeterminate? : () -> Bool, control_size? : SystemControlSize, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] glass_view(children? : ArrayView[@Ui.ViewNode[Msg, R]], corner_radius? : Double, padding? : Double, gap? : Double, material? : String, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] hstack(spacing? : Double, padding? : @UiHostCore.Insets, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, wrap? : @UiHostCore.WrapMode, fill_cross? : Bool, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, border? : Bool, titlebar_safe_area? : Bool, window_drag? : Bool, class? : String, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] label(String, role? : @UiHostCore.TextRole, font_size? : Double, weight? : @UiHostCore.FontWeight, color? : @UiHostCore.ColorToken, surface? : @UiHostCore.SurfaceToken, padding? : @UiHostCore.Insets, corner_radius? : Double, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, wrap? : @UiHostCore.WrapMode, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, width? : Double, min_width? : Double, max_width? : Double, max_height? : Double, titlebar_safe_area? : Bool, class? : String, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] link(String, href~ : String, on_navigate~ : (String) -> Msg, disabled? : Bool, key? : String, testid? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] menu_button(String, ArrayView[(String, String)], on_select? : (String) -> Msg, on_pick? : (String) -> Unit, bezel? : SystemBezel, control_size? : SystemControlSize, size? : SystemControlSize, symbol? : String, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] popover(open~ : Bool, on_toggle~ : Msg, on_dismiss~ : Msg, title? : String, symbol? : String, bezel? : SystemBezel, anchor_width? : Double, width? : Double, height? : Double, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, disabled? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] popup_select(ArrayView[(String, String)], title? : String, on_select? : (String) -> Msg, on_pick? : (String) -> Unit, bezel? : SystemBezel, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, grow? : Bool, key? : String, testid? : String, tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] progress(value? : Double, min? : Double, max? : Double, indeterminate? : Bool, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] radio(String, selected? : Bool, on_select? : Msg, on_click? : () -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] refresh_control(refreshing? : Bool, on_refresh~ : Msg, title? : String, tint? : @UiHostCore.ColorToken, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] row_button(on_press? : Msg, on_click? : () -> Unit, selected? : Bool, spacing? : Double, padding? : @UiHostCore.Insets, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, wrap? : @UiHostCore.WrapMode, fill_cross? : Bool, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, border? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, titlebar_safe_area? : Bool, disabled? : Bool, class? : String, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] search_field(value? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, placeholder? : String, on_submit? : (String) -> Msg, on_key_down? : (String) -> Msg?, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] secure_field(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, on_submit? : (String) -> Msg, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] segmented(ArrayView[(String, String)], selected? : String, on_change? : (String) -> Msg, on_select? : (String) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] slider(value? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, min? : Double, max? : Double, step? : Double, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] stepper(value? : Double, min? : Double, max? : Double, step? : Double, on_change? : (Double) -> Msg, on_value? : (Double) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] switch(checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, title? : String, label? : String, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] switch_toggle(checked? : Bool, on_change? : (Bool) -> Msg, on_toggle? : (Bool) -> Unit, label? : String, control_size? : SystemControlSize, size? : SystemControlSize, tint? : @UiHostCore.ColorToken, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] text_area(value? : String, placeholder? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, grow? : Bool, key? : String, testid? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] text_field(value? : String, on_edit? : (String) -> Msg, on_change? : (String) -> Unit, placeholder? : String, on_submit? : (String) -> Msg, on_key_down? : (String) -> Msg?, control_size? : SystemControlSize, size? : SystemControlSize, disabled? : Bool, width? : Double, height? : Double, min_width? : Double, max_width? : Double, grow? : Bool, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, id? : String) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] vstack(spacing? : Double, padding? : @UiHostCore.Insets, align? : @UiHostCore.Align, justify? : @UiHostCore.Justify, wrap? : @UiHostCore.WrapMode, fill_cross? : Bool, grow? : Bool, flex_grow? : Double, flex_shrink? : Double, width? : Double, height? : Double, min_width? : Double, max_width? : Double, min_height? : Double, max_height? : Double, surface? : @UiHostCore.SurfaceToken, corner_radius? : Double, border? : Bool, titlebar_safe_area? : Bool, window_drag? : Bool, class? : String, key? : String, testid? : String, ref_? : @Ui.ElemRef[Unit], tooltip? : String, ArrayView[@Ui.ViewNode[Msg, R]]) -> @Ui.ViewNode[Msg, R]
+
+pub fn[Msg, R] with_class(@Ui.ViewNode[Msg, R], String) -> @Ui.ViewNode[Msg, R]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum NativeDateMode {
+  Date
+  Time
+  DateAndTime
+}
+pub fn NativeDateMode::to_code(Self) -> Double
+pub fn NativeDateMode::to_wire(Self) -> String
+
+#alias(NativeBezel)
+#derive(Eq, @debug.Debug)
+pub(all) enum SystemBezel {
+  Automatic
+  Push
+  AccentPush
+  DestructivePush
+  Glass
+  Capsule
+  Toolbar
+  Accessory
+  Inline
+  Borderless
+  Filled
+  Tinted
+  Gray
+  Plain
+}
+pub fn SystemBezel::to_fabric(Self) -> @FabricStyle.SystemButtonBezel
+pub fn SystemBezel::to_system(Self) -> Self
+pub fn SystemBezel::to_wire(Self) -> String
+pub impl Show for SystemBezel
+
+#alias(NativeControlSize)
+#derive(Eq, @debug.Debug)
+pub(all) enum SystemControlSize {
+  Mini
+  Small
+  Regular
+  Large
+}
+pub fn SystemControlSize::to_fabric(Self) -> @FabricStyle.ControlSize
+pub fn SystemControlSize::to_system(Self) -> Self
+pub fn SystemControlSize::to_wire(Self) -> String
+pub impl Show for SystemControlSize
+
+// Type aliases
+pub using @UiHostCore {type Align}
+
+pub using @UiHostCore {type ColorToken}
+
+pub using @UiHostCore {type FontWeight}
+
+pub using @UiHostCore {type Insets}
+
+pub using @UiHostCore {type Justify}
+
+pub using @UiHostCore {type SurfaceToken}
+
+pub using @UiHostCore {type TextRole}
+
+pub using @UiHostCore {type WrapMode}
+
+// Traits

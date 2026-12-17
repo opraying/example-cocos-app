@@ -509,7 +509,7 @@ fn GtkSurface::apply_prop_to_node(
       node
       .outer_widget()
       .set_cursor_from_name(
-        match @UiHostCore.parse_cursor_mode(raw) {
+        match @FabricStyle.parse_cursor_mode(raw) {
           Some(cm) => Some(cm.to_css())
           None => None
         },

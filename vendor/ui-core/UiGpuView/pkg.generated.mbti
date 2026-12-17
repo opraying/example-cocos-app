@@ -1,0 +1,91 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/UiGpuView"
+
+import {
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct GpuView {
+  id : Int32
+  mut handle : Int32
+  mut format : @UiGpu.GpuPixelFormat
+  mut backend : String
+  mut batch : Bytes?
+  mut dirty : Bool
+  mut px_w : Int32
+  mut px_h : Int32
+  mut scale : Double
+  mut resizes : Int32
+  mut presents : Int32
+  mut batch_presents : Int32
+  mut rgba_presents : Int32
+  mut last_batch_ops : Int32
+  mut last_ms : Double
+  mut total_ms : Double
+  mut renderer : String
+  mut renderer_error : String
+  mut error : String
+  mut external : String
+  // private fields
+}
+pub fn GpuView::has_scale_override(Self) -> Bool
+pub fn GpuView::is_ready(Self) -> Bool
+pub fn GpuView::layout_size(Self) -> (Double, Double)
+pub fn GpuView::present_batch_with(Self, Bytes, surface~ : () -> @UiGpu.GpuNativeSurface?, px_w~ : Int32, px_h~ : Int32, scale~ : Double, native~ : (Bytes) -> Result[Int32, String], native_label~ : String, on_release? : () -> Unit) -> Result[(Int32, String), String]
+pub fn GpuView::prop_size(Self) -> (Double, Double)
+pub fn GpuView::release_renderer(Self) -> Unit
+pub fn GpuView::report_frame_ms(Self, Double) -> Unit
+pub fn GpuView::scale_or(Self, Double) -> Double
+pub fn GpuView::set_renderer_error(Self, String) -> Unit
+pub fn GpuView::stats_json(Self, String, Bool, extra? : String) -> String
+
+pub(all) struct GpuViewDriver {
+  kind : String
+  native_label : String
+  create : () -> (Int32, Bool)
+  device_scale : (GpuView) -> Double
+  size : (GpuView) -> (Double, Double)
+  resize : (GpuView, Double, Double, Double) -> (Int32, Int32)?
+  present_batch : (GpuView, Bytes) -> Result[(Int32, String), String]
+  present_rgba : (GpuView, Bytes) -> Result[Unit, String]
+  clear : (GpuView) -> Unit
+  format_changed : (GpuView) -> Unit
+  backend_changed : (GpuView, String) -> Unit
+  has_device : () -> Bool
+  stats_extra : (GpuView) -> String
+  command : (GpuView, String, @UiHostCore.HostPropValue) -> Result[@UiHostCore.HostPropValue, String]?
+  prop : (GpuView, @UiHostCore.HostProp) -> Unit
+  unset : (GpuView, String) -> Unit
+  surface_changed : (GpuView, Bool, Bool) -> Unit
+  destroy : (Int32, GpuView?) -> Unit
+  now_ms : () -> Double
+}
+pub fn GpuViewDriver::new(kind~ : String, native_label~ : String, create~ : () -> (Int32, Bool), device_scale~ : (GpuView) -> Double, resize~ : (GpuView, Double, Double, Double) -> (Int32, Int32)?, present_batch~ : (GpuView, Bytes) -> Result[(Int32, String), String], present_rgba? : (GpuView, Bytes) -> Result[Unit, String], clear? : (GpuView) -> Unit, size? : (GpuView) -> (Double, Double), format_changed? : (GpuView) -> Unit, backend_changed? : (GpuView, String) -> Unit, has_device? : () -> Bool, stats_extra? : (GpuView) -> String, command? : (GpuView, String, @UiHostCore.HostPropValue) -> Result[@UiHostCore.HostPropValue, String]?, prop? : (GpuView, @UiHostCore.HostProp) -> Unit, unset? : (GpuView, String) -> Unit, surface_changed? : (GpuView, Bool, Bool) -> Unit, destroy? : (Int32, GpuView?) -> Unit, now_ms? : () -> Double) -> Self
+
+pub struct GpuViews {
+  // private fields
+}
+pub fn GpuViews::clear(Self, GpuView) -> Unit
+pub fn GpuViews::each(Self, (GpuView) -> Unit) -> Unit
+pub fn GpuViews::get(Self, Int32) -> GpuView?
+pub fn GpuViews::install(Self, @UiHostCore.ViewSessionContext[Int32]) -> Unit
+pub fn GpuViews::length(Self) -> Int32
+pub fn GpuViews::new(GpuViewDriver) -> Self
+pub fn GpuViews::present_batch(Self, GpuView, Bytes) -> Result[Int32, String]
+pub fn GpuViews::present_rgba(Self, GpuView, Bytes) -> Result[Unit, String]
+pub fn GpuViews::run_command(Self, GpuView, String, @UiHostCore.HostPropValue) -> Result[@UiHostCore.HostPropValue, String]
+pub fn GpuViews::set_backend(Self, GpuView, String) -> Unit
+pub fn GpuViews::spec(Self) -> @UiHostCore.HostCustomViewSpec[Int32]
+pub fn GpuViews::surface_lost(Self, GpuView) -> Unit
+pub fn GpuViews::surface_sized(Self, GpuView, Int32, Int32, Double) -> Unit
+pub fn GpuViews::sync(Self, GpuView) -> Unit
+
+// Type aliases
+
+// Traits

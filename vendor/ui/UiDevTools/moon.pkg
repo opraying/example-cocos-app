@@ -1,0 +1,10 @@
+import {
+  "opraying/ui/Ui",
+}
+
+import {
+  "moonbitlang/core/json",
+  "opraying/ui/UiHtml",
+} for "test"
+
+supported_targets = "native+js"

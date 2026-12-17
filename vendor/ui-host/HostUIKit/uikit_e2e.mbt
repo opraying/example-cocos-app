@@ -7,8 +7,8 @@ pub let surface_slot : @UiHostCore.SurfaceSlot[UIKitSurface] = @UiHostCore.Surfa
 /// Build the `HostOps[Int32]` capability table connecting `UiNativeReconciler` to `self`.
 pub fn UIKitSurface::host_ops(
   self : UIKitSurface,
-) -> @UiHostCore.HostOps[Int32] {
-  @UiHostCore.HostOps::make(
+) -> @HostDriverCore.HostOps[Int32] {
+  @HostDriverCore.HostOps::make(
     root_node=fn() { 0 },
     create_node=fn(kind) { self.create_node(kind) },
     insert_before=fn(parent, child, before) {

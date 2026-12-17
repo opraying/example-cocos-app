@@ -544,6 +544,6 @@ pub fn register_gpu_view(
     },
   )
   let views = @UiGpuView.GpuViews::new(driver)
-  views.install(session)
+  views.install(session.view_context())
   { natives, views, cbs, has_device, }
 }

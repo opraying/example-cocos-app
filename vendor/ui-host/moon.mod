@@ -48,4 +48,6 @@ import {
   "opraying/host-value@0.3.0",
   "opraying/webgpu@0.6.7",
   "opraying/colors@0.4.3",
+  "opraying/ui-core@0.1.0",
+  "opraying/ui-runtime@0.1.0",
 }

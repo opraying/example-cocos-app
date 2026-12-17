@@ -1,0 +1,9 @@
+// Declarative capability tables: op/event specs with typed descriptors,
+// argument validation, dispatch and TypeScript declaration output.
+// Engine-neutral (`native+js`); depends only on HostValue.
+import {
+  "opraying/host-value/HostValue",
+  "moonbitlang/core/json",
+}
+
+supported_targets = "native+js"

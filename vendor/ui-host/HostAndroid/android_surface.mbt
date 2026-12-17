@@ -200,7 +200,7 @@ fn AndroidNodeTable::each(
 }
 
 ///|
-/// Native Android host surface backing `@UiHostCore.HostOps[Int32]`.
+/// Native Android host surface backing `@HostDriverCore.HostOps[Int32]`.
 pub struct AndroidSurface {
   priv activity : @AndroidApp.Activity
   priv root_frame : @AndroidWidget.FrameLayout
@@ -217,7 +217,7 @@ pub struct AndroidSurface {
   priv mut device_hub : @UiHostCore.HostDeviceHub?
   priv env_listeners : Array[(Bool, Bool, @UiHostCore.Insets) -> Unit]
   priv mut share_handler : ((String) -> Bool)?
-  priv mut motion_ops : @UiHostCore.HostMotionOps[Int32]?
+  priv mut motion_ops : @HostDriverCore.HostMotionOps[Int32]?
   // Paint overrides of animating nodes (`android_presentation.mbt`).
   priv presentation_paints : Map[Int32, AndroidPresentationPaint]
   priv mut relayout_cb : (() -> Unit)?

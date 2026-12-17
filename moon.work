@@ -2,7 +2,14 @@
 // resolved by this workspace file, so experiments can patch them freely
 // without touching the live checkouts other work depends on:
 //   vendor/cocos2d    opraying/cocos2d.mbt engine core (MIT)
-//   vendor/ui-host    opraying/ui-host (HostAppKit/UiHost/UiGpuView, …)
+//   vendor/ui-host    opraying/ui-host (platform backends: HostAppKit, HostWebGPU, …)
+//   vendor/ui-runtime opraying/ui-runtime (portable UiHost/HostDriverCore, …; split out of ui-host)
+//   vendor/ui-core    opraying/ui-core (UiHostCore/UiCanvas/UiGpuView protocol contracts)
+//   vendor/caps-ui    opraying/caps-ui (PluginSpec/CapsUi; registry 0.1.0 predates PluginSpec)
+//   vendor/caps       opraying/caps (capability contracts; registry zips predate the split)
+//   vendor/ui         opraying/ui
+//   vendor/ui-kit     opraying/ui-kit
+//   vendor/reconciler opraying/reconciler
 //   vendor/fabric     opraying/fabric (style engine used by ui-host)
 //   vendor/taffy      opraying/taffy (layout)
 //   vendor/reactive   opraying/reactive
@@ -17,6 +24,13 @@
 members = [
   "vendor/cocos2d",
   "vendor/ui-host",
+  "vendor/ui-runtime",
+  "vendor/ui-core",
+  "vendor/caps-ui",
+  "vendor/caps",
+  "vendor/ui",
+  "vendor/ui-kit",
+  "vendor/reconciler",
   "vendor/fabric",
   "vendor/taffy",
   "vendor/reactive",

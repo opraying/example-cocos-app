@@ -63,9 +63,15 @@ pub fn compose_transform_ops_around_origin(ArrayView[@TailwindTokens.TransformOp
 
 pub fn cubic_bezier_progress(Double, Double, Double, Double, Double) -> Double
 
+pub fn cursor_token_to_css(String) -> String?
+
+pub fn decode_chrome_mode(String) -> ChromeMode?
+
 pub fn diff_visuals(NodeVisuals?, NodeVisuals) -> (VisualPatch, Bool)
 
 pub fn dim_color_inactive(@TailwindTokens.RgbaColor) -> @TailwindTokens.RgbaColor
+
+pub fn encode_chrome_mode(ChromeMode) -> String
 
 pub fn layout_geometry_equal(@Taffy.LayoutStyle, @Taffy.LayoutStyle) -> Bool
 
@@ -74,6 +80,8 @@ pub fn measure_system_control(SystemPlatform, SystemWidgetKind, control_size? : 
 pub fn merge_classes(StringView, StringView) -> String
 
 pub fn parse_background_paint(String, @TailwindTokens.DesignSystemSpec, size? : String, blend? : String, attachment? : String, dark? : Bool, current_color? : @TailwindTokens.RgbaColor) -> BackgroundPaint?
+
+pub fn parse_cursor_mode(String) -> CursorMode?
 
 pub fn parse_text_shadows(String, @TailwindTokens.DesignSystemSpec, dark? : Bool, font_size? : Double, current_color? : @TailwindTokens.RgbaColor) -> Array[TextShadow]
 

@@ -1,0 +1,447 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Window"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+}
+
+// Values
+pub fn centered_in_work_area(Double, Double, DisplayRect) -> DisplayRect
+
+pub fn display_containing_point(Array[DisplayInfo], Double, Double) -> DisplayInfo?
+
+pub fn evaluate_quit_request(((QuitReason) -> QuitDecision)?, QuitReason) -> QuitDecision
+
+pub fn find_primary_display(Array[DisplayInfo]) -> DisplayInfo?
+
+pub fn hit_test_captures_point(HitTestMode, Double, Double) -> Bool
+
+pub fn parse_displays_json(String) -> Array[DisplayInfo] raise WindowDisplayError
+
+pub fn parse_secondary_window_spec_json(String) -> Result[SecondaryWindowSpec, String]
+
+pub fn parse_window_spec_v2_json(String) -> Result[WindowSpecV2, String]
+
+pub fn primary_work_area(Array[DisplayInfo]) -> DisplayRect
+
+pub fn rects_contain_point(Array[DisplayRect], Double, Double) -> Bool
+
+pub fn serialize_displays_json(Array[DisplayInfo]) -> String
+
+pub fn validate_display_info(DisplayInfo) -> Unit raise WindowDisplayError
+
+pub fn window_cap_mount(driver? : &WindowManagerDriver?, title? : String, chrome? : WindowChromeState, get_hooks? : () -> WindowPrimaryHooks?, fallback_dimensions? : () -> (Double, Double, Double)) -> @CapMount.CapMount[WindowCapHost]
+
+pub fn window_cap_table() -> @CapTable.CapTable[WindowCapHost]
+
+pub fn work_area_for_anchor(DisplayRect, Array[DisplayInfo]) -> DisplayRect
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror WindowDisplayError {
+  InvalidJson(String)
+  InvalidDisplay(String)
+}
+pub fn WindowDisplayError::equal(Self, Self) -> Bool
+pub fn WindowDisplayError::not_equal(Self, Self) -> Bool
+pub fn WindowDisplayError::output(Self, &Logger) -> Unit
+pub fn WindowDisplayError::to_repr(Self) -> @debug.Repr
+pub fn WindowDisplayError::to_string(Self) -> String
+pub impl Show for WindowDisplayError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DisplayInfo {
+  id : String
+  name : String
+  bounds : DisplayRect
+  work_area : DisplayRect
+  scale_factor : Double
+  primary : Bool
+  rotation_deg : Int32
+}
+pub fn DisplayInfo::equal(Self, Self) -> Bool
+pub fn DisplayInfo::not_equal(Self, Self) -> Bool
+pub fn DisplayInfo::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DisplayRect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+pub fn DisplayRect::equal(Self, Self) -> Bool
+pub fn DisplayRect::not_equal(Self, Self) -> Bool
+pub fn DisplayRect::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlyoutAlign {
+  Start
+  Center
+  End
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FlyoutGravity {
+  x : Int32
+  y : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FlyoutPlacementResult {
+  bounds : DisplayRect
+  flipped_x : Bool
+  flipped_y : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlyoutSide {
+  Bottom
+  Top
+  Right
+  Left
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FlyoutSpec {
+  parent_id : String?
+  anchor_tray_id : String?
+  anchor : DisplayRect
+  side : FlyoutSide
+  align : FlyoutAlign
+  gap : Double
+  width : Double
+  height : Double
+  fit_content : Bool
+  min_width : Double
+  min_height : Double
+  max_width : Double
+  max_height : Double
+  focusable : Bool
+  popover : Bool
+  shadow : Bool
+  corner_radius : Double
+}
+pub fn FlyoutSpec::clamp_size(Self, Double, Double) -> (Double, Double)
+pub fn FlyoutSpec::gravities(Self) -> (FlyoutGravity, FlyoutGravity, Double, Double)
+pub fn FlyoutSpec::new(parent_id? : String?, anchor_tray_id? : String?, anchor? : DisplayRect, side? : FlyoutSide, align? : FlyoutAlign, gap? : Double, width? : Double, height? : Double, fit_content? : Bool, min_width? : Double, min_height? : Double, max_width? : Double, max_height? : Double, focusable? : Bool, popover? : Bool, shadow? : Bool, corner_radius? : Double) -> Self
+pub fn FlyoutSpec::parse_placement(String) -> (FlyoutSide, FlyoutAlign)?
+pub fn FlyoutSpec::place(Self, DisplayRect, content_width? : Double, content_height? : Double) -> FlyoutPlacementResult
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HitTestMode {
+  All
+  PassThrough
+  InteractiveRects(Array[DisplayRect])
+}
+
+pub struct MemoryWindowManager {
+  // private fields
+}
+pub fn MemoryWindowManager::app_badge(Self) -> String
+pub fn MemoryWindowManager::close_all_secondary(Self) -> Unit
+pub fn MemoryWindowManager::close_window(Self, String) -> Bool
+pub fn MemoryWindowManager::configure_panel(Self, String, PanelSpec) -> Bool
+pub fn MemoryWindowManager::focus_window(Self, String) -> Bool
+pub fn MemoryWindowManager::get_window_spec(Self, String) -> SecondaryWindowSpec?
+pub fn MemoryWindowManager::has_quit_interceptor(Self) -> Bool
+pub fn MemoryWindowManager::hide_window(Self, String) -> Bool
+pub fn MemoryWindowManager::hit_test_mode(Self, String) -> HitTestMode
+pub fn MemoryWindowManager::hit_test_point(Self, String, Double, Double) -> Bool
+pub fn MemoryWindowManager::is_click_through(Self, Int32) -> Bool
+pub fn MemoryWindowManager::is_content_protected(Self, Int32) -> Bool
+pub fn MemoryWindowManager::list_displays(Self) -> Array[DisplayInfo]
+pub fn MemoryWindowManager::list_windows(Self) -> Array[String]
+pub fn MemoryWindowManager::new(displays? : Array[DisplayInfo], allow_secondary? : Bool) -> Self
+pub fn MemoryWindowManager::open_window(Self, SecondaryWindowSpec) -> Result[String, String]
+pub fn MemoryWindowManager::panel_spec(Self, String) -> PanelSpec?
+pub fn MemoryWindowManager::request_quit(Self, QuitReason) -> QuitDecision
+pub fn MemoryWindowManager::set_app_badge(Self, String) -> Bool
+pub fn MemoryWindowManager::set_click_through(Self, Int32, Bool) -> Bool
+pub fn MemoryWindowManager::set_content_protection(Self, Int32, Bool) -> Bool
+pub fn MemoryWindowManager::set_hit_test_mode(Self, String, HitTestMode) -> Bool
+pub fn MemoryWindowManager::set_quit_interceptor(Self, ((QuitReason) -> QuitDecision)?) -> Bool
+pub fn MemoryWindowManager::set_taskbar_progress(Self, Int32, Double?) -> Bool
+pub fn MemoryWindowManager::set_window_bounds(Self, String, Double, Double, Double, Double) -> Bool
+pub fn MemoryWindowManager::set_window_title(Self, String, String) -> Bool
+pub fn MemoryWindowManager::show_window(Self, String) -> Bool
+pub fn MemoryWindowManager::single_display(Double, Double, Double, allow_secondary? : Bool) -> Self
+pub fn MemoryWindowManager::taskbar_progress(Self, Int32) -> Double?
+pub impl WindowManagerDriver for MemoryWindowManager
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PanelLayer {
+  Normal
+  Floating
+  StatusBar
+  PopUpMenu
+  ScreenSaver
+}
+pub fn PanelLayer::from_wire_string(String) -> Self
+pub fn PanelLayer::to_wire_string(Self) -> String
+pub impl Show for PanelLayer
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PanelSpec {
+  non_activating : Bool
+  hide_on_blur : Bool
+  fit_content : Bool
+  all_workspaces : Bool
+  layer : PanelLayer
+}
+pub fn PanelSpec::from_window_spec_v2(WindowSpecV2, layer? : PanelLayer) -> Self
+pub fn PanelSpec::new(non_activating? : Bool, hide_on_blur? : Bool, fit_content? : Bool, all_workspaces? : Bool, layer? : PanelLayer) -> Self
+pub fn PanelSpec::spotlight() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum QuitDecision {
+  Allow
+  Cancel(String)
+  Defer(String)
+}
+pub fn QuitDecision::allows_immediate_quit(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum QuitReason {
+  UserCommand
+  SystemLogout
+  SystemShutdown
+  LastWindowClosed
+  Programmatic
+}
+pub fn QuitReason::from_wire_string(String) -> Self
+pub fn QuitReason::to_wire_string(Self) -> String
+pub impl Show for QuitReason
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SecondaryWindowSpec {
+  id : String
+  title : String
+  x : Double?
+  y : Double?
+  width : Double
+  height : Double
+  screen_id : String?
+  resizable : Bool
+  closable : Bool
+  floating : Bool
+  visible : Bool
+  window_chrome : String?
+  titlebar_style : String
+  window_material : String?
+  transparent : Bool
+  depth_pt : Double?
+  spatial_role : String?
+}
+pub fn SecondaryWindowSpec::equal(Self, Self) -> Bool
+pub fn SecondaryWindowSpec::new(String, title? : String, x? : Double?, y? : Double?, width? : Double, height? : Double, screen_id? : String?, resizable? : Bool, closable? : Bool, floating? : Bool, visible? : Bool, window_chrome? : String?, titlebar_style? : String, window_material? : String?, transparent? : Bool, depth_pt? : Double?, spatial_role? : String?) -> Self
+pub fn SecondaryWindowSpec::not_equal(Self, Self) -> Bool
+pub fn SecondaryWindowSpec::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TitleBarStyle {
+  Default
+  Hidden
+  Frameless
+}
+pub fn TitleBarStyle::from_wire_string(String) -> Self
+pub fn TitleBarStyle::to_wire_string(Self) -> String
+pub impl Show for TitleBarStyle
+
+pub(all) struct TrackedWindowState {
+  id : String
+  parent_id : String?
+  is_flyout : Bool
+  is_panel : Bool
+  mut keep_active : Bool
+  mut focus_known : Bool
+  mut drawn_active : Bool
+}
+
+pub struct WindowActiveTracker {
+  // private fields
+}
+pub fn WindowActiveTracker::is_drawn_active(Self, String) -> Bool
+pub fn WindowActiveTracker::mark_shown_without_focus(Self, String) -> Unit
+pub fn WindowActiveTracker::new() -> Self
+pub fn WindowActiveTracker::recompute(Self) -> Array[(String, Bool)]
+pub fn WindowActiveTracker::register(Self, String, parent_id? : String?, is_flyout? : Bool, is_panel? : Bool, keep_active? : Bool) -> Unit
+pub fn WindowActiveTracker::set_focused(Self, String?) -> Unit
+pub fn WindowActiveTracker::set_keep_active(Self, String, Bool) -> Unit
+pub fn WindowActiveTracker::unregister(Self, String) -> Unit
+
+pub struct WindowCapHost {
+  // private fields
+}
+pub fn WindowCapHost::chrome_state_json(Self) -> String
+pub fn WindowCapHost::close(Self) -> Unit
+pub fn WindowCapHost::close_all_secondary(Self) -> Unit
+pub fn WindowCapHost::configure(Self, String) -> Unit
+pub fn WindowCapHost::info_json(Self) -> String
+pub fn WindowCapHost::minimize(Self) -> Unit
+pub fn WindowCapHost::new(&WindowManagerDriver, title? : String, chrome? : WindowChromeState, get_hooks? : () -> WindowPrimaryHooks?, fallback_dimensions? : () -> (Double, Double, Double)) -> Self
+pub fn WindowCapHost::resize(Self, Double, Double) -> Unit
+pub fn WindowCapHost::session(Self) -> WindowSession
+pub fn WindowCapHost::set_title(Self, String) -> Unit
+pub fn WindowCapHost::start_drag(Self) -> Unit
+pub fn WindowCapHost::title(Self) -> String
+pub fn WindowCapHost::toggle_maximize(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowChromeState {
+  titlebar_style : String
+  window_chrome : String?
+  window_material : String?
+  transparent : Bool
+}
+pub fn WindowChromeState::default(titlebar_style? : String, window_chrome? : String?, window_material? : String?, transparent? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WindowKind {
+  Normal
+  Dialog
+  Panel
+  Popup
+  Overlay
+}
+pub fn WindowKind::from_wire_string(String) -> Self
+pub fn WindowKind::to_wire_string(Self) -> String
+pub impl Show for WindowKind
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WindowMode {
+  Normal
+  Maximized
+  FullScreen
+}
+pub fn WindowMode::from_wire_string(String) -> Self
+pub fn WindowMode::to_wire_string(Self) -> String
+pub impl Show for WindowMode
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowPlacement {
+  mode : WindowMode
+  bounds : DisplayRect
+}
+pub fn WindowPlacement::fit_on_displays(Self, Array[DisplayInfo]) -> Self
+pub fn WindowPlacement::from_json_string(String) -> Self raise WindowDisplayError
+pub fn WindowPlacement::new(WindowMode, DisplayRect) -> Self
+pub fn WindowPlacement::to_json_string(Self) -> String
+pub fn WindowPlacement::with_bounds(Self, DisplayRect) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WindowPointerEvents {
+  Auto
+  None
+  Painted
+}
+pub fn WindowPointerEvents::from_wire_string(String) -> Self
+pub fn WindowPointerEvents::to_wire_string(Self) -> String
+pub impl Show for WindowPointerEvents
+
+pub(all) struct WindowPrimaryHooks {
+  title : String
+  chrome : WindowChromeState
+  set_title : (String) -> Unit
+  resize : (Double, Double) -> Unit
+  minimize : () -> Unit
+  toggle_maximize : () -> Unit
+  start_drag : () -> Unit
+  close : () -> Unit
+  configure_chrome : (String) -> Unit
+  dimensions : () -> (Double, Double, Double)
+}
+
+pub struct WindowSession {
+  // private fields
+}
+pub fn WindowSession::close_all_secondary(Self) -> Unit
+pub fn WindowSession::close_window(Self, String) -> Bool
+pub fn WindowSession::configure_panel(Self, String, PanelSpec) -> Bool
+pub fn WindowSession::focus_window(Self, String) -> Bool
+pub fn WindowSession::hide_window(Self, String) -> Bool
+pub fn WindowSession::list_displays(Self) -> Array[DisplayInfo]
+pub fn WindowSession::list_windows(Self) -> Array[String]
+pub fn WindowSession::new(&WindowManagerDriver) -> Self
+pub fn WindowSession::open_window(Self, SecondaryWindowSpec) -> Result[String, String]
+pub fn WindowSession::set_hit_test_mode(Self, String, HitTestMode) -> Bool
+pub fn WindowSession::set_window_bounds(Self, String, Double, Double, Double, Double) -> Bool
+pub fn WindowSession::set_window_title(Self, String, String) -> Bool
+pub fn WindowSession::show_window(Self, String) -> Bool
+pub impl WindowManagerDriver for WindowSession
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowSpecV2 {
+  id : String
+  kind : WindowKind
+  parent_id : String?
+  title : String
+  x : Double?
+  y : Double?
+  width : Double
+  height : Double
+  screen_id : String?
+  resizable : Bool
+  closable : Bool
+  floating : Bool
+  visible : Bool
+  window_chrome : String?
+  titlebar_style : TitleBarStyle
+  window_material : String?
+  transparent : Bool
+  pointer_events : WindowPointerEvents
+  non_activating : Bool
+  hide_on_blur : Bool
+  all_workspaces : Bool
+  skip_taskbar : Bool
+  state_key : String?
+  traffic_lights_offset : (Double, Double)?
+  fit_content : Bool
+  flyout : FlyoutSpec?
+}
+pub fn WindowSpecV2::from_secondary_spec(SecondaryWindowSpec, kind? : WindowKind, pointer_events? : WindowPointerEvents, state_key? : String?) -> Self
+pub fn WindowSpecV2::new(String, kind? : WindowKind, parent_id? : String?, title? : String, x? : Double?, y? : Double?, width? : Double, height? : Double, screen_id? : String?, resizable? : Bool, closable? : Bool, floating? : Bool, visible? : Bool, window_chrome? : String?, titlebar_style? : TitleBarStyle, window_material? : String?, transparent? : Bool, pointer_events? : WindowPointerEvents, non_activating? : Bool, hide_on_blur? : Bool, all_workspaces? : Bool, skip_taskbar? : Bool, state_key? : String?, traffic_lights_offset? : (Double, Double)?, fit_content? : Bool, flyout? : FlyoutSpec?) -> Self
+pub fn WindowSpecV2::resolve_bounds(Self, Array[DisplayInfo], state_store? : WindowStateStore?) -> DisplayRect
+pub fn WindowSpecV2::to_secondary_spec(Self) -> SecondaryWindowSpec
+
+pub struct WindowStateStore {
+  // private fields
+}
+pub fn WindowStateStore::in_memory() -> Self
+pub fn WindowStateStore::load_fitted(Self, String, Array[DisplayInfo]) -> WindowPlacement?
+pub fn WindowStateStore::new((String) -> String?, (String, String) -> Unit, key_prefix? : String) -> Self
+pub fn WindowStateStore::save(Self, String, WindowPlacement) -> Unit
+
+// Type aliases
+
+// Traits
+pub(open) trait WindowManagerDriver {
+  fn list_displays(Self) -> Array[DisplayInfo]
+  fn open_window(Self, SecondaryWindowSpec) -> Result[String, String]
+  fn close_window(Self, String) -> Bool
+  fn set_window_bounds(Self, String, Double, Double, Double, Double) -> Bool
+  fn set_window_title(Self, String, String) -> Bool
+  fn show_window(Self, String) -> Bool
+  fn hide_window(Self, String) -> Bool
+  fn focus_window(Self, String) -> Bool
+  fn list_windows(Self) -> Array[String]
+  fn close_all_secondary(Self) -> Unit
+  fn set_content_protection(Self, Int32, Bool) -> Bool = _
+  fn set_click_through(Self, Int32, Bool) -> Bool = _
+  fn set_app_badge(Self, String) -> Bool = _
+  fn set_taskbar_progress(Self, Int32, Double?) -> Bool = _
+  fn configure_panel(Self, String, PanelSpec) -> Bool = _
+  fn set_hit_test_mode(Self, String, HitTestMode) -> Bool = _
+  fn set_quit_interceptor(Self, ((QuitReason) -> QuitDecision)?) -> Bool = _
+  fn request_quit(Self, QuitReason) -> QuitDecision = _
+}
+
+pub(open) trait WindowV2Driver {
+  fn open_window_v2(Self, WindowSpecV2) -> Result[String, String]
+  fn set_window_pointer_events(Self, String, WindowPointerEvents) -> Bool
+  fn update_painted_rects(Self, String, Array[DisplayRect]) -> Bool
+  fn fit_window_content(Self, String, Double, Double) -> Bool
+}

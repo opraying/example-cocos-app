@@ -1,0 +1,9 @@
+import {
+  "opraying/objc2/AppKit",
+  "opraying/ui-native/UiAppKit",
+  "opraying/ui-kit-playground/authoring_demo/app",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

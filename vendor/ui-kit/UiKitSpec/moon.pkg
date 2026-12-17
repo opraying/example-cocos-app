@@ -1,0 +1,6 @@
+// Framework-agnostic Primitive Spec, Slot contracts, and Agent Bridge (`native+js`).
+import {
+  "moonbitlang/core/json",
+}
+
+supported_targets = "native+js"

@@ -827,6 +827,7 @@ pub fn register_canvas_view(
               st.dirty = true
             }
           }
+          CustomProp("resize_enabled", Bool(_)) => ()
           _ => ()
         }
       },
@@ -857,6 +858,7 @@ pub fn register_canvas_view(
             st.backend = @UiGpu.default_gpu_backend()
             st.dirty = true
           }
+          "resize_enabled" => ()
           _ => ()
         }
       },

@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui/UiDom"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/js/Dom",
+  "opraying/reactive/Reactive",
+  "opraying/ui/Ui",
+}
+
+// Values
+pub fn current_browser_url() -> String
+
+pub fn decode_hydration_json(String?) -> @json.Json? raise UiHtmlMountError
+
+pub fn[Props, Model, Msg] hydrate_by_id(@Dom.Document, String, @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, script_id? : String, intercept_links? : Bool, restore? : Bool, sync_head? : Bool, scroll? : Bool, mount_hooks? : DomMountHook) -> MountedDomRoot[Model, Msg] raise UiHtmlMountError
+
+pub fn[Props, Model, Msg] hydrate_or_mount_by_id(@Dom.Document, String, @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, script_id? : String, intercept_links? : Bool, restore? : Bool, sync_head? : Bool, scroll? : Bool, mount_hooks? : DomMountHook) -> MountedDomRoot[Model, Msg] raise UiHtmlMountError
+
+pub fn[Props, Model, Msg] mount_by_id(@Dom.Document, String, @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, intercept_links? : Bool, restore? : Bool, sync_head? : Bool, scroll? : Bool, mount_hooks? : DomMountHook) -> MountedDomRoot[Model, Msg] raise UiHtmlMountError
+
+pub fn[Props, Model, Msg] mount_in_element(@Dom.Document, @Dom.Element, @Ui.UiComp[Props, Model, Msg, @Ui.NoEnv], Props, hydrated_state? : @json.Json, hydrate? : Bool, intercept_links? : Bool, restore? : Bool, sync_head? : Bool, scroll? : Bool, mount_hooks? : DomMountHook) -> MountedDomRoot[Model, Msg]
+
+pub fn[Msg, R] on_mount(@Ui.ViewBuilder[Msg, R], String, (@Dom.Element, @Reactive.Graph) -> Unit) -> @Ui.ViewBuilder[Msg, R]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror UiHtmlMountError {
+  ElementNotFound(String)
+  InvalidHydrationJson(String)
+  DomOperationFailed(String)
+}
+pub impl Show for UiHtmlMountError
+
+// Types and methods
+pub struct DomMountHook {
+  // private fields
+}
+pub fn[Msg, R] DomMountHook::attach(Self, @Ui.ViewBuilder[Msg, R], String, (@Dom.Element, @Reactive.Graph) -> Unit) -> @Ui.ViewBuilder[Msg, R]
+pub fn DomMountHook::make() -> Self
+pub fn DomMountHook::register(Self, String, (@Dom.Element, @Reactive.Graph) -> Unit) -> Unit
+pub fn DomMountHook::unregister(Self, String) -> Unit
+
+pub struct MountedDomRoot[Model, Msg] {
+  // private fields
+}
+pub fn[Model, Msg] MountedDomRoot::dispose(Self[Model, Msg]) -> Unit
+pub fn[Model, Msg] MountedDomRoot::model(Self[Model, Msg]) -> Model
+pub fn[Model, Msg] MountedDomRoot::send(Self[Model, Msg], Msg) -> Unit
+pub async fn[Model, Msg] MountedDomRoot::settle(Self[Model, Msg]) -> Unit
+pub fn[Model, Msg] MountedDomRoot::sync_subs(Self[Model, Msg]) -> Unit
+
+// Type aliases
+
+// Traits

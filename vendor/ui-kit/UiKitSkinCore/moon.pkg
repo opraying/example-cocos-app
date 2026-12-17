@@ -1,0 +1,20 @@
+// Skin contract mechanism + Default base (Component Authoring Spec §3.7 v2):
+// `Skin`, `SemanticPalette`, the base part table / required key list,
+// `part_class` / `compile_part`. Kernel package: zero ui-host / FFI.
+import {
+  "opraying/tailwind/Tailwind" @tw_compiler,
+  "opraying/tailwind/TailwindMerge" @tw_merge,
+  "opraying/tailwind/TailwindTokens" @tw,
+}
+
+import {
+  "opraying/tailwind/TailwindTokens" @tw,
+} for "test"
+
+supported_targets = "native+js"
+
+warnings = "-29"
+
+options(
+  targets: { "merge_js.mbt": [ "js" ], "merge_native.mbt": [ "native" ] },
+)

@@ -1,6 +1,6 @@
 ///|
 /// Presentation-driven motion bridge (`PresentationMotion`) implementing
-/// `@UiHostCore.HostMotionOps[Int32]` for any host that can write a sampled
+/// `@HostDriverCore.HostMotionOps[Int32]` for any host that can write a sampled
 /// presentation over its model tree (GTK 4, WinUI 3, Android Views, Win32).
 ///
 /// Curves are sampled by the portable `@MotionUi.SamplerBackend` (the same
@@ -20,7 +20,7 @@
 /// and the model value is restored once a channel settles. Retiring nodes stop
 /// hit testing (`set_interactive`). `reduce_motion` snaps.
 ///
-/// A surface implements `@UiHostCore.PresentationHost`; the platform packages
+/// A surface implements `@HostDriverCore.PresentationHost`; the platform packages
 /// (`HostMotionGtk`, `HostMotionWinUI3`, ...) only name the types for it.
 
 ///|
@@ -134,7 +134,7 @@ pub fn PresentationMotion::new(
 
 ///|
 /// `PresentationTarget` writing to `surface`'s presentation layer.
-pub fn[S : @UiHostCore.PresentationHost] presentation_target(
+pub fn[S : @HostDriverCore.PresentationHost] presentation_target(
   surface : S,
 ) -> PresentationTarget {
   {
@@ -159,7 +159,7 @@ pub fn[S : @UiHostCore.PresentationHost] presentation_target(
 /// `MotionOps[Int32]` via `set_motion_ops`. Call before the surface's
 /// `host_ops()` is captured (the `setup` hook of `mount_window` /
 /// `mount_session`).
-pub fn[S : @UiHostCore.PresentationHost] PresentationMotion::attach(
+pub fn[S : @HostDriverCore.PresentationHost] PresentationMotion::attach(
   surface : S,
 ) -> PresentationMotion {
   let host = PresentationMotion::new(presentation_target(surface))
@@ -477,11 +477,11 @@ fn PresentationMotion::start(
 }
 
 ///|
-/// Build the `@UiHostCore.HostMotionOps[Int32]` vtable backed by `self`.
+/// Build the `@HostDriverCore.HostMotionOps[Int32]` vtable backed by `self`.
 pub fn PresentationMotion::motion_ops(
   self : PresentationMotion,
-) -> @UiHostCore.HostMotionOps[Int32] {
-  @UiHostCore.HostMotionOps::make(
+) -> @HostDriverCore.HostMotionOps[Int32] {
+  @HostDriverCore.HostMotionOps::make(
     animate_frame=fn(node, from_rect, to_rect, tr) {
       if (self.target.reduce_motion)() {
         return

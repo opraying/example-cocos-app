@@ -1,0 +1,77 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Gamepad"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn apply_deadzone(Double, deadzone? : Double) -> Double
+
+pub fn detect_gamepad_family(String) -> GamepadFamily
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum GamepadFamily {
+  Xbox
+  PlayStation
+  Nintendo
+  Generic
+}
+
+pub struct GamepadHost {
+  // private fields
+}
+pub fn GamepadHost::connected_pads(Self) -> Array[GamepadSnapshot]
+pub fn GamepadHost::is_supported(Self) -> Bool
+pub fn[D : GamepadDriver] GamepadHost::new(D) -> Self
+pub fn GamepadHost::new_dyn(&GamepadDriver) -> Self
+pub fn GamepadHost::pad(Self, Int32) -> GamepadSnapshot?
+pub fn GamepadHost::poll_pads(Self) -> Array[GamepadSnapshot]
+pub fn GamepadHost::rumble(Self, Int32, RumbleSpec) -> Bool
+pub fn GamepadHost::stop_rumble(Self, Int32) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GamepadSnapshot {
+  index : Int32
+  id : String
+  name : String
+  family : GamepadFamily
+  connected : Bool
+  buttons : Array[Double]
+  axes : Array[Double]
+}
+pub fn GamepadSnapshot::axis(Self, Int32, deadzone? : Double) -> Double
+pub fn GamepadSnapshot::button(Self, Int32) -> Double
+pub fn GamepadSnapshot::is_pressed(Self, Int32, threshold? : Double) -> Bool
+
+pub struct MemoryGamepadDriver {
+  // private fields
+}
+pub fn MemoryGamepadDriver::active_rumble(Self, Int32) -> RumbleSpec?
+pub fn MemoryGamepadDriver::connect_pad(Self, Int32, String, String, buttons? : Array[Double], axes? : Array[Double]) -> GamepadSnapshot
+pub fn MemoryGamepadDriver::disconnect_pad(Self, Int32) -> Bool
+pub fn MemoryGamepadDriver::new(supported? : Bool) -> Self
+pub fn MemoryGamepadDriver::rumble_history(Self) -> Array[(Int32, RumbleSpec)]
+pub fn MemoryGamepadDriver::set_pad(Self, GamepadSnapshot) -> Unit
+pub impl GamepadDriver for MemoryGamepadDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RumbleSpec {
+  low_freq : Double
+  high_freq : Double
+  duration_ms : Int32
+}
+pub fn RumbleSpec::clamped(Self) -> Self
+
+// Type aliases
+
+// Traits
+pub(open) trait GamepadDriver {
+  fn is_supported(Self) -> Bool
+  fn poll_pads(Self) -> Array[GamepadSnapshot]
+  fn rumble(Self, Int32, RumbleSpec) -> Bool
+  fn stop_rumble(Self, Int32) -> Bool
+}

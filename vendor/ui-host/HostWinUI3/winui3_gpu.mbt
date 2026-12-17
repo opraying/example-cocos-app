@@ -420,6 +420,6 @@ pub fn register_gpu_view(
   surface.scale_listeners.push(fn(_scale) {
     views.each(fn(v) { if !v.has_scale_override() { views.sync(v) } })
   })
-  views.install(session)
+  views.install(session.view_context())
   { panels, views, cbs, }
 }

@@ -1,0 +1,183 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Tray"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+}
+
+// Values
+pub const TRAY_CHANNEL : String = "tray"
+
+pub fn find_tray_item(Array[TrayMenuItem], String) -> TrayMenuItem?
+
+pub fn flatten_tray_item_ids(Array[TrayMenuItem]) -> Array[String]
+
+pub fn parse_tray_event_json(String) -> TrayEvent raise TrayError
+
+pub fn parse_tray_menu_json(String) -> Array[TrayMenuItem] raise TrayError
+
+pub fn serialize_tray_event_json(TrayEvent) -> String
+
+pub fn serialize_tray_menu_json(Array[TrayMenuItem]) -> String
+
+pub fn set_tray_item_enabled(Array[TrayMenuItem], String, Bool) -> Array[TrayMenuItem] raise TrayError
+
+pub fn toggle_tray_item(Array[TrayMenuItem], String) -> (Array[TrayMenuItem], Bool?) raise TrayError
+
+pub fn tray_cap_mount(driver? : &TrayDriver?, prefix? : String) -> @CapMount.CapMount[TraySession]
+
+pub fn tray_cap_table() -> @CapTable.CapTable[TraySession]
+
+pub fn tray_event_payload(String, TrayEvent) -> @json.Json
+
+pub fn validate_tray_menu(Array[TrayMenuItem]) -> Unit raise TrayError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror TrayError {
+  EmptyItemId
+  DuplicateItemId(String)
+  InvalidAccelerator(String)
+  InvalidRadioGroup(String)
+  InvalidJson(String)
+  ItemNotFound(String)
+}
+pub fn TrayError::equal(Self, Self) -> Bool
+pub fn TrayError::not_equal(Self, Self) -> Bool
+pub fn TrayError::output(Self, &Logger) -> Unit
+pub fn TrayError::to_repr(Self) -> @debug.Repr
+pub fn TrayError::to_string(Self) -> String
+pub impl Show for TrayError
+
+// Types and methods
+pub struct MemoryTrayDriver {
+  // private fields
+}
+pub fn MemoryTrayDriver::active_count(Self) -> Int32
+pub fn MemoryTrayDriver::new(supported? : Bool) -> Self
+pub fn MemoryTrayDriver::simulate_activate(Self, String, Double, Double) -> Bool
+pub fn MemoryTrayDriver::simulate_item_click(Self, String, String) -> Bool
+pub fn MemoryTrayDriver::tray_ids(Self) -> Array[String]
+pub impl TrayDriver for MemoryTrayDriver
+
+pub struct NoopTrayDriver(Unit)
+pub fn NoopTrayDriver::new() -> Self
+pub impl TrayDriver for NoopTrayDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TrayEvent {
+  Click(item_id~ : String, checked~ : Bool?)
+  TrayActivate(x~ : Double, y~ : Double)
+  TraySecondaryActivate(x~ : Double, y~ : Double)
+  ContextMenu(x~ : Double, y~ : Double)
+}
+pub fn TrayEvent::equal(Self, Self) -> Bool
+pub fn TrayEvent::not_equal(Self, Self) -> Bool
+pub fn TrayEvent::to_repr(Self) -> @debug.Repr
+
+pub struct TrayHost {
+  // private fields
+}
+pub fn TrayHost::create(Self, String, title? : String, tooltip? : String, icon_name? : String?) -> Result[Unit, String]
+pub fn TrayHost::destroy(Self, String) -> Bool
+pub fn TrayHost::destroy_all(Self) -> Unit
+pub fn TrayHost::get_spec(Self, String) -> TraySpec?
+pub fn TrayHost::has_pending_events(Self) -> Bool
+pub fn TrayHost::is_supported(Self) -> Bool
+pub fn TrayHost::list_ids(Self) -> Array[String]
+pub fn TrayHost::new(&TrayDriver) -> Self
+pub fn TrayHost::poll_events_json(Self) -> String
+pub fn TrayHost::set_icon_name(Self, String, String?) -> Result[Unit, String]
+pub fn TrayHost::set_icon_rgba8(Self, String, Int32, Int32, Bytes) -> Result[Unit, String]
+pub fn TrayHost::set_menu(Self, String, Array[TrayMenuItem]) -> Result[Unit, String]
+pub fn TrayHost::set_menu_json(Self, String, String) -> Result[Unit, String]
+pub fn TrayHost::set_status(Self, String, TrayStatus) -> Result[Unit, String]
+pub fn TrayHost::set_title(Self, String, String) -> Result[Unit, String]
+pub fn TrayHost::set_tooltip(Self, String, String) -> Result[Unit, String]
+pub fn TrayHost::set_visible(Self, String, Bool) -> Result[Unit, String]
+pub fn TrayHost::take_events(Self) -> Array[(String, TrayEvent)]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TrayMenuItem {
+  id : String
+  label : String
+  enabled : Bool
+  accelerator : String?
+  kind : TrayMenuItemKind
+}
+pub fn TrayMenuItem::checkbox(String, String, checked? : Bool, enabled? : Bool, accelerator? : String?) -> Self
+pub fn TrayMenuItem::equal(Self, Self) -> Bool
+pub fn TrayMenuItem::normal(String, String, enabled? : Bool, accelerator? : String?) -> Self
+pub fn TrayMenuItem::not_equal(Self, Self) -> Bool
+pub fn TrayMenuItem::radio(String, String, group~ : Int32, checked? : Bool, enabled? : Bool, accelerator? : String?) -> Self
+pub fn TrayMenuItem::separator(id? : String) -> Self
+pub fn TrayMenuItem::submenu(String, String, Array[Self], enabled? : Bool) -> Self
+pub fn TrayMenuItem::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TrayMenuItemKind {
+  Normal
+  Checkbox(checked~ : Bool)
+  Radio(checked~ : Bool, group~ : Int32)
+  Separator
+  Submenu(children~ : Array[TrayMenuItem])
+}
+pub fn TrayMenuItemKind::equal(Self, Self) -> Bool
+pub fn TrayMenuItemKind::not_equal(Self, Self) -> Bool
+pub fn TrayMenuItemKind::to_repr(Self) -> @debug.Repr
+
+pub struct TraySession {
+  // private fields
+}
+pub fn TraySession::destroy_all(Self) -> Unit
+pub fn TraySession::has_pending_events(Self) -> Bool
+pub fn TraySession::host(Self) -> TrayHost
+pub fn TraySession::ids(Self) -> Array[String]
+pub fn TraySession::native_id(Self, String) -> String
+pub fn TraySession::new(&TrayDriver, prefix? : String) -> Self
+pub fn TraySession::take_events(Self) -> Array[@json.Json]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TraySpec {
+  id : String
+  title : String
+  tooltip : String
+  icon_name : String?
+  status : TrayStatus
+  menu : Array[TrayMenuItem]
+}
+pub fn TraySpec::equal(Self, Self) -> Bool
+pub fn TraySpec::not_equal(Self, Self) -> Bool
+pub fn TraySpec::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TrayStatus {
+  Active
+  Attention
+  Passive
+}
+pub fn TrayStatus::equal(Self, Self) -> Bool
+pub fn TrayStatus::from_wire_string(String) -> Self raise TrayError
+pub fn TrayStatus::not_equal(Self, Self) -> Bool
+pub fn TrayStatus::to_repr(Self) -> @debug.Repr
+pub fn TrayStatus::to_wire_string(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait TrayDriver {
+  fn is_supported(Self) -> Bool
+  fn create(Self, String, String, String, String?, (TrayEvent) -> Unit) -> Result[Unit, String]
+  fn set_title(Self, String, String) -> Result[Unit, String]
+  fn set_tooltip(Self, String, String) -> Result[Unit, String]
+  fn set_icon_name(Self, String, String?) -> Result[Unit, String]
+  fn set_icon_rgba8(Self, String, Int32, Int32, Bytes) -> Result[Unit, String]
+  fn set_status(Self, String, TrayStatus) -> Result[Unit, String]
+  fn set_menu(Self, String, Array[TrayMenuItem], (String) -> Unit) -> Result[Unit, String]
+  fn set_visible(Self, String, Bool) -> Result[Unit, String]
+  fn destroy(Self, String) -> Unit
+  fn destroy_all(Self) -> Unit
+}

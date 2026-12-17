@@ -1,0 +1,24 @@
+// Zero-FFI Effect UI (opraying/ui) Layer, CmdService, and SubService bindings over CapSession.
+import {
+  "opraying/ui/Ui",
+  "opraying/host-value/HostValue",
+  "opraying/caps/CapError",
+  "opraying/caps/CapSession",
+  "opraying/caps/Tray",
+  "opraying/caps/Hotkeys",
+  "opraying/caps/AppLinks",
+}
+
+import {
+  "opraying/caps-ui/CapsUi",
+  "opraying/ui/Ui",
+  "opraying/caps/CapSession",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+  "opraying/caps/CapBundle",
+  "opraying/caps/CapError",
+  "opraying/caps/Tray",
+  "opraying/caps/AppLinks",
+} for "test"
+
+supported_targets = "native+js"

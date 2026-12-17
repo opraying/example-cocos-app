@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "opraying/caps/Nfc" @nfc,
+} for "test"
+
+supported_targets = "native+js"

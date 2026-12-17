@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitSkinTesting"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/ui-kit/UiKitSkinCore",
+}
+
+// Values
+pub fn check_skin(@UiKitSkinCore.Skin) -> Array[SkinIssue]
+
+pub fn has_unitless_bracket_length(String) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum SkinIssue {
+  UnknownPartKey(String)
+  EmptyPart(String)
+  UncompiledPart(String)
+  UnitlessBracketLength(String, String)
+}
+
+// Type aliases
+
+// Traits

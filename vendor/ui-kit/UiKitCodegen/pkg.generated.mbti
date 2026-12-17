@@ -1,0 +1,52 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-kit/UiKitCodegen"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitSpec",
+}
+
+// Values
+pub fn canonical_host_actions() -> Array[String]
+
+pub fn check_host_parity(supported_tags~ : Array[String], supported_actions~ : Array[String]) -> Array[String]
+
+pub fn generate_agent_skill_md() -> String
+
+pub fn generate_agent_skill_md_for_specs(Array[@UiKitSpec.ComponentSpec], title? : String) -> String
+
+pub fn generate_mbt_host_parity_table() -> String
+
+pub fn generate_ts_effect_ui() -> String
+
+pub fn generate_ts_effect_ui_for_specs(Array[@UiKitSpec.ComponentSpec], vocabulary_name? : String) -> String
+
+pub fn generate_ts_jsx_ui() -> String
+
+pub fn generate_ts_jsx_ui_for_specs(Array[@UiKitSpec.ComponentSpec], jsx_import_from? : String, tree_import_from? : String) -> String
+
+pub fn generate_ts_native_controls() -> String
+
+pub fn generate_ts_recipe_pack(@UiKitSkinCore.Skin) -> String
+
+pub fn host_parity_entries() -> Array[HostSpecParityEntry]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct HostSpecParityEntry {
+  js_name : String
+  layer : String
+  host_tag : String
+  wire_props : Array[String]
+  json_wire_props : Array[String]
+  guest_slots : Array[String]
+  events : Array[String]
+  actions : Array[@UiKitSpec.ActionSpec]
+}
+
+// Type aliases
+
+// Traits

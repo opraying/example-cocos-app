@@ -1,0 +1,1054 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-core/UiHostCore"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/reactive/Reactive",
+}
+
+// Values
+pub const INPUT_EVENT_NAME : String = "input_event"
+
+pub const TRACKED_STATE_FOCUSED : UInt32 = 276
+
+pub const TRACKED_STATE_HOVERED : UInt32 = 2
+
+pub const TRACKED_STATE_PRESSED : UInt32 = 1
+
+pub fn advance_animations_ms(Double) -> Bool
+
+pub fn anim_immediate() -> AnimTransition
+
+pub fn anim_spring(stiffness? : Double, damping? : Double, mass? : Double, velocity? : Double) -> AnimTransition
+
+pub fn anim_spring_with_velocity(stiffness? : Double, damping? : Double, mass? : Double, velocity_pts? : Double, delta_pts? : Double) -> AnimTransition
+
+pub fn anim_timing(duration_ms? : Double, easing? : Easing, delay_ms? : Double) -> AnimTransition
+
+pub fn authoring_system_view_names() -> Array[String]
+
+pub fn date_from_wire_fields(Int32, Int32, Int32, Int32, Int32) -> Double?
+
+pub fn date_mode_from_code(Double) -> String
+
+pub fn date_wire_fields(Double) -> (Int32, Int32, Int32, Int32, Int32)
+
+pub fn decode_grid_tracks(String) -> Array[GridTrack]
+
+pub fn decode_host_dyn_prop(String, String) -> HostProp?
+
+pub fn decode_host_prop(String, HostPropValue) -> HostProp?
+
+pub fn decode_items(String) -> Array[(String, String)]
+
+pub fn decode_resolved_rich_runs(String) -> Array[ResolvedRichRun]
+
+pub fn decode_rich_runs(String) -> Array[TextRun]
+
+pub fn default_plugin_view_names() -> Array[String]
+
+pub fn default_reset_prop(String) -> HostProp?
+
+pub fn dyn_prop_key(String) -> String?
+
+pub fn encode_grid_tracks(ArrayView[GridTrack]) -> String
+
+pub fn encode_items(ArrayView[(String, String)]) -> String
+
+pub fn encode_resolved_rich_runs(ArrayView[ResolvedRichRun]) -> String
+
+pub fn encode_rich_runs(ArrayView[TextRun]) -> String
+
+pub fn format_date_wire(Double, String) -> String
+
+pub fn format_stepper_wire(Double) -> String
+
+pub fn frame_pace_every(Int32, Int32) -> Int32
+
+pub fn frame_pace_period_ms(Int32, Int32) -> Double
+
+pub fn frame_pace_tick_ms(Int32) -> Double
+
+pub fn frame_pace_wake_delay_ms(Double, top_hz? : Int32, req_hz? : Int32) -> Double
+
+pub fn grid_tracks_to_css(Array[GridTrack]) -> String
+
+pub fn has_active_animations() -> Bool
+
+pub let held_key_max_slots : Int32
+
+pub fn hex_color_channels(String) -> (Int32, Int32, Int32)?
+
+pub fn hex_color_from_channels(Int32, Int32, Int32) -> String
+
+pub fn input_key_moves_view(StringView, InputModifiers) -> Bool
+
+pub let input_multi_click_ms : Double
+
+pub let input_multi_click_slop : Double
+
+pub fn interpolate(Double, ArrayView[Double], ArrayView[Double], extrapolate? : Extrapolate) -> Double
+
+pub fn is_dangerous_url(String) -> Bool
+
+pub fn is_system_view(String) -> Bool
+
+pub fn lookup_image_bytes(String) -> Bytes?
+
+pub fn map_custom_html_attr(String) -> String?
+
+pub fn native_scroll_landed(Double, Double, scale? : Double) -> Bool
+
+pub fn normalize_hex_color(String) -> String?
+
+pub fn on_animation_wakeup(() -> Unit) -> () -> Unit
+
+pub fn parse_date_wire(String, String, base_ms? : Double) -> Double?
+
+pub fn parse_double_wire(StringView) -> Double?
+
+pub fn pop_active_anim_registry() -> Unit
+
+pub fn push_active_anim_registry(AnimRegistry) -> Unit
+
+pub fn register_image_bytes(Bytes) -> String
+
+pub fn remove_active_anim_registry(AnimRegistry) -> Unit
+
+pub fn resolve_platform_color(PlatformColor, ColorScheme) -> ColorToken
+
+pub fn sanitize_semantic_html_tag(String) -> String?
+
+pub fn sf_symbol_to_glyph(String) -> String
+
+pub fn spring_settle_ms(stiffness~ : Double, damping~ : Double, mass? : Double) -> Double
+
+pub fn spring_velocity_for_delta(Double, Double) -> Double
+
+pub fn stepper_index_of(Double, Double, Double, Double) -> Int32
+
+pub fn stepper_max_index(Double, Double, Double) -> Int32
+
+pub fn stepper_value_at(Int32, Double, Double, Double) -> Double
+
+pub fn system_view_names() -> Array[String]
+
+pub fn take_pending_animation() -> AnimTransition?
+
+pub fn text_run(String, class? : String) -> TextRun
+
+pub fn web_base_css(viewport_mode? : WebViewportMode) -> String
+
+pub fn web_base_css_with_options(WebBaseCssOptions) -> String
+
+pub fn web_reset_css() -> String
+
+pub fn win32_is_modifier_vk(Int32) -> Bool
+
+pub fn win32_phys_key(Int32, Int32, Bool) -> Int32
+
+pub let win32_vk_processkey : Int32
+
+pub fn[R] with_anim_registry(AnimRegistry, () -> R) -> R
+
+pub fn[R] with_animation(AnimTransition, () -> R) -> R
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AccessibilityState {
+  reduce_motion : Bool
+  screen_reader : Bool
+  bold_text : Bool
+  high_contrast : Bool
+}
+pub fn AccessibilityState::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Align {
+  Start
+  Center
+  End
+  Stretch
+}
+pub fn Align::from_token(String) -> Self?
+pub fn Align::to_token(Self) -> String
+pub impl Show for Align
+
+pub struct AnimRegistry {
+  // private fields
+}
+pub fn AnimRegistry::active_count(Self) -> Int32
+pub fn AnimRegistry::advance_ms(Self, Double) -> Bool
+pub fn AnimRegistry::attach(Self, AnimValue) -> Unit
+pub fn AnimRegistry::clear(Self) -> Unit
+pub fn AnimRegistry::detach(Self, AnimValue) -> Unit
+pub fn AnimRegistry::dispose(Self) -> Unit
+pub fn AnimRegistry::has_active(Self) -> Bool
+pub fn AnimRegistry::id(Self) -> Int32
+pub fn AnimRegistry::new() -> Self
+pub fn AnimRegistry::on_wakeup(Self, () -> Unit) -> () -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AnimTransition {
+  Immediate
+  Timing(duration_ms~ : Double, easing~ : Easing, delay_ms~ : Double)
+  Spring(stiffness~ : Double, damping~ : Double, mass~ : Double, velocity~ : Double)
+}
+pub fn AnimTransition::decode(String) -> Self?
+pub fn AnimTransition::encode(Self) -> String
+pub fn AnimTransition::to_layout_config(Self) -> LayoutAnimationConfig?
+pub impl Show for AnimTransition
+
+pub struct AnimValue {
+  // private fields
+}
+pub fn AnimValue::animate(Self, Double, AnimTransition, on_complete? : () -> Unit) -> Unit
+pub fn AnimValue::bind_registry(Self, AnimRegistry) -> Unit
+pub fn AnimValue::get(Self) -> Double
+pub fn AnimValue::interpolate(Self, ArrayView[Double], ArrayView[Double], extrapolate? : Extrapolate) -> () -> Double
+pub fn AnimValue::is_running(Self) -> Bool
+pub fn AnimValue::new(Double, graph? : @Reactive.Graph, registry? : AnimRegistry) -> Self
+pub fn AnimValue::peek(Self) -> Double
+pub fn AnimValue::set(Self, Double) -> Unit
+pub fn AnimValue::spring(Self, Double, stiffness? : Double, damping? : Double, mass? : Double, velocity? : Double, on_complete? : () -> Unit) -> Unit
+pub fn AnimValue::step(Self, Double) -> Bool
+pub fn AnimValue::stop(Self) -> Unit
+pub fn AnimValue::target(Self) -> Double
+pub fn AnimValue::timing(Self, Double, duration_ms? : Double, easing? : Easing, delay_ms? : Double, on_complete? : () -> Unit) -> Unit
+pub fn AnimValue::unbind_registry(Self, AnimRegistry) -> Unit
+pub fn AnimValue::velocity(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AppLifecycleState {
+  Active
+  Inactive
+  Background
+}
+pub impl Show for AppLifecycleState
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorScheme {
+  Light
+  Dark
+}
+pub impl Show for ColorScheme
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorToken {
+  Primary
+  Secondary
+  Tertiary
+  Accent
+  Blue
+  Green
+  Orange
+  Teal
+  Purple
+  Pink
+  Danger
+}
+pub fn ColorToken::from_token(String) -> Self?
+pub fn ColorToken::to_token(Self) -> String
+pub impl Show for ColorToken
+
+pub(all) enum DeviceChange {
+  Dimensions(WindowDimensions)
+  SafeArea(Insets)
+  ColorScheme(ColorScheme)
+  Accessibility(AccessibilityState)
+  Keyboard(KeyboardState)
+  LayoutDirection(LayoutDirection)
+  AppState(AppLifecycleState)
+  WindowActive(Bool)
+  StatusBarStyle(StatusBarStyle)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DeviceState {
+  color_scheme : ColorScheme
+  dimensions : WindowDimensions
+  app_state : AppLifecycleState
+  safe_area : Insets
+  keyboard : KeyboardState
+  accessibility : AccessibilityState
+  direction : LayoutDirection
+  status_bar : StatusBarStyle
+}
+pub fn DeviceState::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DrawerEdge {
+  Left
+  Right
+}
+pub impl Show for DrawerEdge
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Easing {
+  Linear
+  EaseIn
+  EaseOut
+  EaseInOut
+  CubicBezier(Double, Double, Double, Double)
+  Spring(stiffness~ : Double, damping~ : Double, mass~ : Double)
+}
+pub fn Easing::decode(String) -> Self?
+pub fn Easing::encode(Self) -> String
+pub fn Easing::eval(Self, Double) -> Double
+pub impl Show for Easing
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Extrapolate {
+  Extend
+  Clamp
+  Identity
+}
+pub impl Show for Extrapolate
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FontWeight {
+  Regular
+  Medium
+  Semibold
+  Bold
+}
+pub fn FontWeight::from_token(String) -> Self?
+pub fn FontWeight::to_token(Self) -> String
+pub impl Show for FontWeight
+
+pub struct FrameLateGate {
+  // private fields
+}
+pub fn FrameLateGate::break_chain(Self) -> Unit
+pub fn FrameLateGate::broken_count(Self) -> Int64
+pub fn FrameLateGate::generation(Self) -> UInt32
+pub fn FrameLateGate::is_running(Self) -> Bool
+pub fn FrameLateGate::is_scheduled(Self) -> Bool
+pub fn FrameLateGate::late_rejected_count(Self) -> Int64
+pub fn FrameLateGate::new() -> Self
+pub fn FrameLateGate::on_frame(Self, UInt32, () -> Bool) -> Bool
+pub fn FrameLateGate::request_next(Self) -> UInt32?
+
+pub struct FramePace {
+  // private fields
+}
+pub fn FramePace::every(Self) -> Int32
+pub fn FramePace::last_step_ms(Self) -> Double?
+pub fn FramePace::new(top_hz? : Int32, req_hz? : Int32) -> Self
+pub fn FramePace::on_vsync(Self, Double) -> Bool
+pub fn FramePace::period_ms(Self) -> Double
+pub fn FramePace::reset(Self) -> Unit
+pub fn FramePace::set_rates(Self, top_hz~ : Int32, req_hz~ : Int32) -> Unit
+pub fn FramePace::wake_delay_ms(Self, Double) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GridTrack {
+  Px(Double)
+  Fr(Double)
+  Percent(Double)
+  Auto
+  MinMaxPxFr(Double, Double)
+}
+pub fn GridTrack::from_token(String) -> Self?
+pub fn GridTrack::to_token(Self) -> String
+pub impl Show for GridTrack
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HapticStyle {
+  Generic
+  Alignment
+  LevelChange
+  Selection
+  Impact
+}
+pub fn HapticStyle::to_token(Self) -> String
+pub impl Show for HapticStyle
+
+pub struct HeldKeySet {
+  // private fields
+}
+pub fn HeldKeySet::clear(Self) -> Unit
+pub fn HeldKeySet::contains(Self, Int32) -> Bool
+pub fn HeldKeySet::count(Self) -> Int32
+pub fn HeldKeySet::down(Self, Int32) -> Bool
+pub fn HeldKeySet::keys_snapshot(Self) -> Array[Int32]
+pub fn HeldKeySet::new() -> Self
+pub fn HeldKeySet::seq(Self) -> UInt64
+pub fn HeldKeySet::up(Self, Int32) -> Bool
+
+pub struct HostCustomViewSpec[Node] {
+  create : () -> Node
+  attach : ((Node, (HostEvent) -> Unit) -> Unit)?
+  set_prop : (Node, HostProp) -> Unit
+  unset_prop : ((Node, String) -> Unit)?
+  measure_leaf : (Node, Double?, Double?) -> (Double, Double)
+  set_frame : (Node, Double, Double, Double, Double) -> Unit
+  on_event : ((Node, HostEvent) -> Unit)?
+  run_command : ((Node, String, HostPropValue) -> Result[HostPropValue, String])?
+  destroy : (Node) -> Unit
+  controlled_props : Array[String]
+  should_recycle : ((Node) -> Bool)?
+  prepare_for_recycle : ((Node) -> Unit)?
+}
+pub fn[Node] HostCustomViewSpec::make(create~ : () -> Node, attach? : (Node, (HostEvent) -> Unit) -> Unit, set_prop? : (Node, HostProp) -> Unit, unset_prop? : (Node, String) -> Unit, measure_leaf? : (Node, Double?, Double?) -> (Double, Double), set_frame? : (Node, Double, Double, Double, Double) -> Unit, on_event? : (Node, HostEvent) -> Unit, run_command? : (Node, String, HostPropValue) -> Result[HostPropValue, String], destroy? : (Node) -> Unit, controlled_props? : Array[String], should_recycle? : (Node) -> Bool, prepare_for_recycle? : (Node) -> Unit) -> Self[Node]
+
+pub struct HostDeviceHub {
+  // private fields
+}
+pub fn HostDeviceHub::apply(Self, DeviceChange) -> Unit
+pub fn HostDeviceHub::apply_all(Self, Array[DeviceChange]) -> Unit
+pub fn HostDeviceHub::emit_deep_link(Self, String) -> Unit
+pub fn HostDeviceHub::is_rtl(Self) -> Bool
+pub fn HostDeviceHub::new(initial? : DeviceState, window_active? : Bool) -> Self
+pub fn HostDeviceHub::on_accessibility(Self, (AccessibilityState) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_app_state(Self, (AppLifecycleState) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_color_scheme(Self, (ColorScheme) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_deep_link(Self, (String) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_dimensions(Self, (WindowDimensions) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_direction(Self, (LayoutDirection) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_keyboard(Self, (KeyboardState) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_safe_area(Self, (Insets) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::on_window_active(Self, (Bool) -> Unit) -> () -> Unit
+pub fn HostDeviceHub::register_back_handler(Self, () -> Bool, bottom? : Bool) -> () -> Unit
+pub fn HostDeviceHub::resolve_color(Self, PlatformColor) -> ColorToken
+pub fn HostDeviceHub::set_accessibility(Self, AccessibilityState) -> Unit
+pub fn HostDeviceHub::set_app_state(Self, AppLifecycleState) -> Unit
+pub fn HostDeviceHub::set_color_scheme(Self, ColorScheme) -> Unit
+pub fn HostDeviceHub::set_dimensions(Self, WindowDimensions) -> Unit
+pub fn HostDeviceHub::set_keyboard(Self, KeyboardState) -> Unit
+pub fn HostDeviceHub::set_layout_direction(Self, LayoutDirection) -> Unit
+pub fn HostDeviceHub::set_safe_area(Self, Insets) -> Unit
+pub fn HostDeviceHub::set_status_bar_style(Self, StatusBarStyle) -> Unit
+pub fn HostDeviceHub::set_window_active(Self, Bool) -> Unit
+pub fn HostDeviceHub::state(Self) -> DeviceState
+pub fn HostDeviceHub::trigger_back(Self) -> Bool
+pub fn HostDeviceHub::window_active(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HostEvent {
+  Press
+  PressIn
+  PressOut
+  Hover(Bool)
+  Focus(Bool)
+  Edit(String)
+  ChangeBool(Bool)
+  ChangeStr(String)
+  ChangeNum(Double)
+  Dismiss
+  KeyDown(String)
+  Scroll(Double, Double)
+  Refresh
+  PointerDown(Double, Double, Double)
+  PointerMove(Double, Double, Double)
+  PointerUp(Double, Double, Double)
+  PointerCancel
+  Pan(PanPhase, PanGesture)
+  Custom(String, Array[HostPropValue])
+}
+pub fn HostEvent::as_input(Self) -> InputEvent?
+pub fn HostEvent::as_zoom(Self) -> ZoomGesture?
+pub fn HostEvent::input(InputEvent) -> Self
+pub fn HostEvent::zoom(ZoomGesture) -> Self
+pub impl Show for HostEvent
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HostProp {
+  Padding(Insets)
+  Spacing(Double)
+  Grow(Bool)
+  FlexGrow(Double)
+  FlexShrink(Double)
+  FillCross(Bool)
+  Align(Align)
+  Justify(Justify)
+  Wrap(WrapMode)
+  Width(Double)
+  Height(Double)
+  MinWidth(Double)
+  MaxWidth(Double)
+  MinHeight(Double)
+  MaxHeight(Double)
+  GridColumns(Array[GridTrack])
+  GridRows(Array[GridTrack])
+  RowGap(Double)
+  ColumnGap(Double)
+  TitlebarSafeArea(Bool)
+  Vertical(Bool)
+  Horizontal(Bool)
+  Sticky(Bool)
+  ScrollOffsetX(Double)
+  ScrollOffsetY(Double)
+  ClassName(String)
+  Chrome(String)
+  Surface(SurfaceToken)
+  CornerRadius(Double)
+  Border(Bool)
+  Variant(String)
+  Opacity(Double)
+  TranslateX(Double)
+  TranslateY(Double)
+  ScaleX(Double)
+  ScaleY(Double)
+  TextRole(TextRole)
+  FontSize(Double)
+  FontWeight(FontWeight)
+  Color(ColorToken)
+  Selectable(Bool)
+  Text(String)
+  Title(String)
+  Value(String)
+  NumValue(Double)
+  Checked(Bool)
+  Selected(String)
+  Min(Double)
+  Max(Double)
+  Step(Double)
+  Indeterminate(Bool)
+  Placeholder(String)
+  Symbol(String)
+  ImageSource(ImageSource)
+  ImageFit(ImageFit)
+  Items(Array[(String, String)])
+  Open(Bool)
+  AnchorWidth(Double)
+  PanEnabled(Bool)
+  PanThreshold(Double)
+  PanAxis(PanAxis)
+  PanCapture(Bool)
+  PanCancelable(Bool)
+  HoverEnabled(Bool)
+  PressedSurface(SurfaceToken)
+  HoverSurface(SurfaceToken)
+  PressedOpacity(Double)
+  Disabled(Bool)
+  TestId(String)
+  Tooltip(String)
+  CustomProp(String, HostPropValue)
+}
+pub fn HostProp::key(Self) -> String
+pub impl Show for HostProp
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HostPropValue {
+  Str(String)
+  Num(Double)
+  Bool(Bool)
+  Bytes(Bytes)
+}
+pub impl Show for HostPropValue
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageFit {
+  Contain
+  Cover
+  Fill
+  Center
+}
+pub fn ImageFit::from_token(String) -> Self?
+pub fn ImageFit::to_token(Self) -> String
+pub impl Show for ImageFit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ImageSource {
+  FilePath(String)
+  RawBytes(Bytes)
+  Symbol(String)
+}
+pub fn ImageSource::from_wire(String) -> Self?
+pub fn ImageSource::to_wire(Self) -> String
+pub impl Show for ImageSource
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InputEvent {
+  Pointer(PointerInput)
+  Wheel(WheelInput)
+  Magnify(MagnifyInput)
+  Key(KeyInput)
+  Focus(Bool)
+}
+pub fn InputEvent::decode(StringView) -> Self?
+pub fn InputEvent::encode(Self) -> String
+
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct InputModifiers {
+  shift : Bool
+  control : Bool
+  alt : Bool
+  meta : Bool
+}
+pub fn InputModifiers::any(Self) -> Bool
+pub fn InputModifiers::from_bits(Int32) -> Self
+pub fn InputModifiers::none() -> Self
+pub fn InputModifiers::primary(Self) -> Bool
+pub fn InputModifiers::to_bits(Self) -> Int32
+
+pub struct InputStream {
+  // private fields
+}
+pub fn InputStream::focus(Self, Bool) -> Unit
+pub fn InputStream::focused(Self) -> Bool
+pub fn InputStream::inside(Self) -> Bool
+pub fn InputStream::key(Self, String, down? : Bool, repeat? : Bool, mods? : InputModifiers) -> Bool
+pub fn InputStream::magnify(Self, Double, Double, Double, phase? : ZoomPhase, time_ms? : Double) -> Unit
+pub fn InputStream::new((HostEvent) -> Unit) -> Self
+pub fn InputStream::pointer(Self, PointerPhase, Double, Double, mods? : InputModifiers, time_ms? : Double, button? : Int32, clicks? : Int32) -> Unit
+pub fn InputStream::pressed(Self) -> Bool
+pub fn InputStream::set_bounds(Self, Double, Double) -> Unit
+pub fn InputStream::set_wheel_capture(Self, WheelCapture) -> Unit
+pub fn InputStream::wheel(Self, Double, Double, Double, Double, precise? : Bool, momentum? : Bool, phase? : ZoomPhase, mods? : InputModifiers, time_ms? : Double) -> Bool
+pub fn InputStream::wheel_capture(Self) -> WheelCapture
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Insets {
+  top : Double
+  right : Double
+  bottom : Double
+  left : Double
+}
+pub fn Insets::all(Double) -> Self
+pub fn Insets::decode(String) -> Self?
+pub fn Insets::encode(Self) -> String
+pub fn Insets::make(top? : Double, right? : Double, bottom? : Double, left? : Double) -> Self
+pub fn Insets::xy(Double, Double) -> Self
+pub fn Insets::zero() -> Self
+pub impl Show for Insets
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Justify {
+  Start
+  Center
+  End
+  SpaceBetween
+  SpaceAround
+  SpaceEvenly
+}
+pub fn Justify::from_token(String) -> Self?
+pub fn Justify::to_token(Self) -> String
+pub impl Show for Justify
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyInput {
+  key : String
+  down : Bool
+  repeat : Bool
+  mods : InputModifiers
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KeyboardAvoidingBehavior {
+  Padding
+  Height
+  Position
+}
+pub impl Show for KeyboardAvoidingBehavior
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyboardState {
+  visible : Bool
+  height : Double
+  animation_duration_ms : Double
+}
+pub fn KeyboardState::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LandmarkKind {
+  Main
+  Nav
+  Header
+  Footer
+  Aside
+  Section
+  Article
+  Search
+}
+pub fn LandmarkKind::from_tag(String) -> Self?
+pub fn LandmarkKind::tag(Self) -> String
+pub impl Show for LandmarkKind
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LayoutAnimationConfig {
+  duration_ms : Double
+  easing : Easing
+  animate_opacity : Bool
+}
+pub fn LayoutAnimationConfig::decode(String) -> Self?
+pub fn LayoutAnimationConfig::ease_in_ease_out(duration_ms? : Double) -> Self
+pub fn LayoutAnimationConfig::encode(Self) -> String
+pub fn LayoutAnimationConfig::linear(duration_ms? : Double) -> Self
+pub fn LayoutAnimationConfig::spring(stiffness? : Double, damping? : Double, mass? : Double, duration_ms? : Double) -> Self
+pub fn LayoutAnimationConfig::to_transition(Self) -> AnimTransition
+pub impl Show for LayoutAnimationConfig
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LayoutDirection {
+  Ltr
+  Rtl
+}
+pub impl Show for LayoutDirection
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MagnifyInput {
+  x : Double
+  y : Double
+  delta : Double
+  phase : ZoomPhase
+  time_ms : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NativeKind {
+  Root
+  VStack
+  HStack
+  ZStack
+  Grid
+  Scroll
+  Spacer
+  Divider
+  Popover
+  Label
+  Paragraph
+  Icon
+  Image
+  Button
+  RowButton
+  Link
+  Heading(Int32)
+  Form
+  Landmark(LandmarkKind)
+  Checkbox
+  Switch
+  Segmented
+  MenuButton
+  SearchField
+  TextField
+  Slider
+  Progress
+  RefreshControl
+  Custom(String)
+}
+pub fn NativeKind::from_tag(String) -> Self?
+pub fn NativeKind::is_container(Self) -> Bool
+pub fn NativeKind::is_controlled(Self) -> Bool
+pub fn NativeKind::native_fallback_kind(Self) -> Self
+pub fn NativeKind::tag(Self) -> String
+pub impl Show for NativeKind
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PanAxis {
+  Any
+  Horizontal
+  Vertical
+}
+pub fn PanAxis::from_token(String) -> Self?
+pub fn PanAxis::to_token(Self) -> String
+pub impl Show for PanAxis
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PanConfig {
+  threshold : Double
+  axis : PanAxis
+  capture : Bool
+  cancelable : Bool
+  rest_ms : Double
+}
+pub fn PanConfig::make(threshold? : Double, axis? : PanAxis, capture? : Bool, cancelable? : Bool, rest_ms? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PanGesture {
+  x0 : Double
+  y0 : Double
+  move_x : Double
+  move_y : Double
+  dx : Double
+  dy : Double
+  vx : Double
+  vy : Double
+  active_touches : Int32
+}
+pub fn PanGesture::decode(String) -> Self?
+pub fn PanGesture::encode(Self) -> String
+pub impl Show for PanGesture
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PanPhase {
+  Start
+  Move
+  End
+  Cancel
+}
+pub impl Show for PanPhase
+
+pub struct PanRecognizer {
+  // private fields
+}
+pub fn PanRecognizer::cancel(Self) -> (PanPhase, PanGesture)?
+pub fn PanRecognizer::config(Self) -> PanConfig
+pub fn PanRecognizer::is_claimed(Self) -> Bool
+pub fn PanRecognizer::new(config? : PanConfig) -> Self
+pub fn PanRecognizer::on_down(Self, Double, Double, Double) -> (PanPhase, PanGesture)?
+pub fn PanRecognizer::on_move(Self, Double, Double, Double) -> (PanPhase, PanGesture)?
+pub fn PanRecognizer::on_up(Self, Double, Double, Double) -> (PanPhase, PanGesture)?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PlatformColor {
+  Semantic(String)
+  Adaptive(light~ : ColorToken, dark~ : ColorToken)
+  Token(ColorToken)
+}
+pub impl Show for PlatformColor
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PointerInput {
+  phase : PointerPhase
+  x : Double
+  y : Double
+  button : Int32
+  pressed : Bool
+  clicks : Int32
+  mods : InputModifiers
+  time_ms : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PointerPhase {
+  Down
+  Move
+  Up
+  Enter
+  Leave
+  Cancel
+}
+pub fn PointerPhase::from_token(StringView) -> Self?
+pub fn PointerPhase::to_token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PresenceEffect {
+  None
+  Fade
+  Grow(scale~ : Double)
+  Pop(scale~ : Double)
+  Slide(dx~ : Double, dy~ : Double)
+}
+pub fn PresenceEffect::decode(String) -> Self?
+pub fn PresenceEffect::encode(Self) -> String
+pub impl Show for PresenceEffect
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ResolvedRichRun {
+  text : String
+  font_size : Double
+  font_weight : Int32
+  italic : Bool
+  font_family : String
+  fg_r : Int32
+  fg_g : Int32
+  fg_b : Int32
+  fg_a : Int32
+  bg_r : Int32
+  bg_g : Int32
+  bg_b : Int32
+  bg_a : Int32
+  decoration : Int32
+  letter_spacing : Double
+  text_transform : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StatusBarStyle {
+  Default
+  LightContent
+  DarkContent
+  Hidden
+}
+pub fn StatusBarStyle::from_token(String) -> Self?
+pub fn StatusBarStyle::to_token(Self) -> String
+pub impl Show for StatusBarStyle
+
+pub struct SurfaceDyn {
+  // private fields
+}
+
+pub struct SurfaceSlot[S] {
+  name : String
+  // private fields
+}
+pub fn[S] SurfaceSlot::id(Self[S]) -> Int32
+pub fn[S] SurfaceSlot::name(Self[S]) -> String
+pub fn[S] SurfaceSlot::new(String) -> Self[S]
+pub fn[S] SurfaceSlot::pack(Self[S], S) -> SurfaceDyn
+pub fn[S] SurfaceSlot::unpack(Self[S], SurfaceDyn) -> S?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SurfaceToken {
+  None
+  Window
+  Sidebar
+  Toolbar
+  Card
+  SelectedRow
+  SubtleCard
+  Banner
+  Popover
+}
+pub fn SurfaceToken::from_token(String) -> Self?
+pub fn SurfaceToken::to_token(Self) -> String
+pub impl Show for SurfaceToken
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TextRole {
+  HeroTitle
+  Title
+  SectionHeader
+  Body
+  Caption
+  Mono
+}
+pub fn TextRole::default_font_size(Self) -> Double
+pub fn TextRole::default_weight(Self) -> FontWeight
+pub fn TextRole::from_token(String) -> Self?
+pub fn TextRole::to_token(Self) -> String
+pub impl Show for TextRole
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextRun {
+  text : String
+  class : String
+}
+
+pub struct ViewSessionContext[Node] {
+  // private fields
+}
+pub fn[Node] ViewSessionContext::add_after_flush_hook(Self[Node], () -> Unit) -> () -> Unit
+pub fn[Node] ViewSessionContext::add_dispose_hook(Self[Node], () -> Unit) -> Unit
+pub fn[Node] ViewSessionContext::define_view(Self[Node], String, HostCustomViewSpec[Node]) -> Unit
+pub fn[Node] ViewSessionContext::has_native_view(Self[Node], String) -> Bool
+pub fn[Node, S] ViewSessionContext::host_surface(Self[Node], SurfaceSlot[S]) -> S?
+pub fn[Node] ViewSessionContext::new(define_view? : (String, HostCustomViewSpec[Node]) -> Unit, register_op_namespace? : (String, (String, Int32?, HostPropValue) -> Result[HostPropValue, String]) -> Unit, add_after_flush_hook? : (() -> Unit) -> () -> Unit, add_dispose_hook? : (() -> Unit) -> Unit, has_native_view? : (String) -> Bool, surface? : SurfaceDyn) -> Self[Node]
+pub fn[Node] ViewSessionContext::register_op_namespace(Self[Node], String, (String, Int32?, HostPropValue) -> Result[HostPropValue, String]) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WebBaseCssOptions {
+  include_reset : Bool
+  include_base : Bool
+  include_uin_components : Bool
+  viewport_mode : WebViewportMode
+}
+pub fn WebBaseCssOptions::app_shell() -> Self
+pub fn WebBaseCssOptions::default() -> Self
+pub fn WebBaseCssOptions::document() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WebViewportMode {
+  Document
+  AppShell
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WheelCapture {
+  Off
+  Modified
+  Horizontal
+  All
+}
+pub fn WheelCapture::captures(Self, Double, Double, InputModifiers) -> Bool
+pub fn WheelCapture::from_token(StringView) -> Self?
+pub fn WheelCapture::to_token(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WheelInput {
+  x : Double
+  y : Double
+  dx : Double
+  dy : Double
+  precise : Bool
+  momentum : Bool
+  phase : ZoomPhase
+  mods : InputModifiers
+  time_ms : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WindowDimensions {
+  width : Double
+  height : Double
+  scale : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub struct WindowKey(UInt64)
+pub fn WindowKey::from_raw(UInt64) -> Self
+pub fn WindowKey::gen(Self) -> UInt32
+pub fn WindowKey::invalid() -> Self
+pub fn WindowKey::is_valid(Self) -> Bool
+pub fn WindowKey::make(UInt32, UInt32) -> Self
+pub fn WindowKey::raw(Self) -> UInt64
+pub fn WindowKey::wid(Self) -> UInt32
+pub impl Show for WindowKey
+
+pub struct WindowSlotTable {
+  // private fields
+}
+pub fn WindowSlotTable::alloc(Self) -> WindowKey
+pub fn WindowSlotTable::close(Self, WindowKey) -> Bool
+pub fn WindowSlotTable::gate_event(Self, WindowKey) -> Bool
+pub fn WindowSlotTable::is_live(Self, WindowKey) -> Bool
+pub fn WindowSlotTable::live_count(Self) -> Int32
+pub fn WindowSlotTable::new() -> Self
+pub fn WindowSlotTable::rejected_count(Self) -> Int64
+pub fn WindowSlotTable::slot_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WrapMode {
+  NoWrap
+  Wrap
+}
+pub fn WrapMode::from_token(String) -> Self?
+pub fn WrapMode::to_token(Self) -> String
+pub impl Show for WrapMode
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ZoomGesture {
+  phase : ZoomPhase
+  source : ZoomSource
+  delta : Double
+  scale : Double
+  x : Double
+  y : Double
+}
+pub fn ZoomGesture::decode(String) -> Self?
+pub fn ZoomGesture::encode(Self) -> String
+pub fn ZoomGesture::make(phase? : ZoomPhase, source? : ZoomSource, delta~ : Double, scale? : Double, x? : Double, y? : Double) -> Self
+pub impl Show for ZoomGesture
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ZoomPhase {
+  Start
+  Move
+  End
+  Cancel
+}
+pub fn ZoomPhase::from_token(String) -> Self?
+pub fn ZoomPhase::to_token(Self) -> String
+pub impl Show for ZoomPhase
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ZoomSource {
+  Pinch
+  Wheel
+}
+pub fn ZoomSource::from_token(String) -> Self?
+pub fn ZoomSource::to_token(Self) -> String
+pub impl Show for ZoomSource
+
+// Type aliases
+
+// Traits
+pub(open) trait NativeViewHost {
+  fn define_view(Self, String, HostCustomViewSpec[Int32]) -> Unit
+  fn has_custom_view(Self, String) -> Bool
+  fn custom_view_names(Self) -> Array[String]
+}

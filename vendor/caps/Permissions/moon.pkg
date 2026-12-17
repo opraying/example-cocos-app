@@ -1,0 +1,5 @@
+import {
+  "opraying/caps/Permissions" @permissions,
+} for "test"
+
+supported_targets = "native+js"

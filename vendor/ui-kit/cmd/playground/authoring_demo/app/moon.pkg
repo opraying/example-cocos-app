@@ -1,0 +1,10 @@
+import {
+  "opraying/reactive/Reactive",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-runtime/UiNative",
+  "opraying/ui/Ui",
+}
+
+supported_targets = "native+js"

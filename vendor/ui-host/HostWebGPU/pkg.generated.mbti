@@ -2,9 +2,9 @@
 package "opraying/ui-host/HostWebGPU"
 
 import {
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-core/UiGpu",
   "opraying/ui-host/UiCanvasWebGPU",
-  "opraying/ui-host/UiGpu",
   "opraying/webgpu/WebGPU",
   "opraying/webgpu/WebGPUNative",
 }

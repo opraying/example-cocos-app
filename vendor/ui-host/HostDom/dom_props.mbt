@@ -647,7 +647,7 @@ fn DomNativeSurface::set_prop(
       set_style(
         outer,
         "cursor",
-        match @UiHostCore.parse_cursor_mode(raw) {
+        match @FabricStyle.parse_cursor_mode(raw) {
           Some(cm) => cm.to_css()
           None => ""
         },

@@ -1,0 +1,240 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Intl"
+
+import {
+  "moonbitlang/core/debug",
+  "opraying/caps/CapMount",
+  "opraying/caps/CapTable",
+  "opraying/host-value/HostValue",
+}
+
+// Values
+pub fn intl_cap_mount(driver? : &IntlDriver?, segmenter? : &SegmenterDriver?) -> @CapMount.CapMount[IntlSession]
+
+pub fn intl_cap_table() -> @CapTable.CapTable[IntlSession]
+
+pub fn pack_caps_word_ends(SegmentGranularity, Array[SegmentBoundary]) -> Array[Int32]
+
+pub fn parse_bcp47(String) -> LocaleId raise IntlError
+
+pub fn platform_intl_mappings() -> Array[PlatformIntlMapping]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror IntlError {
+  InvalidLocale(String)
+  UnsupportedOption(String)
+  UnsupportedGranularity(String)
+  FormatFailed(String)
+}
+pub impl Show for IntlError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CollatorOptions {
+  sensitivity : CollatorSensitivity
+  numeric : Bool
+}
+pub fn CollatorOptions::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CollatorSensitivity {
+  Base
+  Accent
+  Case
+  Variant
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DateStyle {
+  Short
+  Medium
+  Long
+  Iso8601
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DateTimeFormatOptions {
+  date_style : DateStyle
+  include_time : Bool
+}
+pub fn DateTimeFormatOptions::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DisplayNameKind {
+  Language
+  Region
+  Script
+  Currency
+  Calendar
+  DateTimeField
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DisplayNameStyle {
+  Long
+  Short
+  Narrow
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DisplayNamesOptions {
+  kind : DisplayNameKind
+  style : DisplayNameStyle
+  fallback_none : Bool
+}
+
+pub(all) struct FallbackIntlDriver {
+  _pad : Int32
+}
+pub fn FallbackIntlDriver::compare_strings(Self, LocaleId, CollatorOptions, String, String) -> Int32 raise IntlError
+pub fn FallbackIntlDriver::display_name(Self, LocaleId, DisplayNamesOptions, String) -> String? raise IntlError
+pub fn FallbackIntlDriver::format_date_time(Self, LocaleId, DateTimeFormatOptions, Int64) -> String raise IntlError
+pub fn FallbackIntlDriver::format_list(Self, LocaleId, ListFormatOptions, Array[String]) -> String raise IntlError
+pub fn FallbackIntlDriver::format_number(Self, LocaleId, NumberFormatOptions, Double) -> String raise IntlError
+pub fn FallbackIntlDriver::format_relative_time(Self, LocaleId, RelativeTimeFormatOptions, Double, RelativeTimeUnit) -> String raise IntlError
+pub fn FallbackIntlDriver::new() -> Self
+pub fn FallbackIntlDriver::plural_categories(Self, LocaleId, PluralType) -> Array[PluralCategory] raise IntlError
+pub fn FallbackIntlDriver::select_plural(Self, LocaleId, PluralType, Double) -> PluralCategory raise IntlError
+pub fn FallbackIntlDriver::select_plural_range(Self, LocaleId, PluralType, Double, Double) -> PluralCategory raise IntlError
+pub impl IntlDriver for FallbackIntlDriver
+
+pub struct IntlSession {
+  // private fields
+}
+pub fn IntlSession::canonical_locale(Self, String) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::close(Self, Int32) -> Unit
+pub fn IntlSession::close_all(Self) -> Unit
+pub fn IntlSession::display_of(Self, Int32, Int32, String) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::list_format(Self, Int32, String) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::new(driver? : &IntlDriver?, segmenter? : &SegmenterDriver?) -> Self
+pub fn IntlSession::open(Self, Int32, String, Int32, Int32, Bool) -> Result[Int32, @HostValue.HostError]
+pub fn IntlSession::plural_categories(Self, Int32) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::plural_category(Self, String, Double) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::plural_select(Self, Int32, Double) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::plural_select_range(Self, Int32, Double, Double) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::relative_format(Self, Int32, Double, String) -> Result[String, @HostValue.HostError]
+pub fn IntlSession::segment_words(Self, String, String) -> Result[Int32, @HostValue.HostError]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ListFormatOptions {
+  list_type : ListFormatType
+  style : DisplayNameStyle
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ListFormatType {
+  Conjunction
+  Disjunction
+  Unit
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LocaleId {
+  raw : String
+  language : String
+  script : String?
+  region : String?
+  extensions : Map[String, String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NumberFormatOptions {
+  style : NumberStyle
+  use_grouping : Bool
+  minimum_fraction_digits : Int32
+  maximum_fraction_digits : Int32
+}
+pub fn NumberFormatOptions::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NumberStyle {
+  Decimal
+  Currency(String)
+  Percent
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PlatformIntlMapping {
+  target : String
+  intl_api : String
+  segmenter_api : String
+  retires_caps_intl_icu : Bool
+  sdk_gap : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PluralCategory {
+  Zero
+  One
+  Two
+  Few
+  Many
+  Other
+}
+pub fn PluralCategory::as_str(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PluralType {
+  Cardinal
+  Ordinal
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RelativeTimeFormatOptions {
+  style : DisplayNameStyle
+  numeric_always : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RelativeTimeUnit {
+  Year
+  Quarter
+  Month
+  Week
+  Day
+  Hour
+  Minute
+  Second
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SegmentBoundary {
+  start_utf16 : Int32
+  end_utf16 : Int32
+  segment : String
+  is_word_like : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SegmentGranularity {
+  Grapheme
+  Word
+  Sentence
+}
+
+pub(all) struct UnicodeSegmenterFallback {
+  _pad : Int32
+}
+pub fn UnicodeSegmenterFallback::boundaries(Self, SegmentGranularity, LocaleId, String) -> Array[SegmentBoundary] raise IntlError
+pub fn UnicodeSegmenterFallback::new() -> Self
+pub impl SegmenterDriver for UnicodeSegmenterFallback
+
+// Type aliases
+
+// Traits
+pub(open) trait IntlDriver {
+  fn format_number(Self, LocaleId, NumberFormatOptions, Double) -> String raise IntlError
+  fn format_date_time(Self, LocaleId, DateTimeFormatOptions, Int64) -> String raise IntlError
+  fn select_plural(Self, LocaleId, PluralType, Double) -> PluralCategory raise IntlError
+  fn select_plural_range(Self, LocaleId, PluralType, Double, Double) -> PluralCategory raise IntlError
+  fn plural_categories(Self, LocaleId, PluralType) -> Array[PluralCategory] raise IntlError
+  fn compare_strings(Self, LocaleId, CollatorOptions, String, String) -> Int32 raise IntlError
+  fn display_name(Self, LocaleId, DisplayNamesOptions, String) -> String? raise IntlError
+  fn format_relative_time(Self, LocaleId, RelativeTimeFormatOptions, Double, RelativeTimeUnit) -> String raise IntlError
+  fn format_list(Self, LocaleId, ListFormatOptions, Array[String]) -> String raise IntlError
+}
+
+pub(open) trait SegmenterDriver {
+  fn boundaries(Self, SegmentGranularity, LocaleId, String) -> Array[SegmentBoundary] raise IntlError
+}

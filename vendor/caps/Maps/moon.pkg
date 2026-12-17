@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+}
+
+import {
+  "opraying/caps/Maps" @maps,
+} for "test"
+
+supported_targets = "native+js"

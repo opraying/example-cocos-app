@@ -1,0 +1,161 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Pim"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CalendarEvent {
+  id : String
+  calendar_id : String
+  title : String
+  notes : String?
+  location : String?
+  start_ms : Int64
+  end_ms : Int64
+  all_day : Bool
+  recurrence : RecurrenceRule?
+}
+pub fn CalendarEvent::from_json(@json.Json) -> Result[Self, String]
+pub fn CalendarEvent::new(id? : String, calendar_id? : String, String, notes? : String?, location? : String?, Int64, Int64, all_day? : Bool, recurrence? : RecurrenceRule?) -> Self
+pub fn CalendarEvent::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CalendarInfo {
+  id : String
+  title : String
+  color_hex : String?
+  read_only : Bool
+  is_primary : Bool
+}
+pub fn CalendarInfo::from_json(@json.Json) -> Result[Self, String]
+pub fn CalendarInfo::new(String, String, color_hex? : String?, read_only? : Bool, is_primary? : Bool) -> Self
+pub fn CalendarInfo::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ContactRecord {
+  id : String
+  given_name : String
+  family_name : String
+  organization : String?
+  phones : Array[LabeledValue]
+  emails : Array[LabeledValue]
+  addresses : Array[PostalAddress]
+  birthday_iso : String?
+  note : String?
+}
+pub fn ContactRecord::display_name(Self) -> String
+pub fn ContactRecord::from_json(@json.Json) -> Result[Self, String]
+pub fn ContactRecord::new(id? : String, given_name? : String, family_name? : String, organization? : String?, phones? : Array[LabeledValue], emails? : Array[LabeledValue], addresses? : Array[PostalAddress], birthday_iso? : String?, note? : String?) -> Self
+pub fn ContactRecord::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LabeledValue {
+  label : String
+  value : String
+}
+pub fn LabeledValue::from_json(@json.Json) -> Result[Self, String]
+pub fn LabeledValue::new(String, String) -> Self
+pub fn LabeledValue::to_json(Self) -> @json.Json
+
+pub struct MemoryPimDriver {
+  // private fields
+}
+pub fn MemoryPimDriver::add_calendar(Self, CalendarInfo) -> Unit
+pub fn MemoryPimDriver::contact_count(Self) -> Int32
+pub fn MemoryPimDriver::emit_calendar_changed(Self) -> Unit
+pub fn MemoryPimDriver::event_count(Self) -> Int32
+pub fn MemoryPimDriver::new(available? : Bool, calendars? : Array[CalendarInfo]?) -> Self
+pub fn MemoryPimDriver::reminder_count(Self) -> Int32
+pub fn MemoryPimDriver::set_available(Self, Bool) -> Unit
+pub impl PimDriver for MemoryPimDriver
+
+pub struct PimHost(&PimDriver)
+pub fn PimHost::complete_reminder(Self, String, Bool) -> Result[ReminderItem, String]
+pub fn PimHost::delete_contact(Self, String) -> Result[Bool, String]
+pub fn PimHost::delete_event(Self, String) -> Result[Bool, String]
+pub fn PimHost::dispatch_op(Self, String, String) -> String
+pub fn PimHost::get_contact(Self, String) -> Result[ContactRecord?, String]
+pub fn PimHost::list_calendars(Self) -> Result[Array[CalendarInfo], String]
+pub fn PimHost::list_reminders(Self, Bool) -> Result[Array[ReminderItem], String]
+pub fn[D : PimDriver] PimHost::new(D) -> Self
+pub fn PimHost::new_dyn(&PimDriver) -> Self
+pub fn PimHost::on_calendar_changed(Self, () -> Unit) -> Unit
+pub fn PimHost::query_events(Self, Int64, Int64) -> Result[Array[CalendarEvent], String]
+pub fn PimHost::search_contacts(Self, String) -> Result[Array[ContactRecord], String]
+pub fn PimHost::upsert_contact(Self, ContactRecord) -> Result[ContactRecord, String]
+pub fn PimHost::upsert_event(Self, CalendarEvent) -> Result[CalendarEvent, String]
+pub fn PimHost::upsert_reminder(Self, ReminderItem) -> Result[ReminderItem, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PostalAddress {
+  label : String
+  street : String
+  city : String
+  region : String
+  postal_code : String
+  country : String
+}
+pub fn PostalAddress::from_json(@json.Json) -> Result[Self, String]
+pub fn PostalAddress::new(label? : String, street? : String, city? : String, region? : String, postal_code? : String, country? : String) -> Self
+pub fn PostalAddress::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RecurrenceFreq {
+  Daily
+  Weekly
+  Monthly
+  Yearly
+}
+pub fn RecurrenceFreq::from_wire_name(String) -> Self?
+pub fn RecurrenceFreq::wire_name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RecurrenceRule {
+  freq : RecurrenceFreq
+  interval : Int32
+  count : Int32?
+  until_ms : Int64?
+}
+pub fn RecurrenceRule::from_json(@json.Json) -> Result[Self, String]
+pub fn RecurrenceRule::is_valid(Self) -> Bool
+pub fn RecurrenceRule::new(RecurrenceFreq, interval? : Int32, count? : Int32?, until_ms? : Int64?) -> Self
+pub fn RecurrenceRule::to_json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReminderItem {
+  id : String
+  title : String
+  notes : String?
+  due_ms : Int64?
+  completed : Bool
+  priority : Int32
+}
+pub fn ReminderItem::from_json(@json.Json) -> Result[Self, String]
+pub fn ReminderItem::new(id? : String, String, notes? : String?, due_ms? : Int64?, completed? : Bool, priority? : Int32) -> Self
+pub fn ReminderItem::to_json(Self) -> @json.Json
+
+// Type aliases
+
+// Traits
+pub(open) trait PimDriver {
+  fn list_calendars(Self) -> Result[Array[CalendarInfo], String] = _
+  fn query_events(Self, Int64, Int64) -> Result[Array[CalendarEvent], String] = _
+  fn upsert_event(Self, CalendarEvent) -> Result[CalendarEvent, String] = _
+  fn delete_event(Self, String) -> Result[Bool, String] = _
+  fn on_calendar_changed(Self, () -> Unit) -> Unit = _
+  fn search_contacts(Self, String) -> Result[Array[ContactRecord], String] = _
+  fn get_contact(Self, String) -> Result[ContactRecord?, String] = _
+  fn upsert_contact(Self, ContactRecord) -> Result[ContactRecord, String] = _
+  fn delete_contact(Self, String) -> Result[Bool, String] = _
+  fn list_reminders(Self, Bool) -> Result[Array[ReminderItem], String] = _
+  fn upsert_reminder(Self, ReminderItem) -> Result[ReminderItem, String] = _
+  fn complete_reminder(Self, String, Bool) -> Result[ReminderItem, String] = _
+}

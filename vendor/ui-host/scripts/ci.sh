@@ -9,18 +9,7 @@ cd "${REPO_ROOT}"
 ./scripts/check-canvas-coverage.sh
 
 native_check_pkgs=(
-  UiHostCore
-  UiHost
-  UiGuest
-  UiCanvas
-  UiCanvas2D
   UiCanvasWebGPU
-  UiGpu
-  UiGpuView
-  UiVideo
-  UiWebView
-  HostClock
-  HostTesting
   HostMotionCommon
   HostMotionSampler
   HostMotionGtk
@@ -31,7 +20,6 @@ native_check_pkgs=(
   HostWinUI3
   HostMotionWinUI3
   HostWebGPU
-  HostSsr
 )
 if [[ "$(uname -s)" == "Darwin" ]]; then
   native_check_pkgs+=(HostAppleCg HostAppKit HostAppKitTesting HostMotionAppKit HostMotionUIKit)
@@ -56,23 +44,11 @@ fi
 
 echo "==> [check] js (MBT_TARGET=js)"
 MBT_TARGET=js moon check --deny-warn --target js \
-  UiHostCore UiHost UiGuest UiCanvas UiCanvas2D UiCanvasWebGPU UiGpu UiGpuView UiVideo UiWebView \
-  HostClock HostTesting HostDom HostSsr HostWebGPUDom HostMotionCommon HostMotionDom HostMotionSampler HostSegoeIcons
+  UiCanvasWebGPU \
+  HostDom HostWebGPUDom HostMotionCommon HostMotionDom HostMotionSampler HostSegoeIcons
 
-# Every package whose tests run on this machine's native target. The
-# Windows / Android hosts and their motion drivers test their pure logic
-# against stub FFI on any host; GTK needs the GTK libraries (Linux).
 native_pkgs=(
-  UiHostCore
-  UiHost
-  UiGuest
-  UiCanvas
   UiCanvasWebGPU
-  UiGpu
-  UiVideo
-  UiWebView
-  HostClock
-  HostTesting
   HostMotionCommon
   HostMotionSampler
   HostMotionGtk
@@ -83,7 +59,6 @@ native_pkgs=(
   HostWinUI3
   HostMotionWinUI3
   HostWebGPU
-  HostSsr
 )
 if [[ "$(uname -s)" == "Darwin" ]]; then
   native_pkgs+=(HostAppleCg HostAppKit HostAppKitTesting HostMotionAppKit HostMotionUIKit)
@@ -95,6 +70,6 @@ echo "==> [test] native debug"
 MBT_TARGET=macos moon test --target native "${native_pkgs[@]}"
 
 echo "==> [test] js debug"
-MBT_TARGET=js moon test --target js UiHostCore UiHost UiGuest UiCanvas UiCanvasWebGPU UiGpu HostClock HostTesting HostDom HostSsr HostWebGPUDom HostMotionCommon HostMotionDom HostMotionSampler HostSegoeIcons
+MBT_TARGET=js moon test --target js UiCanvasWebGPU HostDom HostWebGPUDom HostMotionCommon HostMotionDom HostMotionSampler HostSegoeIcons
 
 echo "ui-host ci: PASS"

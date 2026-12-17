@@ -5,7 +5,7 @@ import {
   "opraying/cocos2d/text",
   "opraying/cocos2d/director",
   "opraying/webgpu/WebGPU" @gpu,
-  "opraying/ui-host/UiCanvas",
+  "opraying/ui-core/UiCanvas",
   "moonbitlang/core/string",
 }
 

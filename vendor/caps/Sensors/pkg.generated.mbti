@@ -1,0 +1,138 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/caps/Sensors"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn all_sensor_kinds() -> Array[SensorKind]
+
+pub fn default_simulated_sample(SensorKind, timestamp_ms? : Int64) -> SensorSample
+
+pub fn validate_sampling_config(SamplingConfig) -> Unit raise SensorError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SensorError {
+  Unsupported(SensorKind)
+  PermissionDenied(SensorKind)
+  InvalidConfig(String)
+  AlreadyActive(SensorKind)
+  DriverError(String)
+}
+pub impl Show for SensorError
+
+// Types and methods
+pub struct MemorySensorDriver {
+  // private fields
+}
+pub fn MemorySensorDriver::active_config(Self, SensorKind) -> SamplingConfig?
+pub fn MemorySensorDriver::active_count(Self) -> Int32
+pub fn MemorySensorDriver::availability(Self, SensorKind) -> SensorAvailability
+pub fn MemorySensorDriver::configure(Self, SensorAvailability) -> Unit
+pub fn MemorySensorDriver::is_active(Self, SensorKind) -> Bool
+pub fn MemorySensorDriver::new(enable_all? : Bool) -> Self
+pub fn MemorySensorDriver::poll_batch(Self, SensorKind) -> Array[SensorSample]
+pub fn MemorySensorDriver::push_sample(Self, SensorSample) -> Unit
+pub fn MemorySensorDriver::request_permission(Self, SensorKind) -> SensorPermissionStatus
+pub fn MemorySensorDriver::start(Self, SensorKind, SamplingConfig) -> Unit raise SensorError
+pub fn MemorySensorDriver::stop(Self, SensorKind) -> Unit
+pub impl SensorDriver for MemorySensorDriver
+
+pub struct NoopSensorDriver(Unit)
+pub fn NoopSensorDriver::availability(Self, SensorKind) -> SensorAvailability
+pub fn NoopSensorDriver::new() -> Self
+pub fn NoopSensorDriver::poll_batch(Self, SensorKind) -> Array[SensorSample]
+pub fn NoopSensorDriver::request_permission(Self, SensorKind) -> SensorPermissionStatus
+pub fn NoopSensorDriver::start(Self, SensorKind, SamplingConfig) -> Unit raise SensorError
+pub fn NoopSensorDriver::stop(Self, SensorKind) -> Unit
+pub impl SensorDriver for NoopSensorDriver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SamplingConfig {
+  rate_hz : Double
+  max_batch_delay_ms : Int32
+  batch_size : Int32
+}
+pub fn SamplingConfig::new(rate_hz? : Double, max_batch_delay_ms? : Int32, batch_size? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SensorAvailability {
+  kind : SensorKind
+  supported : Bool
+  permission : SensorPermissionStatus
+  min_delay_ms : Int32
+  max_rate_hz : Double
+  vendor : String
+}
+pub fn SensorAvailability::unsupported(SensorKind) -> Self
+
+pub struct SensorHost {
+  // private fields
+}
+pub fn SensorHost::active_kinds(Self) -> Array[SensorKind]
+pub fn SensorHost::availability(Self, SensorKind) -> SensorAvailability
+pub fn SensorHost::is_supported(Self, SensorKind) -> Bool
+pub fn SensorHost::latest(Self, SensorKind) -> SensorSample?
+pub fn[D : SensorDriver] SensorHost::new(D) -> Self
+pub fn SensorHost::new_dyn(&SensorDriver) -> Self
+pub fn SensorHost::poll_all(Self) -> Array[SensorSample]
+pub fn SensorHost::poll_kind(Self, SensorKind) -> Array[SensorSample]
+pub fn SensorHost::request_permission(Self, SensorKind) -> SensorPermissionStatus
+pub fn SensorHost::start(Self, SensorKind, config? : SamplingConfig) -> Unit raise SensorError
+pub fn SensorHost::stop(Self, SensorKind) -> Unit
+pub fn SensorHost::stop_all(Self) -> Int32
+pub fn SensorHost::subscribe(Self, SensorKind, (Array[SensorSample]) -> Unit) -> Int32
+pub fn SensorHost::unsubscribe(Self, Int32) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SensorKind {
+  Accelerometer
+  Gyroscope
+  Magnetometer
+  Barometer
+  AmbientLight
+  Orientation
+  Proximity
+  Pedometer
+}
+pub fn SensorKind::from_wire_name(String) -> Self?
+pub fn SensorKind::wire_name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SensorPermissionStatus {
+  Granted
+  Denied
+  NotDetermined
+  Restricted
+  Unavailable
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SensorReading {
+  Vec3Sample(x~ : Double, y~ : Double, z~ : Double, timestamp_ms~ : Int64)
+  ScalarSample(value~ : Double, unit~ : String, timestamp_ms~ : Int64)
+  OrientationSample(heading_deg~ : Double, pitch_deg~ : Double, roll_deg~ : Double, accuracy_deg~ : Double, timestamp_ms~ : Int64)
+  PedometerSample(steps~ : Int64, distance_m~ : Double?, floors_ascended~ : Int32?, timestamp_ms~ : Int64)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SensorSample {
+  kind : SensorKind
+  reading : SensorReading
+  accuracy : Int32
+}
+pub fn SensorSample::to_json(Self) -> @json.Json
+
+// Type aliases
+
+// Traits
+pub(open) trait SensorDriver {
+  fn availability(Self, SensorKind) -> SensorAvailability
+  fn request_permission(Self, SensorKind) -> SensorPermissionStatus
+  fn start(Self, SensorKind, SamplingConfig) -> Unit raise SensorError
+  fn stop(Self, SensorKind) -> Unit
+  fn poll_batch(Self, SensorKind) -> Array[SensorSample]
+}

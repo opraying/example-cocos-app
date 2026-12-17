@@ -1,0 +1,16 @@
+import {
+  "moonbitlang/core/json",
+  "opraying/ui/Ui",
+  "opraying/ui/UiHtml",
+}
+
+import {
+  "moonbitlang/core/async",
+  "opraying/ui/UiTesting",
+} for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)
+
+supported_targets = "native+js"

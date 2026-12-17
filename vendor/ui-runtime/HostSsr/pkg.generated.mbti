@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/ui-runtime/HostSsr"
+
+import {
+  "opraying/tailwind/Tailwind",
+  "opraying/tailwind/TailwindTokens",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/HostDriverCore",
+  "opraying/ui-runtime/UiHost",
+}
+
+// Values
+pub fn mount_session(design? : @TailwindTokens.DesignSystemSpec, dark? : Bool, device_hub? : @UiHostCore.HostDeviceHub, setup? : (SsrSurface) -> Unit) -> (SsrSurface, @UiHost.UiHostSession[Int32])
+
+pub fn ssr_base_theme_css(viewport_mode? : @UiHostCore.WebViewportMode) -> String
+
+pub fn ssr_base_theme_css_with_options(@UiHostCore.WebBaseCssOptions) -> String
+
+// Errors
+
+// Types and methods
+pub struct SsrSurface {
+  // private fields
+}
+pub fn SsrSurface::collect_classes_into(Self, @Tailwind.TailwindSheet) -> Unit
+pub fn SsrSurface::collect_css(Self, include_base_css? : Bool, include_theme_vars? : Bool, viewport_mode? : @UiHostCore.WebViewportMode, design? : @TailwindTokens.DesignSystemSpec) -> String
+pub fn SsrSurface::host_ops(Self) -> @HostDriverCore.HostOps[Int32]
+pub fn SsrSurface::is_dark(Self) -> Bool
+pub fn SsrSurface::new(design? : @TailwindTokens.DesignSystemSpec, dark? : Bool) -> Self
+pub fn SsrSurface::title(Self) -> String
+pub fn SsrSurface::to_html(Self, include_root? : Bool) -> String
+
+// Type aliases
+
+// Traits

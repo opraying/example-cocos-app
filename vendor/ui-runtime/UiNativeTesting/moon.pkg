@@ -1,0 +1,32 @@
+import {
+  "moonbitlang/core/json",
+  "opraying/ui/Ui",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-runtime/HostTesting",
+  "opraying/ui-runtime/UiNative",
+  "opraying/ui-runtime/UiNativeReconciler",
+}
+
+import {
+  "opraying/taffy/Taffy",
+  "opraying/fabric/Fabric",
+  "opraying/fabric/FabricStyle",
+  "opraying/tailwind/Tailwind",
+  "opraying/reactive/Reactive",
+  "opraying/ui-kit/UiKit",
+  "opraying/ui-kit/UiKitAuthoring",
+  "opraying/ui-kit/UiKitComponents",
+  "opraying/ui-kit/UiKitReactive",
+  "opraying/ui-kit/UiKitSkinCore",
+  "opraying/ui-kit/UiKitBehaviors",
+  "opraying/ui-kit/UiKitSkinBuiltin",
+  "opraying/ui-kit/UiKitMacos",
+  "opraying/ui-kit/UiKitIos",
+  "opraying/ui-kit/UiKitAndroid",
+  "opraying/ui-kit/UiKitLinux",
+  "opraying/ui-kit/UiKitWindows",
+  "opraying/ui-kit/UiKitSystem",
+  "opraying/ui-core/UiCanvas",
+} for "test"
+
+supported_targets = "native+js"

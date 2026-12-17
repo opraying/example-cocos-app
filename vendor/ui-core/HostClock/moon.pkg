@@ -1,0 +1,10 @@
+// Ring-0 pure MoonBit deterministic HostClock, TimerQueue, and FIFO IoCompletionQueue (`native+js`, zero FFI).
+import {
+  "moonbitlang/core/debug",
+}
+
+import {
+  "opraying/ui-core/HostClock" @clock,
+} for "test"
+
+supported_targets = "native+js"
