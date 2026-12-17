@@ -12,15 +12,13 @@
 ///|
 #cfg(target="native")
 test "configurator pipeline: fresh material + pipeline rebuild changes rendered color" {
-  let exec = try {
-    @WebGPUNative.WgpuExecutor::new()
-  } catch {
+  let exec = @WebGPUNative.WgpuExecutor::new() catch {
     _ => abort("configurator pipeline: no native GPU executor available")
   }
   defer exec.destroy()
   let api_device = @wgpu.GpuDevice::new(exec)
   let device = @gpu.GPUDevice::from_native(api_device)
-  let renderer = @three.WebGPURenderer::new(device=device)
+  let renderer = @three.WebGPURenderer::new(device~)
   let init_error : Ref[String?] = Ref(Some("pending"))
   renderer.init(on_done=e => init_error.val = e)
   assert_eq(init_error.val, None)
@@ -38,21 +36,21 @@ test "configurator pipeline: fresh material + pipeline rebuild changes rendered 
     material=@three.MaterialSlot::Single(make_mat(1.0, 0.0, 0.0)),
   )
   ignore(scene.add(mesh))
-  let camera = @three.PerspectiveCamera::new(fov=55.0, aspect=1.0, near=0.1, far=100.0)
+  let camera = @three.PerspectiveCamera::new(
+    fov=55.0,
+    aspect=1.0,
+    near=0.1,
+    far=100.0,
+  )
   ignore(camera.position.set(0.0, 0.0, 3.0))
   camera.look_at(@three.Vector3::new(0.0, 0.0, 0.0))
   let target = @three.RenderTarget::new(width=64, height=64)
   renderer.set_render_target(Some(target))
   let read_center : () -> (Double, Double, Double) = () => {
     let cap : Ref[@three.TypedArray?] = { val: None, }
-    renderer.read_render_target_pixels_async(
-      target,
-      28,
-      28,
-      8,
-      8,
-      ta => cap.val = ta,
-    )
+    renderer.read_render_target_pixels_async(target, 28, 28, 8, 8, ta => {
+      cap.val = ta
+    })
     match cap.val {
       Some(ta) => {
         let mut r = 0.0

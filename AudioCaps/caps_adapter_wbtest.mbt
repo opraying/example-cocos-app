@@ -2,7 +2,7 @@
 /// The caps adapter against the headless `MemoryAudioGraphDriver`:
 /// PCM upload, one-shot play, master volume, pump and stop all map
 /// onto graph calls without audio hardware.
-#cfg(target = "native")
+#cfg(target="native")
 test "caps adapter drives the memory graph driver" {
   let driver = Driver::new(@caps_audio.MemoryAudioGraphDriver::new())
   let pcm : @audio.Pcm = {
@@ -73,16 +73,7 @@ fn sine_wav_bytes(frames : Int32) -> Bytes {
   bytes.push(((data_size >> 16) & 0xFFU).to_byte())
   bytes.push(((data_size >> 24) & 0xFFU).to_byte())
   // One sine period (8 steps), as PCM16 bit patterns in Int32.
-  let cycle : Array[Int32] = [
-    0,
-    23170,
-    32767,
-    23170,
-    0,
-    42366,
-    32769,
-    42366,
-  ]
+  let cycle : Array[Int32] = [0, 23170, 32767, 23170, 0, 42366, 32769, 42366]
   for i in 0..<frames {
     let s = cycle[i % 8]
     bytes.push((s & 0xFF).to_byte())
@@ -98,7 +89,7 @@ fn sine_wav_bytes(frames : Int32) -> Bytes {
 /// frames and `play` returns an invalid voice (mirroring upstream
 /// `NativeAudio::play` for empty sounds) instead of panicking. The
 /// macOS roundtrip below covers real decoding.
-#cfg(target = "native")
+#cfg(target="native")
 test "caps adapter create_from_encoded maps the memory stub handle" {
   let driver = Driver::new(@caps_audio.MemoryAudioGraphDriver::new())
   let sound = driver.create_from_encoded(sine_wav_bytes(480))
@@ -119,7 +110,7 @@ test "caps adapter create_from_encoded maps the memory stub handle" {
 /// registers a buffer, so the probed info has frames > 0, a
 /// positive duration, and `play` yields a valid voice. This is
 /// the backend difference the memory stub above cannot cover.
-#cfg(target = "native")
+#cfg(target="native")
 test "caps adapter create_from_encoded macOS WAV roundtrip" {
   let driver = Driver::new_macos()
   let sound = driver.create_from_encoded(sine_wav_bytes(4800))
