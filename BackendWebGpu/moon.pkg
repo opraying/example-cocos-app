@@ -5,7 +5,7 @@ import {
   "opraying/cocos2d/text",
   "opraying/cocos2d/asset",
   "opraying/ui-host/HostAppleCg",
-  "opraying/cocos-app/GpuCore" @core,
+  "opraying/example-cocos-app/GpuCore" @core,
   "opraying/webgpu/WebGPU" @gpu,
   "opraying/webgpu/WebGPUNative" @native,
   "opraying/objc2/Objc2Runtime",

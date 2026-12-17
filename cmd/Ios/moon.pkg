@@ -1,5 +1,5 @@
 import {
-  "opraying/cocos-app/UiGameHostIos" @uihost_ios,
+  "opraying/example-cocos-app/UiGameHostIos" @uihost_ios,
   "opraying/objc2/UIKit",
   "moonbitlang/core/env",
 }

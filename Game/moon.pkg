@@ -8,7 +8,7 @@ import {
   "opraying/cocos2d/ui",
   "opraying/cocos2d/action",
   "opraying/cocos2d/examples/common",
-  "opraying/cocos-app/GpuCore" @core,
+  "opraying/example-cocos-app/GpuCore" @core,
   "opraying/typegpu/TypeGpu",
   "opraying/typegpu/examples",
   "moonbitlang/core/math" @libm,

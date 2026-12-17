@@ -6,7 +6,7 @@ import {
   "opraying/cocos2d/tilemap",
   "opraying/cocos2d/particles",
   "opraying/cocos2d/examples/common",
-  "opraying/cocos-app/BackendWebGpu" @backend,
+  "opraying/example-cocos-app/BackendWebGpu" @backend,
   "moonbitlang/core/math" @libm,
   "moonbitlang/core/cmp",
 }

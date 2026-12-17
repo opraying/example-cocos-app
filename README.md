@@ -1,6 +1,6 @@
 # Cocos MBT Playground
 
-`opraying/cocos-app` — the integration app for the GPU stack: the
+`opraying/example-cocos-app` — the integration app for the GPU stack: the
 [opraying/cocos2d.mbt](https://github.com/opraying/cocos2d.mbt) engine core
 and [opraying/three.mbt](https://github.com/opraying/three.mbt) composed
 over **opraying backends**: `opraying/webgpu` (native wgpu executor) hosted
@@ -67,7 +67,7 @@ mx dev                                     # watch-restart dev loop
 
 # Embedded UI-host mode (menu -> Start -> canvas):
 moon build --target native --release cmd/UiMacos
-_build/native/release/build/opraying/cocos-app/cmd/UiMacos/UiMacos.exe --seconds 30
+_build/native/release/build/opraying/example-cocos-app/cmd/UiMacos/UiMacos.exe --seconds 30
 mx pack -C . -m cmd/UiMacos/mx.jsonc -t macos-arm64 --release
 open -a "dist/macos-arm64/Cocos MBT Playground UI.app" --args --seconds 10
 ```

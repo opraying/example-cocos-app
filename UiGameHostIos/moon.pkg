@@ -1,5 +1,5 @@
 import {
-  "opraying/cocos-app/UiCore" @core,
+  "opraying/example-cocos-app/UiCore" @core,
   "opraying/ui-runtime/UiHost" @UiHost,
   "opraying/ui-host/HostUIKit",
   "opraying/objc2/UIKit",

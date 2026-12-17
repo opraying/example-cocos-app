@@ -1,6 +1,6 @@
 # cocos-app
 
-`opraying/cocos-app` is the integration app for the GPU stack: the
+`opraying/example-cocos-app` is the integration app for the GPU stack: the
 `opraying/cocos2d` engine core and `opraying/three` (both direct workspace
 members, see below) composed over `opraying/webgpu` + `opraying/objc2`
 backends and caps host capabilities (audio/video/image/gamepad/http),

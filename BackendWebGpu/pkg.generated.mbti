@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/BackendWebGpu"
+package "opraying/example-cocos-app/BackendWebGpu"
 
 import {
-  "opraying/cocos-app/GpuCore",
+  "opraying/example-cocos-app/GpuCore",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/asset",
   "opraying/cocos2d/math",

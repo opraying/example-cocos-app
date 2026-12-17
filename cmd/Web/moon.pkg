@@ -1,6 +1,6 @@
 import {
-  "opraying/cocos-app/Game" @game,
-  "opraying/cocos-app/BackendWebGPUWeb" @browser_backend,
+  "opraying/example-cocos-app/Game" @game,
+  "opraying/example-cocos-app/BackendWebGPUWeb" @browser_backend,
   "opraying/webgpu/WebGPUBrowser" @browser,
 }
 

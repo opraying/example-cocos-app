@@ -1,0 +1,39 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Targets to release ('auto' reads mx.jsonc entries)"
+        required: false
+        type: string
+        default: "auto"
+      tag:
+        description: "Release tag (empty = v<version> from mx.jsonc or git tag)"
+        required: false
+        type: string
+        default: ""
+      prerelease:
+        description: "Mark GitHub Release as prerelease"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: opraying/mbt-xtool/.github/workflows/release-app.yml@main
+    with:
+      project_dir: "."
+      manifest: "mx.jsonc"
+      tag: ${{ github.event.inputs.tag }}
+      targets: ${{ github.event.inputs.targets || 'auto' }}
+      prerelease: ${{ github.event.inputs.prerelease }}
