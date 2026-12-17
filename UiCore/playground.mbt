@@ -26,6 +26,7 @@ pub enum Page {
   Video
   Gltf
   Defender
+  Configurator
 }
 
 ///|
@@ -38,6 +39,9 @@ pub struct UiPlayground {
   priv video_btn : Ref[Int32]
   priv gltf_btn : Ref[Int32]
   priv defender_btn : Ref[Int32]
+  priv configurator_btn : Ref[Int32]
+  priv configurator_status : Ref[Int32]
+  priv configurator_last_label : Ref[String]
   priv back_btn : Ref[Int32]
   priv pause_btn : Ref[Int32]
   priv gpu_node : Ref[Int32]
@@ -53,6 +57,10 @@ pub struct UiPlayground {
   priv gltf_director : Ref[@director.Director[Unit]?]
   priv gltf_resize : Ref[((Double, Double, Double) -> Unit)?]
   priv defender_director : Ref[@director.Director[Unit]?]
+  priv configurator_director : Ref[@director.Director[Unit]?]
+  priv configurator_resize : Ref[((Double, Double, Double) -> Unit)?]
+  priv configurator_state : Ref[@gamenative.ConfiguratorState?]
+  priv configurator_cycle : Ref[(() -> Unit)?]
   priv audio : Ref[&@game.AudioDriver?]
   priv make_audio : Ref[(() -> &@game.AudioDriver)?]
   priv gamepad : Ref[&@caps_gamepad.GamepadDriver?]
@@ -128,6 +136,7 @@ pub fn UiPlayground::active_director(
     Video => self.video_director.val
     Gltf => self.gltf_director.val
     Defender => self.defender_director.val
+    Configurator => self.configurator_director.val
     Menu => None
   }
 }
@@ -163,6 +172,7 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   let video_btn = button(session, "Start Video (caps)", "px-8 py-3")
   let gltf_btn = button(session, "Start GLTF Showroom", "px-8 py-3")
   let defender_btn = button(session, "Start Defender", "px-8 py-3")
+  let configurator_btn = button(session, "Start Configurator", "px-8 py-3")
   let hint = label(
     session, "Click Start, then tap the sky to launch rockets.", "text-sm text-neutral-400",
   )
@@ -177,6 +187,7 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   session.insert_before(container, video_btn)
   session.insert_before(container, gltf_btn)
   session.insert_before(container, defender_btn)
+  session.insert_before(container, configurator_btn)
   session.insert_before(container, hint)
   session.insert_before(container, hint3)
   session.end_batch()
@@ -186,6 +197,8 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   self.video_btn.val = video_btn
   self.gltf_btn.val = gltf_btn
   self.defender_btn.val = defender_btn
+  self.configurator_btn.val = configurator_btn
+  self.configurator_status.val = -1
   self.back_btn.val = -1
   self.pause_btn.val = -1
   self.gpu_node.val = -1
@@ -209,7 +222,10 @@ fn UiPlayground::build_engine_page(
   )
   let back = button(session, "Back", "px-4 py-2")
   let pause = button(session, "Pause", "px-4 py-2")
-  let status = label(session, status_text, "text-sm")
+  let status = match page {
+    Configurator => button(session, status_text, "px-3 py-1 text-sm")
+    _ => label(session, status_text, "text-sm")
+  }
   session.insert_before(overlay, back)
   session.insert_before(overlay, pause)
   session.insert_before(overlay, status)
@@ -235,6 +251,7 @@ fn UiPlayground::build_engine_page(
   self.back_btn.val = back
   self.pause_btn.val = pause
   self.gpu_node.val = gpu_node
+  self.configurator_status.val = status
   self.page.val = page
   session.end_batch()
 }
@@ -282,6 +299,18 @@ pub fn UiPlayground::show_defender(self : UiPlayground) -> Unit {
   self.paused.val = false
   self.build_engine_page(Defender, "Orbit Defender — lane defense (drag/WASD/stick, Space fire)")
   println("UiPlayground: defender page mounted, waiting for surface…")
+}
+
+///|
+pub fn UiPlayground::show_configurator(self : UiPlayground) -> Unit {
+  self.dbg("show_configurator: mounting Aurora Lamp Configurator page")
+  self.remove_container()
+  self.paused.val = false
+  self.build_engine_page(
+    Configurator,
+    "Aurora Pearl · Warm 2700K · auto-rotate on · keys 1-4 finishes, 5 temp, Space spin, R reset",
+  )
+  println("UiPlayground: configurator page mounted, waiting for surface…")
 }
 
 ///|
@@ -486,6 +515,99 @@ fn UiPlayground::attach_defender(
   }
 }
 
+///|
+/// Sync the clickable overlay status button with the live
+/// configurator state (finish/temp/spin). Called on status presses
+/// and after each direct-present tick (keys mutate the state inside
+/// the director during `frame_with`).
+fn UiPlayground::refresh_configurator_status(self : UiPlayground) -> Unit {
+  match self.configurator_state.val {
+    Some(state) => {
+      let label = @gamenative.configurator_status_label(state)
+      if label != self.configurator_last_label.val {
+        self.configurator_last_label.val = label
+        if self.configurator_status.val >= 0 {
+          let session = self.session
+          session.begin_batch()
+          session.set_prop(self.configurator_status.val, Title(label))
+          session.end_batch()
+        }
+      }
+    }
+    None => ()
+  }
+}
+
+///|
+/// Aurora Lamp Configurator attach: build a fresh direct-present
+/// director on this surface's device/canvas (like three, its GPU
+/// resources are device-bound, so it rebuilds per surface), with
+/// the caps/macOS audio click driver from the injected factory.
+fn UiPlayground::attach_configurator(
+  self : UiPlayground,
+  layer : @QuartzCore.CAMetalLayer,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.gpu.val {
+    Some(_) => ()
+    None => {
+      let gpu = @backend.CocosGpu::new_with_layer(
+        layer,
+        px_w.reinterpret_as_uint(),
+        px_h.reinterpret_as_uint(),
+        scale~,
+      )
+      let w_pt = px_w.to_double() / scale
+      let h_pt = px_h.to_double() / scale
+      let audio : &@game.AudioDriver = match self.audio.val {
+        Some(a) => a
+        None => {
+          let a : &@game.AudioDriver = match self.make_audio.val {
+            Some(f) => f()
+            None => @aaudio.Driver::new()
+          }
+          self.audio.val = Some(a)
+          a
+        }
+      }
+      // 3/4 view of the lamp on its pedestal; slow auto-rotate
+      // (the configurator state mirrors this initial spin state).
+      let controls = @orbit.OrbitControls::spherical_from_position(
+        (3.4, 2.1, 4.4),
+        (0.0, 1.05, 0.0),
+        auto_rotate_speed=0.35,
+      )
+      let (d, on_resize, state, cycle) = @gamenative.build_configurator_direct(
+        gpu,
+        w_pt,
+        h_pt,
+        scale,
+        orbit=controls,
+        audio=audio,
+      )
+      @core.prepare_with(
+        gpu.viewport(),
+        d,
+        design=@math.Size(w_pt, h_pt),
+      )
+      self.configurator_director.val = Some(d)
+      self.configurator_resize.val = Some(on_resize)
+      self.configurator_state.val = Some(state)
+      self.configurator_cycle.val = Some(cycle)
+      self.configurator_last_label.val =
+        @gamenative.configurator_status_label(state)
+      self.orbit.val = Some(controls)
+      self.gpu.val = Some(gpu)
+      println(
+        "UiPlayground: configurator surface ready \{px_w}x\{px_h} @\{scale}x, Aurora Lamp attached (direct present)",
+      )
+      self.dbg("attach_configurator: px=\{px_w}x\{px_h} scale=\{scale}")
+    }
+  }
+}
+
 fn UiPlayground::attach(
   self : UiPlayground,
   layer : @QuartzCore.CAMetalLayer,
@@ -555,6 +677,7 @@ pub fn UiPlayground::on_surface_ready(
     Video => self.attach_video(layer, px_w, px_h, scale)
     Gltf => self.attach_gltf(layer, px_w, px_h, scale)
     Defender => self.attach_defender(layer, px_w, px_h, scale)
+    Configurator => self.attach_configurator(layer, px_w, px_h, scale)
     Menu => ()
   }
 }
@@ -575,7 +698,7 @@ pub fn UiPlayground::on_resize_dims(
   scale : Double,
 ) -> Unit {
   match self.page.val {
-    Game | Three | Video | Gltf | Defender =>
+    Game | Three | Video | Gltf | Defender | Configurator =>
       match self.gpu.val {
         Some(gpu) => {
           gpu.sync_size(
@@ -592,6 +715,12 @@ pub fn UiPlayground::on_resize_dims(
               }
             Gltf =>
               match self.gltf_resize.val {
+                Some(f) =>
+                  f(px_w.to_double() / scale, px_h.to_double() / scale, scale)
+                None => ()
+              }
+            Configurator =>
+              match self.configurator_resize.val {
                 Some(f) =>
                   f(px_w.to_double() / scale, px_h.to_double() / scale, scale)
                 None => ()
@@ -625,6 +754,13 @@ pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
     Gltf => {
       self.gltf_director.val = None
       self.gltf_resize.val = None
+      self.orbit.val = None
+    }
+    Configurator => {
+      self.configurator_director.val = None
+      self.configurator_resize.val = None
+      self.configurator_state.val = None
+      self.configurator_cycle.val = None
       self.orbit.val = None
     }
     _ =>
@@ -693,6 +829,14 @@ pub fn UiPlayground::on_event(
         self.show_gltf()
       } else if id == self.defender_btn.val {
         self.show_defender()
+      } else if id == self.configurator_btn.val {
+        self.show_configurator()
+      } else if id == self.configurator_status.val {
+        match self.configurator_cycle.val {
+          Some(cycle) => cycle()
+          None => ()
+        }
+        self.refresh_configurator_status()
       } else if id == self.back_btn.val {
         self.show_menu()
       } else if id == self.pause_btn.val {
@@ -717,7 +861,7 @@ pub fn UiPlayground::on_event(
     // Director coords as the raw path used.
     Pan(phase, gesture) if id == self.gpu_node.val =>
       match (self.page.val, self.orbit.val) {
-        (Three | Gltf, Some(controls)) =>
+        (Three | Gltf | Configurator, Some(controls)) =>
           controls.on_pan_gesture(phase, gesture.move_x, gesture.move_y)
         _ => self.post_pointer(pan_kind(phase), gesture.move_x, gesture.move_y)
       }
@@ -728,7 +872,7 @@ pub fn UiPlayground::on_event(
     PointerUp(x, y, _) if id == self.gpu_node.val => self.post_pointer(2, x, y)
     Scroll(dx, dy) if id == self.gpu_node.val =>
       match (self.page.val, self.orbit.val) {
-        (Three | Gltf, Some(controls)) => controls.on_wheel(dy)
+        (Three | Gltf | Configurator, Some(controls)) => controls.on_wheel(dy)
         _ =>
           match (self.gpu.val, self.active_director()) {
             (Some(gpu), Some(director)) => {
@@ -744,7 +888,7 @@ pub fn UiPlayground::on_event(
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
       match self.page.val {
-        Game | Three | Video | Gltf | Defender =>
+        Game | Three | Video | Gltf | Defender | Configurator =>
           match self.active_director() {
             Some(director) => {
               let key = key_from_name(name)
@@ -991,6 +1135,36 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
           self.frames.val += 1
         }
       }
+    (Configurator, Some(gpu), _) =>
+      match self.configurator_director.val {
+        Some(d) => {
+          // Direct present, like the three page: the configurator
+          // renders into the surface canvas during the tick; the
+          // frame's submit only presents it. Keys handled inside
+          // the director mutate the finish state, synced back to
+          // the clickable overlay status afterwards.
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              d,
+              design=@game.three_design,
+              dt~,
+              submit=fn(_plan) { gpu.present_frame() },
+            ),
+          )
+          self.refresh_configurator_status()
+          self.frames.val += 1
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Configurator attached=true")
+          }
+        }
+        None => {
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Configurator attached=false")
+          }
+          self.frames.val += 1
+        }
+      }
     _ => ()
   }
   if self.seconds > 0.0 && (ts_ms - self.started.val) / 1000.0 >= self.seconds {
@@ -1058,6 +1232,13 @@ pub fn UiPlayground::new(
     gltf_resize: { val: None, },
     defender_btn: { val: -1, },
     defender_director: { val: None, },
+    configurator_btn: { val: -1, },
+    configurator_status: { val: -1, },
+    configurator_last_label: { val: "", },
+    configurator_director: { val: None, },
+    configurator_resize: { val: None, },
+    configurator_state: { val: None, },
+    configurator_cycle: { val: None, },
     audio: { val: None, },
     make_audio: { val: make_audio, },
     gamepad: { val: gamepad, },

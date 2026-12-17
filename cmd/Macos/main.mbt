@@ -128,6 +128,19 @@ fn main {
         gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
+    "configurator" => {
+      let audio = @acaps.Driver::new_macos()
+      let director = @gamenative.build_configurator_demo(gpu, audio=audio)
+      @backend.run_game(
+        gpu,
+        director,
+        design=@game.three_design,
+        title="Cocos MBT Playground - Aurora Lamp Configurator (three/WebGPU)",
+        clear=@math.Color::rgb8(10, 12, 24),
+        seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
+      )
+    }
     "defender" => {
       let audio = @acaps.Driver::new_macos()
       let director = @gamenative.build_defender(gpu, audio)

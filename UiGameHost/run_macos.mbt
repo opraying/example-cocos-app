@@ -96,6 +96,7 @@ pub fn run(
     "video" => playground.show_video()
     "gltf" => playground.show_gltf()
     "defender" => playground.show_defender()
+    "configurator" => playground.show_configurator()
     _ => ()
   }
 
@@ -140,7 +141,7 @@ pub fn run(
     @AppKit.NSEventMask::key_down(),
     fn(ev) {
       match playground.page.val {
-        Game | Three | Video | Gltf | Defender => {
+        Game | Three | Video | Gltf | Defender | Configurator => {
           let key = key_from_code(
             ev.key_code(),
             ev.characters_ignoring_modifiers().unwrap_or(""),
