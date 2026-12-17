@@ -41,6 +41,9 @@ pub struct UiPlayground {
   priv three_resize : Ref[((Double, Double, Double) -> Unit)?]
   priv audio : Ref[&@game.AudioDriver?]
   priv make_audio : Ref[(() -> &@game.AudioDriver)?]
+  priv gamepad : Ref[&@caps_gamepad.GamepadDriver?]
+  // Previous poll per pad index: (button bitmask, axis values).
+  priv gamepad_prev : Ref[Map[Int32, (Int32, Array[Double])]]
   priv paused : Ref[Bool]
   priv last : Ref[Double]
   priv started : Ref[Double]
@@ -501,6 +504,102 @@ pub fn UiPlayground::on_event(
 }
 
 ///|
+/// Poll the injected caps gamepad driver (if any) and forward
+/// button edges / axis moves into the active director as
+/// `GamepadDown`/`GamepadUp`/`GamepadAxis` events. Axes are posted
+/// deadzoned (caps snapshot convention) and only on change.
+fn UiPlayground::poll_gamepad(self : UiPlayground) -> Unit {
+  match (self.gamepad.val, self.active_director()) {
+    (Some(driver), Some(director)) => {
+      if !driver.is_supported() {
+        return
+      }
+      let pads = driver.poll_pads()
+      let seen : Array[Int32] = []
+      for pad in pads {
+        if !pad.connected {
+          continue
+        }
+        seen.push(pad.index)
+        let (prev_mask, prev_axes) =
+          match self.gamepad_prev.val.get(pad.index) {
+            Some(v) => v
+            None => (0, [0.0, 0.0, 0.0, 0.0])
+          }
+        let mut mask = 0
+        for i in 0..<16 {
+          if pad.is_pressed(i) {
+            mask = mask | (1 << i)
+          }
+        }
+        for i in 0..<16 {
+          let bit = 1 << i
+          let now = (mask & bit) != 0
+          let was = (prev_mask & bit) != 0
+          match (was, now) {
+            (false, true) =>
+              match @input.GamepadButton::from_index(i) {
+                Some(b) =>
+                  director.post(
+                    @input.GamepadDown(index=pad.index, button=b),
+                  )
+                None => ()
+              }
+            (true, false) =>
+              match @input.GamepadButton::from_index(i) {
+                Some(b) =>
+                  director.post(
+                    @input.GamepadUp(index=pad.index, button=b),
+                  )
+                None => ()
+              }
+            _ => ()
+          }
+        }
+        for a in 0..<4 {
+          let v = pad.axis(a)
+          if (v - prev_axes[a]).abs() > 0.001 {
+            match @input.GamepadAxis::from_index(a) {
+              Some(ax) =>
+                director.post(
+                  @input.GamepadAxis(index=pad.index, axis=ax, value=v),
+                )
+              None => ()
+            }
+          }
+          prev_axes[a] = v
+        }
+        self.gamepad_prev.val[pad.index] = (mask, prev_axes)
+      }
+      // Pads that vanished since the last poll: release held buttons.
+      let gone : Array[Int32] = []
+      for idx in self.gamepad_prev.val.keys().collect() {
+        let (mask, _axes) =
+          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        if !seen.contains(idx) && mask != 0 {
+          gone.push(idx)
+        }
+      }
+      for idx in gone {
+        let (mask, _axes) =
+          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        for i in 0..<16 {
+          if (mask & (1 << i)) != 0 {
+            match @input.GamepadButton::from_index(i) {
+              Some(b) =>
+                director.post(@input.GamepadUp(index=idx, button=b))
+              None => ()
+            }
+          }
+        }
+        self.gamepad_prev.val.remove(idx)
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
 pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
   if self.started.val == 0.0 {
     self.started.val = ts_ms
@@ -508,6 +607,7 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
   }
   let dt = ((ts_ms - self.last.val) / 1000.0).min(0.25).max(0.0)
   self.last.val = ts_ms
+  self.poll_gamepad()
   match (self.page.val, self.gpu.val, self.game_session.val) {
     (Game, Some(gpu), Some(sess)) => {
       ignore(
@@ -601,6 +701,7 @@ pub fn UiPlayground::new(
   seconds~ : Double = 0.0,
   on_quit? : () -> Unit,
   make_audio? : () -> &@game.AudioDriver,
+  gamepad? : &@caps_gamepad.GamepadDriver,
 ) -> UiPlayground {
   {
     session,
@@ -617,6 +718,8 @@ pub fn UiPlayground::new(
     three_resize: { val: None, },
     audio: { val: None, },
     make_audio: { val: make_audio, },
+    gamepad: { val: gamepad, },
+    gamepad_prev: { val: Map([]), },
     paused: { val: false, },
     last: { val: 0.0, },
     started: { val: 0.0, },

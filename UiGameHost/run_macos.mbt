@@ -58,9 +58,11 @@ pub fn run(
 
   let surface = @HostAppKit.AppKitSurface::new(win)
   let session = @UiHost.UiHostSession::new(surface.host_ops())
+  let gp_driver = @caps_apple.AppleGamepadDriver::new()
   let playground = @core.UiPlayground::new(
     session,
     seconds~,
+    gamepad=(gp_driver : &@caps_gamepad.GamepadDriver),
     make_audio=fn() -> &@game.AudioDriver {
       (@acaps.Driver::new_macos() : &@game.AudioDriver)
     },
