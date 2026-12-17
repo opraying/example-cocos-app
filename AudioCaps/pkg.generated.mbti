@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/AudioCaps"
+
+import {
+  "opraying/caps-native/CapsAudio",
+  "opraying/caps/Audio",
+  "opraying/cocos-app/Game",
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/audio",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Driver[G] {
+  // private fields
+}
+pub fn[G : @Audio.AudioGraphDriver] Driver::create_pcm(Self[G], @audio.Pcm) -> @arena.Handle[@audio.SoundInfo]
+pub fn[G : @Audio.AudioGraphDriver] Driver::new(G) -> Self[G]
+pub fn Driver::new_macos() -> Self[@CapsAudio.WebAudioGraphDriver]
+pub fn[G : @Audio.AudioGraphDriver] Driver::play(Self[G], @arena.Handle[@audio.SoundInfo], volume? : Double, pitch? : Double, pan? : Double, looping? : Bool) -> @arena.Handle[@audio.VoiceInfo]
+pub fn[G : @Audio.AudioGraphDriver] Driver::pump(Self[G]) -> Unit
+pub fn[G : @Audio.AudioGraphDriver] Driver::set_master_volume(Self[G], Double) -> Unit
+pub fn[G : @Audio.AudioGraphDriver] Driver::stop(Self[G], @arena.Handle[@audio.VoiceInfo]) -> Unit
+pub impl[G : @Audio.AudioGraphDriver] @Game.AudioDriver for Driver[G]
+
+// Type aliases
+
+// Traits

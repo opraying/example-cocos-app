@@ -29,6 +29,8 @@ import {
   "opraying/ui-host@0.1.69",
   "opraying/ui-runtime@0.1.0",
   "opraying/ui-core@0.1.0",
+  "opraying/caps@0.4.2",
+  "opraying/caps-native@0.1.4",
   "opraying/webaudio@0.5.14",
   "opraying/js@0.2.3",
   "opraying/typegpu@0.1.0",

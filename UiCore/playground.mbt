@@ -39,7 +39,8 @@ pub struct UiPlayground {
   game_session : Ref[@game.Session?]
   priv three_director : Ref[@director.Director[Unit]?]
   priv three_resize : Ref[((Double, Double, Double) -> Unit)?]
-  priv audio : Ref[@aaudio.Driver?]
+  priv audio : Ref[&@game.AudioDriver?]
+  priv make_audio : Ref[(() -> &@game.AudioDriver)?]
   priv paused : Ref[Bool]
   priv last : Ref[Double]
   priv started : Ref[Double]
@@ -297,10 +298,16 @@ fn UiPlayground::attach(
           self.dbg("rebind: session retained, textures re-uploaded")
         }
         None => {
-          let audio = match self.audio.val {
+          let audio : &@game.AudioDriver = match self.audio.val {
             Some(a) => a
             None => {
-              let a = @aaudio.Driver::new()
+              // Host shells inject the platform driver (caps-native
+              // on macOS); the app-local webaudio driver is the
+              // fallback for shells that don't provide one.
+              let a : &@game.AudioDriver = match self.make_audio.val {
+                Some(f) => f()
+                None => @aaudio.Driver::new()
+              }
               self.audio.val = Some(a)
               a
             }
@@ -593,6 +600,7 @@ pub fn UiPlayground::new(
   session : @UiHost.UiHostSession[Int32],
   seconds~ : Double = 0.0,
   on_quit? : () -> Unit,
+  make_audio? : () -> &@game.AudioDriver,
 ) -> UiPlayground {
   {
     session,
@@ -608,6 +616,7 @@ pub fn UiPlayground::new(
     three_director: { val: None, },
     three_resize: { val: None, },
     audio: { val: None, },
+    make_audio: { val: make_audio, },
     paused: { val: false, },
     last: { val: 0.0, },
     started: { val: 0.0, },

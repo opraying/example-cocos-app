@@ -2,6 +2,8 @@ import {
   "opraying/cocos2d/input",
   "opraying/cocos-app/UiCore" @core,
   "opraying/cocos-app/BackendMacos" @backend_macos,
+  "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/AudioCaps" @acaps,
   "opraying/ui-runtime/UiHost" @UiHost,
   "opraying/ui-host/HostAppKit",
   "opraying/objc2/AppKit",

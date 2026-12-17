@@ -109,7 +109,7 @@ fn main {
       )
     }
     _ => {
-      let audio = @aaudio.Driver::new()
+      let audio = @acaps.Driver::new_macos()
       let director = @game.build(gpu, audio).director()
       @backend.run_game(
         gpu,

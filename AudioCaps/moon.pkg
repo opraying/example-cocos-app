@@ -1,0 +1,10 @@
+import {
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/audio",
+  "opraying/caps/Audio" @caps_audio,
+  "opraying/caps-native/CapsAudio" @caps_audio_wa,
+  "opraying/caps-native/CapsMacos" @caps_macos,
+  "opraying/cocos-app/Game" @game,
+}
+
+supported_targets = "native"

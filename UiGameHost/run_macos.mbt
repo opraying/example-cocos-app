@@ -60,6 +60,9 @@ pub fn run(
   let playground = @core.UiPlayground::new(
     session,
     seconds~,
+    make_audio=fn() -> &@game.AudioDriver {
+      (@acaps.Driver::new_macos() : &@game.AudioDriver)
+    },
     on_quit=@backend_macos.stop_app,
   )
   let registry = @HostAppKit.register_gpu_view(

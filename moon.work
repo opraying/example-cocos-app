@@ -11,6 +11,7 @@
 //   ../../github/mbt-ui-core   opraying/ui-core (UiHostCore/UiCanvas/UiGpuView contracts)
 //   ../../github/mbt-caps-ui   opraying/caps-ui (PluginSpec/CapsUi)
 //   ../../github/mbt-caps      opraying/caps (capability contracts)
+//   ../../github/mbt-caps-native opraying/caps-native (platform drivers: CapsMacos/CapsAudio)
 //   ../../github/mbt-ui        opraying/ui
 //   ../../github/mbt-ui-kit    opraying/ui-kit
 //   ../../github/mbt-reconciler opraying/reconciler
@@ -34,6 +35,7 @@ members = [
   "../../github/mbt-ui-core",
   "../../github/mbt-caps-ui",
   "../../github/mbt-caps",
+  "../../github/mbt-caps-native",
   "../../github/mbt-ui",
   "../../github/mbt-ui-kit",
   "../../github/mbt-reconciler",
