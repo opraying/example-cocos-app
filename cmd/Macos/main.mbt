@@ -128,6 +128,19 @@ fn main {
         gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
+    "defender" => {
+      let audio = @acaps.Driver::new_macos()
+      let director = @gamenative.build_defender(gpu, audio)
+      @backend.run_game(
+        gpu,
+        director,
+        design=@gamenative.defender_design,
+        title="Cocos MBT Playground - Orbit Defender (WebGPU)",
+        clear=@math.Color::rgb8(10, 12, 24),
+        seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
+      )
+    }
     _ => {
       let audio = @acaps.Driver::new_macos()
       let director = @game.build(gpu, audio).director()

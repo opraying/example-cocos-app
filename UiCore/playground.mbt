@@ -25,6 +25,7 @@ pub enum Page {
   Three
   Video
   Gltf
+  Defender
 }
 
 ///|
@@ -36,6 +37,7 @@ pub struct UiPlayground {
   priv three_btn : Ref[Int32]
   priv video_btn : Ref[Int32]
   priv gltf_btn : Ref[Int32]
+  priv defender_btn : Ref[Int32]
   priv back_btn : Ref[Int32]
   priv pause_btn : Ref[Int32]
   priv gpu_node : Ref[Int32]
@@ -50,6 +52,7 @@ pub struct UiPlayground {
   priv video_director : Ref[@director.Director[Unit]?]
   priv gltf_director : Ref[@director.Director[Unit]?]
   priv gltf_resize : Ref[((Double, Double, Double) -> Unit)?]
+  priv defender_director : Ref[@director.Director[Unit]?]
   priv audio : Ref[&@game.AudioDriver?]
   priv make_audio : Ref[(() -> &@game.AudioDriver)?]
   priv gamepad : Ref[&@caps_gamepad.GamepadDriver?]
@@ -124,6 +127,7 @@ pub fn UiPlayground::active_director(
     Three => self.three_director.val
     Video => self.video_director.val
     Gltf => self.gltf_director.val
+    Defender => self.defender_director.val
     Menu => None
   }
 }
@@ -158,6 +162,7 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   let three = button(session, "Start Three Ocean", "px-8 py-3")
   let video_btn = button(session, "Start Video (caps)", "px-8 py-3")
   let gltf_btn = button(session, "Start GLTF Showroom", "px-8 py-3")
+  let defender_btn = button(session, "Start Defender", "px-8 py-3")
   let hint = label(
     session, "Click Start, then tap the sky to launch rockets.", "text-sm text-neutral-400",
   )
@@ -171,6 +176,7 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   session.insert_before(container, three)
   session.insert_before(container, video_btn)
   session.insert_before(container, gltf_btn)
+  session.insert_before(container, defender_btn)
   session.insert_before(container, hint)
   session.insert_before(container, hint3)
   session.end_batch()
@@ -179,6 +185,7 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   self.three_btn.val = three
   self.video_btn.val = video_btn
   self.gltf_btn.val = gltf_btn
+  self.defender_btn.val = defender_btn
   self.back_btn.val = -1
   self.pause_btn.val = -1
   self.gpu_node.val = -1
@@ -266,6 +273,15 @@ pub fn UiPlayground::show_gltf(self : UiPlayground) -> Unit {
   self.paused.val = false
   self.build_engine_page(Gltf, "GLTF showroom — three loaders on caps host")
   println("UiPlayground: GLTF showroom page mounted, waiting for surface…")
+}
+
+///|
+pub fn UiPlayground::show_defender(self : UiPlayground) -> Unit {
+  self.dbg("show_defender: mounting Orbit Defender page")
+  self.remove_container()
+  self.paused.val = false
+  self.build_engine_page(Defender, "Orbit Defender — lane defense (drag/WASD/stick, Space fire)")
+  println("UiPlayground: defender page mounted, waiting for surface…")
 }
 
 ///|
@@ -422,6 +438,54 @@ fn UiPlayground::attach_gltf(
   }
 }
 
+///|
+/// Orbit Defender attach: build a fresh game director on this
+/// surface's device (device-bound textures/video, rebuilt per
+/// surface like the video page), with audio from the same injected
+/// `make_audio` factory path the fireworks session uses.
+fn UiPlayground::attach_defender(
+  self : UiPlayground,
+  layer : @QuartzCore.CAMetalLayer,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.gpu.val {
+    Some(_) => ()
+    None => {
+      let gpu = @backend.CocosGpu::new_with_layer(
+        layer,
+        px_w.reinterpret_as_uint(),
+        px_h.reinterpret_as_uint(),
+        scale~,
+      )
+      let audio : &@game.AudioDriver = match self.audio.val {
+        Some(a) => a
+        None => {
+          let a : &@game.AudioDriver = match self.make_audio.val {
+            Some(f) => f()
+            None => @aaudio.Driver::new()
+          }
+          self.audio.val = Some(a)
+          a
+        }
+      }
+      let d = @gamenative.build_defender(gpu, audio)
+      @core.prepare_with(
+        gpu.viewport(),
+        d,
+        design=@gamenative.defender_design,
+      )
+      self.defender_director.val = Some(d)
+      self.gpu.val = Some(gpu)
+      println(
+        "UiPlayground: defender surface ready \{px_w}x\{px_h} @\{scale}x, Orbit Defender attached",
+      )
+      self.dbg("attach_defender: px=\{px_w}x\{px_h} scale=\{scale}")
+    }
+  }
+}
+
 fn UiPlayground::attach(
   self : UiPlayground,
   layer : @QuartzCore.CAMetalLayer,
@@ -490,6 +554,7 @@ pub fn UiPlayground::on_surface_ready(
     Three => self.attach_three(layer, px_w, px_h, scale)
     Video => self.attach_video(layer, px_w, px_h, scale)
     Gltf => self.attach_gltf(layer, px_w, px_h, scale)
+    Defender => self.attach_defender(layer, px_w, px_h, scale)
     Menu => ()
   }
 }
@@ -510,7 +575,7 @@ pub fn UiPlayground::on_resize_dims(
   scale : Double,
 ) -> Unit {
   match self.page.val {
-    Game | Three | Video | Gltf =>
+    Game | Three | Video | Gltf | Defender =>
       match self.gpu.val {
         Some(gpu) => {
           gpu.sync_size(
@@ -556,6 +621,7 @@ pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
       self.orbit.val = None
     }
     Video => self.video_director.val = None
+    Defender => self.defender_director.val = None
     Gltf => {
       self.gltf_director.val = None
       self.gltf_resize.val = None
@@ -625,6 +691,8 @@ pub fn UiPlayground::on_event(
         self.show_video()
       } else if id == self.gltf_btn.val {
         self.show_gltf()
+      } else if id == self.defender_btn.val {
+        self.show_defender()
       } else if id == self.back_btn.val {
         self.show_menu()
       } else if id == self.pause_btn.val {
@@ -676,7 +744,7 @@ pub fn UiPlayground::on_event(
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
       match self.page.val {
-        Game | Three | Video | Gltf =>
+        Game | Three | Video | Gltf | Defender =>
           match self.active_director() {
             Some(director) => {
               let key = key_from_name(name)
@@ -872,6 +940,30 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
           self.frames.val += 1
         }
       }
+    (Defender, Some(gpu), _) =>
+      match self.defender_director.val {
+        Some(d) => {
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              d,
+              design=@gamenative.defender_design,
+              dt~,
+              submit=plan => gpu.submit(plan),
+            ),
+          )
+          self.frames.val += 1
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Defender attached=true")
+          }
+        }
+        None => {
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Defender attached=false")
+          }
+          self.frames.val += 1
+        }
+      }
     (Gltf, Some(gpu), _) =>
       match self.gltf_director.val {
         Some(d) => {
@@ -964,6 +1056,8 @@ pub fn UiPlayground::new(
     gltf_btn: { val: -1, },
     gltf_director: { val: None, },
     gltf_resize: { val: None, },
+    defender_btn: { val: -1, },
+    defender_director: { val: None, },
     audio: { val: None, },
     make_audio: { val: make_audio, },
     gamepad: { val: gamepad, },
