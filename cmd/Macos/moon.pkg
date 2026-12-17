@@ -7,6 +7,8 @@ import {
   "opraying/cocos-app/VideoHost" @vidhost,
   "opraying/cocos-app/BackendWebGpu" @gpu_backend,
   "opraying/cocos-app/BackendMacos" @backend,
+  "opraying/caps/Gamepad" @caps_gamepad,
+  "opraying/caps-native/CapsApple" @caps_apple,
   "opraying/cocos2d/math",
   "moonbitlang/core/env",
 }

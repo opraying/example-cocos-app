@@ -61,6 +61,9 @@ pub fn install_menu(
 priv struct App[E] {
   gpu : @backend.CocosGpu
   director : @director.Director[E]
+  gamepad : &@caps_gamepad.GamepadDriver?
+  // Previous poll per pad index: (button bitmask, axis values).
+  gamepad_prev : Ref[Map[Int32, (Int32, Array[Double])]]
   design : @math.Size
   clear : @math.Color
   window : @AppKit.NSWindow
@@ -97,6 +100,8 @@ fn[E] App::tick_at(self : App[E], ts_ms : Double) -> Unit {
   self.last.val = ts_ms
   self.frames.val += 1
 
+  self.poll_gamepad()
+
   let t0 = @Foundation.NSProcessInfo::process_info().system_uptime()
   @core.frame_with(
     self.gpu.viewport(),
@@ -115,6 +120,109 @@ fn[E] App::tick_at(self : App[E], ts_ms : Double) -> Unit {
       "cocos-app: auto-quit after \{self.frames.val} frames (\{self.seconds}s limit), avg tick=\{(self.tick_ms.val / n)}ms submit(batch+gpu)=\{(self.submit_ms.val / n)}ms",
     )
     stop_app()
+  }
+}
+
+///|
+/// Poll the injected caps gamepad driver (if any) and forward button
+/// edges / axis moves into the director as
+/// `GamepadDown`/`GamepadUp`/`GamepadAxis` events. Axes are posted
+/// deadzoned (caps snapshot convention) and only on change.
+///
+/// This deliberately mirrors `UiCore`'s `UiPlayground::poll_gamepad`
+/// (`UiCore/playground.mbt`): `BackendMacos` stays below `UiCore` in
+/// the dependency graph (importing it here would pull the embedded
+/// playground into the standalone host), so the small poll-diff is
+/// duplicated — keep the two in sync. Threshold `0.5` comes from
+/// `GamepadSnapshot::is_pressed`; deadzone from `snapshot.axis`.
+fn[E] App::poll_gamepad(self : App[E]) -> Unit {
+  match self.gamepad {
+    Some(driver) => {
+      if !driver.is_supported() {
+        return
+      }
+      let pads = driver.poll_pads()
+      let seen : Array[Int32] = []
+      for pad in pads {
+        if !pad.connected {
+          continue
+        }
+        seen.push(pad.index)
+        let (prev_mask, prev_axes) =
+          match self.gamepad_prev.val.get(pad.index) {
+            Some(v) => v
+            None => (0, [0.0, 0.0, 0.0, 0.0])
+          }
+        let mut mask = 0
+        for i in 0..<16 {
+          if pad.is_pressed(i) {
+            mask = mask | (1 << i)
+          }
+        }
+        for i in 0..<16 {
+          let bit = 1 << i
+          let now = (mask & bit) != 0
+          let was = (prev_mask & bit) != 0
+          match (was, now) {
+            (false, true) =>
+              match @input.GamepadButton::from_index(i) {
+                Some(b) =>
+                  self.director.post(
+                    @input.GamepadDown(index=pad.index, button=b),
+                  )
+                None => ()
+              }
+            (true, false) =>
+              match @input.GamepadButton::from_index(i) {
+                Some(b) =>
+                  self.director.post(
+                    @input.GamepadUp(index=pad.index, button=b),
+                  )
+                None => ()
+              }
+            _ => ()
+          }
+        }
+        for a in 0..<4 {
+          let v = pad.axis(a)
+          if (v - prev_axes[a]).abs() > 0.001 {
+            match @input.GamepadAxis::from_index(a) {
+              Some(ax) =>
+                self.director.post(
+                  @input.GamepadAxis(index=pad.index, axis=ax, value=v),
+                )
+              None => ()
+            }
+          }
+          prev_axes[a] = v
+        }
+        self.gamepad_prev.val[pad.index] = (mask, prev_axes)
+      }
+      // Pads that vanished since the last poll: release held buttons.
+      let gone : Array[Int32] = []
+      for idx in self.gamepad_prev.val.keys().collect() {
+        let (mask, _axes) =
+          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        if !seen.contains(idx) && mask != 0 {
+          gone.push(idx)
+        }
+      }
+      for idx in gone {
+        let (mask, _axes) =
+          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        for i in 0..<16 {
+          if (mask & (1 << i)) != 0 {
+            match @input.GamepadButton::from_index(i) {
+              Some(b) =>
+                self.director.post(@input.GamepadUp(index=idx, button=b))
+              None => ()
+            }
+          }
+        }
+        self.gamepad_prev.val.remove(idx)
+      }
+    }
+    None => ()
   }
 }
 
@@ -226,6 +334,7 @@ pub fn[E] run_game(
   clear~ : @math.Color = @math.black,
   title~ : String = "Cocos MBT Playground",
   seconds~ : Double = 0.0,
+  gamepad? : &@caps_gamepad.GamepadDriver,
 ) -> Unit {
   @core.prepare_with(gpu.viewport(), director, design~)
 
@@ -269,6 +378,8 @@ pub fn[E] run_game(
   let app : App[E] = {
     gpu,
     director,
+    gamepad,
+    gamepad_prev: { val: Map([]), },
     design,
     clear,
     window: win,

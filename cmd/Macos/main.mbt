@@ -65,6 +65,7 @@ fn main {
   let demo = parse_demo()
   let host = @gpu_backend.AppleMetalHost::new(1920U, 1280U, scale=2.0)
   let gpu = @gpu_backend.CocosGpu::new(host)
+  let gamepad = @caps_apple.AppleGamepadDriver::new()
   match demo {
     "widgets" => {
       let director = @game.build_widgets(gpu)
@@ -75,6 +76,7 @@ fn main {
         title="Cocos MBT Playground - Widgets (WebGPU)",
         clear=@math.Color::rgb8(16, 20, 40),
         seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
     "shaders" => {
@@ -86,6 +88,7 @@ fn main {
         title="Cocos MBT Playground - Shader Gallery (TypeGPU)",
         clear=@math.Color::rgb8(14, 18, 34),
         seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
     "three" => {
@@ -97,6 +100,7 @@ fn main {
         title="Cocos MBT Playground - three.mbt (WebGPU)",
         clear=@math.Color::rgb8(10, 12, 24),
         seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
     "video" => {
@@ -108,6 +112,7 @@ fn main {
         title="Cocos MBT Playground - Video (caps AVFoundation)",
         clear=@math.Color::rgb8(10, 12, 24),
         seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
     "tile_world" => {
@@ -119,6 +124,7 @@ fn main {
         title="Cocos MBT Playground - Tile World (WebGPU)",
         clear=@math.Color::rgb8(40, 90, 170),
         seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
     _ => {
@@ -130,6 +136,7 @@ fn main {
         design=@game.design,
         title="Cocos MBT Playground - Fireworks (WebGPU)",
         seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
   }

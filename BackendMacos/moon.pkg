@@ -2,6 +2,7 @@ import {
   "opraying/cocos2d/math",
   "opraying/cocos2d/input",
   "opraying/cocos2d/director",
+  "opraying/caps/Gamepad" @caps_gamepad,
   "opraying/cocos-app/BackendWebGpu" @backend,
   "opraying/cocos-app/GpuCore" @core,
   "opraying/objc2/AppKit",
