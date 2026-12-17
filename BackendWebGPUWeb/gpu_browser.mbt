@@ -173,6 +173,17 @@ pub fn GpuBrowser::create_texture(
 }
 
 ///|
+pub fn GpuBrowser::upload_texture(
+  self : GpuBrowser,
+  handle : @arena.Handle[@render.Texture],
+  width : Int32,
+  height : Int32,
+  pixels : Bytes,
+) -> Unit {
+  self.core.upload_texture(handle, width, height, pixels)
+}
+
+///|
 pub fn GpuBrowser::texture(
   self : GpuBrowser,
   handle : @arena.Handle[@render.Texture],
@@ -209,6 +220,8 @@ pub fn GpuBrowser::system_font(
 }
 
 ///|
+/// Submit a frame. Dynamic texture updates (video frames) are applied
+/// by `GpuCore::submit_to` before the plan draws, same as native.
 pub fn GpuBrowser::submit(self : GpuBrowser, plan : @render.RenderPlan) -> Unit {
   try {
     let view = self.canvas.get_current_texture_view()
@@ -227,6 +240,17 @@ pub impl @core.TextureHost for GpuBrowser with fn create_texture(
   pixels,
 ) {
   GpuBrowser::create_texture(self, width, height, pixels)
+}
+
+///|
+pub impl @core.TextureHost for GpuBrowser with fn upload_texture(
+  self,
+  handle,
+  width,
+  height,
+  pixels,
+) {
+  GpuBrowser::upload_texture(self, handle, width, height, pixels)
 }
 
 ///|
