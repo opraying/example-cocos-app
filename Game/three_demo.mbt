@@ -71,6 +71,11 @@ struct ThreeDemoParts {
   knot : @three.Object3D
   elevation : Ref[Double]
   update_sun : () -> Unit
+  /// Pointer-drag orbit offsets (host input via Director, see
+  /// `three_install_controls`): yaw/pitch offsets added to the drift.
+  yaw_off : Ref[Double]
+  pitch_off : Ref[Double]
+  radius_scale : Ref[Double]
 }
 
 ///|
@@ -218,7 +223,58 @@ fn three_demo_setup(
     knot,
     elevation,
     update_sun,
+    yaw_off: { val: 0.0, },
+    pitch_off: { val: 0.0, },
+    radius_scale: { val: 1.0, },
   }
+}
+
+///|
+/// Orbit-style controls for the demo, driven by host input through
+/// the Director (the UIKit-mechanism path: UiHost pointer/wheel
+/// events → foreground post → Director input → here). Drag orbits,
+/// wheel dollies; the slow automatic drift keeps running underneath.
+fn three_install_controls(
+  d : @director.Director[Unit],
+  parts : ThreeDemoParts,
+) -> Unit {
+  let dragging : Ref[Bool] = { val: false, }
+  let last_x : Ref[Double] = { val: 0.0, }
+  let last_y : Ref[Double] = { val: 0.0, }
+  let _controls = d.input.on(Late(0), ev => {
+    match ev {
+      PointerDown(pos~, ..) => {
+        dragging.val = true
+        last_x.val = pos.x
+        last_y.val = pos.y
+        Consume
+      }
+      PointerMove(pos~, ..) => {
+        if dragging.val {
+          parts.yaw_off.val += (pos.x - last_x.val) * 0.005
+          let p = parts.pitch_off.val + (pos.y - last_y.val) * 0.002
+          parts.pitch_off.val = p.min(1.5).max(-1.5)
+          last_x.val = pos.x
+          last_y.val = pos.y
+          Consume
+        } else {
+          Pass
+        }
+      }
+      PointerUp(..) | PointerCancel(_) => {
+        dragging.val = false
+        Consume
+      }
+      Wheel(delta~, ..) => {
+        let s = parts.radius_scale.val *
+          @libm.exp(-delta.y * 0.001)
+        parts.radius_scale.val = s.min(2.2).max(0.45)
+        Consume
+      }
+      _ => Pass
+    }
+  })
+  ignore(_controls)
 }
 
 ///|
@@ -239,12 +295,18 @@ fn three_anim_step(
     0.0, 26.0 + 4.0 * @libm.sin(time * 0.7), 0.0,
   ))
   ignore(parts.knot.rotation.set(time * 0.3, time * 0.37, 0.0))
-  // Slow camera drift around the knot, kept above the water.
-  let yaw = 0.49 + time * 0.02
+  // Slow camera drift around the knot (plus pointer orbit offsets),
+  // kept above the water.
+  let yaw = 0.49 + time * 0.02 + parts.yaw_off.val
+  let radius = 62.0 * parts.radius_scale.val
+  let height =
+    (20.0 + @libm.sin(time * 0.05) * 5.0 + parts.pitch_off.val * 18.0)
+      .min(95.0)
+      .max(7.0)
   ignore(parts.camera.position.set(
-    @libm.sin(yaw) * 62.0,
-    20.0 + @libm.sin(time * 0.05) * 5.0,
-    @libm.cos(yaw) * 62.0,
+    @libm.sin(yaw) * radius,
+    height,
+    @libm.cos(yaw) * radius,
   ))
   parts.camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
 }
@@ -284,6 +346,7 @@ pub fn build_three_demo(
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(three_design),
   )
+  three_install_controls(d, parts)
   let s = d.scene
   let _screen = s.spawn(
     visual=Sprite(@scene.Image(rt_handle, @math.Size(960, 640))),
@@ -326,6 +389,7 @@ pub fn build_three_demo_direct(
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(@math.Size(width, height)),
   )
+  three_install_controls(d, parts)
   let _script = d.script(() => {
     let mut time = 0.0
     let last_bake : Ref[Double] = { val: -1.0, }

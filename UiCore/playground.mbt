@@ -461,6 +461,17 @@ pub fn UiPlayground::on_event(
     PointerMove(x, y, _) if id == self.gpu_node.val =>
       self.post_pointer(1, x, y)
     PointerUp(x, y, _) if id == self.gpu_node.val => self.post_pointer(2, x, y)
+    Scroll(dx, dy) if id == self.gpu_node.val =>
+      match (self.gpu.val, self.active_director()) {
+        (Some(gpu), Some(director)) => {
+          let vp = gpu.viewport()
+          director.post(@input.Wheel(
+            delta=@math.Vec2(dx, dy),
+            pos=@math.Vec2(vp.width / 2.0, vp.height / 2.0),
+          ))
+        }
+        _ => ()
+      }
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
       match self.page.val {
