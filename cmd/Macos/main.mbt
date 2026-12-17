@@ -59,6 +59,7 @@ fn parse_demo() -> String {
 
 ///|
 fn main {
+  @imghost.install_imageio_decoder()
   let seconds = parse_seconds()
   let demo = parse_demo()
   let host = @gpu_backend.AppleMetalHost::new(1920U, 1280U, scale=2.0)

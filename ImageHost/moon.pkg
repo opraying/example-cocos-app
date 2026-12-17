@@ -1,0 +1,7 @@
+import {
+  "opraying/objc2/ImageIO" @ImageIO,
+  "opraying/objc2/CoreGraphics" @CoreGraphics,
+  "opraying/three/loaders" @loaders,
+}
+
+supported_targets = "native"

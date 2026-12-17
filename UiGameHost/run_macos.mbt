@@ -36,6 +36,7 @@ pub fn run(
   seconds~ : Double = 0.0,
   start_page~ : String = "",
 ) -> Unit {
+  @imghost.install_imageio_decoder()
   let app_ns = @AppKit.ns_app()
   ignore(
     app_ns.set_activation_policy(

@@ -4,6 +4,7 @@ import {
   "opraying/cocos-app/BackendMacos" @backend_macos,
   "opraying/cocos-app/Game" @game,
   "opraying/cocos-app/AudioCaps" @acaps,
+  "opraying/cocos-app/ImageHost" @imghost,
   "opraying/ui-runtime/UiHost" @UiHost,
   "opraying/ui-host/HostAppKit",
   "opraying/objc2/AppKit",
