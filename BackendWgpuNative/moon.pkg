@@ -1,0 +1,10 @@
+import {
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/render",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-host/HostWebGPU",
+  "opraying/example-cocos-app/GpuCore" @core,
+  "opraying/webgpu/WebGPU" @gpu,
+}
+
+supported_targets = "native"

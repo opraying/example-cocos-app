@@ -62,12 +62,12 @@ fn gltf_parse_fixture() -> @three.Object3D {
 /// control owns the camera (the page feeds it Pan/Scroll input).
 #cfg(target="native")
 pub fn build_gltf_demo_direct(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   width : Double,
   height : Double,
   scale : Double,
   orbit? : @orbit.OrbitControls,
-) -> (@director.Director[Unit], (Double, Double, Double) -> Unit) {
+) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit) {
   let renderer = @three.WebGPURenderer::new(
     device=@gpu.GPUDevice::from_native(gpu.gpu_device()),
     context=@gpu.GPUCanvasContext::from_native(gpu.canvas_context()),
@@ -127,7 +127,7 @@ pub fn build_gltf_demo_direct(
   // First frame populates the canvas backend texture data.
   pipeline.render()
   gpu.present_frame()
-
+  let disposed : Ref[Bool] = { val: false, }
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(@math.Size(width, height)),
   )
@@ -135,25 +135,38 @@ pub fn build_gltf_demo_direct(
     let mut time = 0.0
     while true {
       let dt = d.delta()
-      time = time + dt
-      ignore(model.rotation.set(0.0, time * 0.4, 0.0))
-      match orbit {
-        Some(controls) => {
-          let (x, y, z) = controls.update(dt)
-          let (tx, ty, tz) = controls.target()
-          ignore(camera.position.set(x, y, z))
-          camera.look_at(@three.Vector3::new(tx, ty, tz))
+      if !disposed.val {
+        time = time + dt
+        ignore(model.rotation.set(0.0, time * 0.4, 0.0))
+        match orbit {
+          Some(controls) => {
+            let (x, y, z) = controls.update(dt)
+            let (tx, ty, tz) = controls.target()
+            ignore(camera.position.set(x, y, z))
+            camera.look_at(@three.Vector3::new(tx, ty, tz))
+          }
+          None => ()
         }
-        None => ()
+        pipeline.render()
       }
-      pipeline.render()
       d.next_frame()
     }
   })
   let on_resize = fn(nw : Double, nh : Double, nscale : Double) {
+    if disposed.val {
+      return
+    }
     renderer.set_pixel_ratio(nscale)
     renderer.set_size(nw, nh, update_style=false)
     camera.as_perspective_camera().aspect = nw / nh
   }
-  (d, on_resize)
+  let on_dispose = fn() {
+    if disposed.val {
+      return
+    }
+    disposed.val = true
+    env_target.dispose()
+    renderer.dispose()
+  }
+  (d, on_resize, on_dispose)
 }

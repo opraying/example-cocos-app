@@ -18,14 +18,14 @@ pub struct BrowserAudioDriver {
 }
 
 ///|
-pub fn BrowserAudioDriver::new() -> BrowserAudioDriver {
+fn try_init_browser_audio() -> Result[BrowserAudioDriver, String] {
   let ctx = @WebAudioBrowser.new_audio_context() catch {
-    err => abort("BrowserAudioDriver: no live audio context: \{err}")
+    err => return Err("\{err}")
   }
   let master = ctx.create_gain()
   master.gain().set_value(1.0)
   master.connect(ctx.destination())
-  {
+  Ok({
     ctx,
     master,
     sounds: @arena.Arena::new(),
@@ -33,6 +33,22 @@ pub fn BrowserAudioDriver::new() -> BrowserAudioDriver {
     voices: @arena.Arena::new(),
     sources: {},
     resumed: { val: false, },
+  })
+}
+
+///|
+pub fn BrowserAudioDriver::try_new() -> BrowserAudioDriver? {
+  match try_init_browser_audio() {
+    Ok(d) => Some(d)
+    Err(_) => None
+  }
+}
+
+///|
+pub fn BrowserAudioDriver::new() -> BrowserAudioDriver {
+  match try_init_browser_audio() {
+    Ok(d) => d
+    Err(err) => abort("BrowserAudioDriver: no live audio context: \{err}")
   }
 }
 

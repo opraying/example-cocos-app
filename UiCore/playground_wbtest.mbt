@@ -10,7 +10,6 @@
 /// Start+End and a drag is Start/Move.../End, matching the Director
 /// PointerDown/Up(+Move) sequence fireworks (tap-to-launch) and
 /// three (drag-to-orbit) consume.
-
 test "pan: threshold 0 tap yields Start+End, drag yields Move, cancel claims" {
   let rec = @UiHostCore.PanRecognizer::new(
     config=@UiHostCore.PanConfig::make(threshold=0.0),

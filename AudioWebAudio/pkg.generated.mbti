@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/example-cocos-app/AudioWebAudio"
+
+import {
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/audio",
+  "opraying/example-cocos-app/Game",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Driver {
+  // private fields
+}
+pub fn Driver::create_pcm(Self, @audio.Pcm) -> @arena.Handle[@audio.SoundInfo]
+pub fn Driver::new() -> Self
+pub fn Driver::play(Self, @arena.Handle[@audio.SoundInfo], volume? : Double, pitch? : Double, pan? : Double, looping? : Bool) -> @arena.Handle[@audio.VoiceInfo]
+pub fn Driver::pump(Self) -> Unit
+pub fn Driver::set_master_volume(Self, Double) -> Unit
+pub fn Driver::stop(Self, @arena.Handle[@audio.VoiceInfo]) -> Unit
+pub impl @Game.AudioDriver for Driver
+
+// Type aliases
+
+// Traits

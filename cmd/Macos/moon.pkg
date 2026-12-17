@@ -2,7 +2,6 @@ import {
   "opraying/example-cocos-app/Game" @game,
   "opraying/example-cocos-app/GameNative" @gamenative,
   "opraying/example-cocos-app/GameTileWorld" @gametile,
-  "opraying/example-cocos-app/AudioWebAudio" @aaudio,
   "opraying/example-cocos-app/AudioCaps" @acaps,
   "opraying/example-cocos-app/ImageHost" @imghost,
   "opraying/example-cocos-app/HttpHost" @httphost,

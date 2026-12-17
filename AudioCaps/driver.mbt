@@ -44,9 +44,7 @@ pub struct Driver[G] {
 ///|
 /// Open a caps audio context (48 kHz stereo, best-effort resume) and
 /// a master gain feeding the destination.
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::new(
-  graph : G,
-) -> Driver[G] {
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::new(graph : G) -> Driver[G] {
   let ctx = graph.create_context(48000.0, 2, 0)
   if ctx <= 0 {
     abort("AudioCaps: create_context failed: " + graph.last_error())
@@ -56,9 +54,7 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::new(
   if master <= 0 {
     abort("AudioCaps: master gain failed: " + graph.last_error())
   }
-  ignore(
-    graph.connect_node(ctx, master, graph.destination_node_id(ctx), 0, 0),
-  )
+  ignore(graph.connect_node(ctx, master, graph.destination_node_id(ctx), 0, 0))
   {
     graph,
     ctx,
@@ -79,7 +75,7 @@ pub fn Driver::new_macos() -> Driver[@caps_audio_wa.WebAudioGraphDriver] {
 }
 
 ///|
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_pcm(
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::create_pcm(
   self : Driver[G],
   pcm : @audio.Pcm,
 ) -> @audio.Sound {
@@ -87,7 +83,10 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_pcm(
   let channels = if pcm.channels <= 0 { 1 } else { pcm.channels }
   let rate = if pcm.rate <= 0 { 44100 } else { pcm.rate }
   let buffer = self.graph.create_buffer(
-    self.ctx, channels, pcm.frames(), rate.to_double(),
+    self.ctx,
+    channels,
+    pcm.frames(),
+    rate.to_double(),
   )
   if buffer <= 0 {
     abort("AudioCaps: create_buffer failed: " + self.graph.last_error())
@@ -96,7 +95,10 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_pcm(
     let data = f32le_channel(pcm, ch)
     ignore(
       self.graph.set_buffer_channel_f32_le(
-        self.ctx, buffer, ch, data.view(),
+        self.ctx,
+        buffer,
+        ch,
+        data.exact_view(),
       ),
     )
   }
@@ -118,13 +120,15 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_pcm(
 /// there and `play` yields an invalid voice — real drivers
 /// (macOS `WebAudioGraphDriver`) return a buffer id `> 0` with
 /// `frames > 0`.
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_from_encoded(
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::create_from_encoded(
   self : Driver[G],
   bytes : Bytes,
 ) -> @audio.Sound {
   let buffer = self.graph.decode_audio_to_buffer(self.ctx, bytes[:])
   if buffer < 0 {
-    abort("AudioCaps: decode_audio_to_buffer failed: " + self.graph.last_error())
+    abort(
+      "AudioCaps: decode_audio_to_buffer failed: " + self.graph.last_error(),
+    )
   }
   let frames_raw = self.graph.get_buffer_length(self.ctx, buffer)
   let frames = if frames_raw > 0 { frames_raw } else { 0 }
@@ -150,7 +154,7 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_from_encoded(
 ///|
 /// Play a sound once. Returns an invalid handle (`index == -1`) on
 /// failure, mirroring upstream `NativeAudio::play`.
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::play(
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::play(
   self : Driver[G],
   sound : @audio.Sound,
   volume~ : Double = 1.0,
@@ -163,9 +167,7 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::play(
   guard self.sounds.get(sound) is Some(info) && info.frames > 0 else {
     return invalid
   }
-  guard self.buffers.get(sound.index()) is Some(buffer) else {
-    return invalid
-  }
+  guard self.buffers.get(sound.index()) is Some(buffer) else { return invalid }
   let vol = @audio.clamp_volume(volume)
   let rate = @audio.clamp_pitch(pitch)
   let p = if pan.is_nan() { 0.0 } else { pan.clamp(min=-1.0, max=1.0) }
@@ -194,7 +196,7 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::play(
 
 ///|
 /// Stop a voice (best effort; finished one-shots are already silent).
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::stop(
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::stop(
   self : Driver[G],
   voice : @audio.Voice,
 ) -> Unit {
@@ -210,21 +212,22 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::stop(
 }
 
 ///|
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::set_master_volume(
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::set_master_volume(
   self : Driver[G],
   volume : Double,
 ) -> Unit {
   ignore(
     self.graph.set_node_prop_num(
-      self.ctx, self.master, "gain", @audio.clamp_volume(volume),
+      self.ctx,
+      self.master,
+      "gain",
+      @audio.clamp_volume(volume),
     ),
   )
 }
 
 ///|
 /// Pump hardware rendering; call at frame rate.
-pub fn[G: @caps_audio.AudioGraphDriver] Driver::pump(
-  self : Driver[G],
-) -> Unit {
+pub fn[G : @caps_audio.AudioGraphDriver] Driver::pump(self : Driver[G]) -> Unit {
   ignore(self.graph.pump_running_streams(self.ctx))
 }

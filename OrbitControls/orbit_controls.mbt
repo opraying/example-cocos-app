@@ -125,18 +125,16 @@ pub fn OrbitControls::new(
   auto_rotate_speed~ : Double = 0.0,
 ) -> OrbitControls {
   let (tx, ty, tz) = target
-  let (min_r, max_r) =
-    if min_radius <= max_radius {
-      (min_radius, max_radius)
-    } else {
-      (max_radius, min_radius)
-    }
-  let (min_p, max_p) =
-    if min_polar <= max_polar {
-      (min_polar, max_polar)
-    } else {
-      (max_polar, min_polar)
-    }
+  let (min_r, max_r) = if min_radius <= max_radius {
+    (min_radius, max_radius)
+  } else {
+    (max_radius, min_radius)
+  }
+  let (min_p, max_p) = if min_polar <= max_polar {
+    (min_polar, max_polar)
+  } else {
+    (max_polar, min_polar)
+  }
   let init_radius = clamp_double(radius, min_r, max_r)
   let init_azimuth = wrap_azimuth(azimuth)
   let init_polar = clamp_double(polar, min_p, max_p)
@@ -177,6 +175,8 @@ pub fn OrbitControls::new(
 pub fn OrbitControls::spherical_from_position(
   pos : (Double, Double, Double),
   target : (Double, Double, Double),
+  min_polar? : Double,
+  max_polar? : Double,
   auto_rotate_speed~ : Double = 0.0,
 ) -> OrbitControls {
   let (px, py, pz) = pos
@@ -186,11 +186,24 @@ pub fn OrbitControls::spherical_from_position(
   let dz = pz - tz
   let radius = (dx * dx + dy * dy + dz * dz).sqrt()
   if radius == 0.0 {
-    return OrbitControls::new(target~, auto_rotate_speed~)
+    return OrbitControls::new(
+      target~,
+      min_polar?,
+      max_polar?,
+      auto_rotate_speed~,
+    )
   }
   let polar = @libm.acos(clamp_double(dy / radius, -1.0, 1.0))
   let azimuth = @libm.atan2(dx, dz)
-  OrbitControls::new(target~, radius~, azimuth~, polar~, auto_rotate_speed~)
+  OrbitControls::new(
+    target~,
+    radius~,
+    azimuth~,
+    polar~,
+    min_polar?,
+    max_polar?,
+    auto_rotate_speed~,
+  )
 }
 
 ///|
@@ -214,9 +227,7 @@ pub fn OrbitControls::polar(self : OrbitControls) -> Double {
 
 ///|
 /// Auto-rotate speed in rad/s (`0.0` = off; see `OrbitControls::new`).
-pub fn OrbitControls::auto_rotate_speed(
-  self : OrbitControls,
-) -> Double {
+pub fn OrbitControls::auto_rotate_speed(self : OrbitControls) -> Double {
   self.auto_rotate_speed
 }
 
@@ -245,9 +256,7 @@ pub fn OrbitControls::reset_to_initial(self : OrbitControls) -> Unit {
 
 ///|
 /// Current orbit target.
-pub fn OrbitControls::target(
-  self : OrbitControls,
-) -> (Double, Double, Double) {
+pub fn OrbitControls::target(self : OrbitControls) -> (Double, Double, Double) {
   (self.target_x, self.target_y, self.target_z)
 }
 
@@ -321,7 +330,11 @@ pub fn OrbitControls::on_pan_move(
   let d_azimuth = -dx * self.rotate_speed
   let d_polar = -dy * self.rotate_speed
   self.azimuth = wrap_azimuth(self.azimuth + d_azimuth)
-  self.polar = clamp_double(self.polar + d_polar, self.min_polar, self.max_polar)
+  self.polar = clamp_double(
+    self.polar + d_polar,
+    self.min_polar,
+    self.max_polar,
+  )
   self.vel_azimuth = d_azimuth
   self.vel_polar = d_polar
 }
@@ -397,12 +410,13 @@ pub fn OrbitControls::update(
   if !self.dragging && dt > 0.0 {
     let frames = dt * 60.0
     self.azimuth = wrap_azimuth(
-      self.azimuth +
-      self.auto_rotate_speed * dt +
-      self.vel_azimuth * frames,
+      self.azimuth + self.auto_rotate_speed * dt + self.vel_azimuth * frames,
     )
-    self.polar =
-      clamp_double(self.polar + self.vel_polar * frames, self.min_polar, self.max_polar)
+    self.polar = clamp_double(
+      self.polar + self.vel_polar * frames,
+      self.min_polar,
+      self.max_polar,
+    )
     let decay = if self.enable_damping {
       @libm.exp(-self.damping_rate * dt)
     } else {

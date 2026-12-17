@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/example-cocos-app/BackendWgpuNative"
+
+import {
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/render",
+  "opraying/cocos2d/text",
+  "opraying/example-cocos-app/GpuCore",
+  "opraying/ui-core/UiCanvas",
+  "opraying/ui-host/HostWebGPU",
+  "opraying/webgpu/WebGPU",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct NativeEngineGpu {
+  // private fields
+}
+pub fn NativeEngineGpu::new(@HostWebGPU.EngineSurfaceHandle, Int32, Int32, Double, text? : &@UiCanvas.CanvasTextRasterizer) -> Self
+pub fn NativeEngineGpu::present_frame(Self) -> Unit
+pub fn NativeEngineGpu::release(Self) -> Unit
+pub fn NativeEngineGpu::submit(Self, @render.RenderPlan) -> Unit
+pub fn NativeEngineGpu::sync_size(Self, Double, Double, Double) -> Unit
+pub fn NativeEngineGpu::viewport(Self) -> @math.Size
+pub impl @GpuCore.GameGpu for NativeEngineGpu
+pub impl @GpuCore.TextureHost for NativeEngineGpu
+
+// Type aliases
+
+// Traits

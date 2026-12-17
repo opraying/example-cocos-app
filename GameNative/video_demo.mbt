@@ -3,13 +3,15 @@
 /// feeds frames into the engine's `Video` visual, which pulls the
 /// current frame at draw evaluation and re-uploads its texture via
 /// the plan's texture updates (`GpuCore::submit_to`). The engine core
-/// stays caps-free — the driver trait object comes from the host layer
-/// (`@vidhost.macos_video_driver()`).
+/// stays caps-free — the driver trait object is injected by the host
+/// layer (`@vidhost.macos_video_driver()` on Apple platforms).
 
 ///|
 #cfg(target="native")
-pub fn build_video_demo(gpu : &@core.TextureHost) -> @director.Director[Unit] {
-  let driver = @vidhost.macos_video_driver()
+pub fn build_video_demo(
+  gpu : &@core.TextureHost,
+  driver : &@caps_video.VideoDriver,
+) -> @director.Director[Unit] {
   let src = driver.open_source(
     @caps_video.VideoSource::Bytes(video_fixture_mp4()),
   )
@@ -26,7 +28,7 @@ pub fn build_video_demo(gpu : &@core.TextureHost) -> @director.Director[Unit] {
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(three_design),
   )
-  // Display size: the 320x180 source scaled to the 960-wide design width.
+  // Display size: the source scaled to the 960-wide design width.
   let scale = 960.0 / w.to_double()
   let _ = d.scene.spawn(
     visual=Video(

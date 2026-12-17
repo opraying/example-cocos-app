@@ -70,6 +70,15 @@ pub fn wgsl_shader() -> String {
 }
 
 ///|
+/// Alpha-threshold uniform slot stride: WebGPU's default
+/// `minUniformBufferOffsetAlignment` (256) for dynamic offsets.
+let alpha_slot_bytes : Int32 = 256
+
+///|
+/// Distinct alpha thresholds per frame (slot 0 is the "off" value).
+let alpha_slots : Int32 = 16
+
+///|
 /// Platform-neutral WebGPU core: pipelines, textures, bind groups, and
 /// `RenderPlan` submission against any `GpuDevice` + target view.
 /// Native (`CocosGpu`, CAMetalLayer) and browser (`GpuBrowser`, DOM
@@ -281,7 +290,8 @@ pub fn GpuCore::new_core(
         binding: 3U,
         visibility: @gpu.SHADER_STAGE_FRAGMENT,
         layout: @gpu.BindingLayout::Buffer(@gpu.BufferBindingType::Uniform),
-        has_dynamic_offset: false,
+        // Per-draw alpha-threshold slot (see `alpha_slot_bytes`).
+        has_dynamic_offset: true,
         min_binding_size: None,
       },
     ],
@@ -326,7 +336,8 @@ pub fn GpuCore::new_core(
         binding: 3U,
         visibility: @gpu.SHADER_STAGE_FRAGMENT,
         layout: @gpu.BindingLayout::Buffer(@gpu.BufferBindingType::Uniform),
-        has_dynamic_offset: false,
+        // Per-draw alpha-threshold slot (see `alpha_slot_bytes`).
+        has_dynamic_offset: true,
         min_binding_size: None,
       },
       {
@@ -348,7 +359,7 @@ pub fn GpuCore::new_core(
     @gpu.GpuError(msg) => abort("create_pipeline_layout failed: \{msg}")
   }
   let alpha_buf = device.create_buffer(
-    size=16UL,
+    size=(alpha_slot_bytes * alpha_slots).to_uint64(),
     usage=@gpu.BUFFER_USAGE_UNIFORM | @gpu.BUFFER_USAGE_COPY_DST,
     label="cocos2d-alpha",
   ) catch {
@@ -698,7 +709,7 @@ fn GpuCore::bind_group_for(
             resource: self.samplers[filter_index(filter)].as_binding(),
           },
           { binding: 2U, resource: self.uniform_buf.as_binding(), },
-          { binding: 3U, resource: self.alpha_buf.as_binding(), },
+          { binding: 3U, resource: self.alpha_buf.as_binding(size=16UL), },
         ],
         label="cocos2d-bg-\{key}",
       ) catch {
@@ -758,15 +769,51 @@ fn GpuCore::stencil_pipeline(
 }
 
 ///|
-fn GpuCore::set_alpha_threshold(self : GpuCore, v : Double) -> Unit {
-  let bw = @gpu.ByteWriter::new(capacity=16)
-  bw.put_f32_double(v)
-  bw.put_f32_double(0.0)
-  bw.put_f32_double(0.0)
-  bw.put_f32_double(0.0)
+/// Upload one alpha-threshold slot per distinct threshold the plan uses
+/// and return the byte offset of each `SetStencil` op's slot (by
+/// threshold). Slot 0 is always 0.0 (no alpha test).
+///
+/// The threshold is per draw section, so it cannot be a single uniform
+/// rewritten between draws: `queue.writeBuffer` calls all land before the
+/// command buffer executes, so every draw in the frame would see the last
+/// value written (0.0 after `SetStencil(Off)`) and stencil writes would
+/// cover whole sprite quads instead of their alpha shape. Draws pick their
+/// slot with a dynamic offset on binding 3 instead.
+fn GpuCore::upload_alpha_slots(
+  self : GpuCore,
+  ops : Array[@render.GpuOp],
+) -> Map[Double, UInt32] {
+  let slots : Map[Double, UInt32] = { 0.0: 0U }
+  let values : Array[Double] = [0.0]
+  for op in ops {
+    let t = match op {
+      SetStencil(Write(alpha_threshold~, ..)) => alpha_threshold
+      SetStencil(Erase(alpha_threshold~, ..)) => alpha_threshold
+      _ => continue
+    }
+    if !slots.contains(t) && values.length() < alpha_slots {
+      slots[t] = (values.length() * alpha_slot_bytes).reinterpret_as_uint()
+      values.push(t)
+    }
+  }
+  let bw = @gpu.ByteWriter::new(capacity=values.length() * alpha_slot_bytes)
+  for v in values {
+    bw.put_f32_double(v)
+    for _ in 1..<(alpha_slot_bytes / 4) {
+      bw.put_f32_double(0.0)
+    }
+  }
   self.alpha_buf.write(bw.bytes_view()) catch {
     @gpu.GpuError(msg) => println("CocosGpu alpha uniform write failed: \{msg}")
   }
+  slots
+}
+
+///|
+/// Byte offset of the alpha slot for `t` (slot 0 when the plan had more
+/// distinct thresholds than `alpha_slots`).
+fn alpha_offset_for(slots : Map[Double, UInt32], t : Double) -> UInt32 {
+  slots.get(t).unwrap_or(0U)
 }
 
 ///|
@@ -859,6 +906,7 @@ pub fn GpuCore::submit_to(
       iw.bytes_view(),
     )
 
+    let alpha_slots_map = self.upload_alpha_slots(plan.ops)
     let enc = self.device.create_command_encoder()
     let color_attachments = [
       Some(
@@ -894,6 +942,7 @@ pub fn GpuCore::submit_to(
     rpass.set_index_buffer(index_buf, @gpu.IndexFormat::Uint32)
     let mut stencil_mode = 0
     let mut stencil_level = 0
+    let mut alpha_offset = 0U
     for op in plan.ops {
       match op {
         Draw(material~, first~, count~) => {
@@ -930,6 +979,7 @@ pub fn GpuCore::submit_to(
                 )
               None => self.bind_group_for(material.texture, material.filter)
             },
+            dynamic_offsets=[alpha_offset],
           )
           rpass.draw_indexed(
             count.max(0).reinterpret_as_uint(),
@@ -956,24 +1006,24 @@ pub fn GpuCore::submit_to(
         }
         SetStencil(Off) => {
           stencil_mode = 0
-          self.set_alpha_threshold(0.0)
+          alpha_offset = 0U
         }
         SetStencil(Write(level~, alpha_threshold~)) => {
           stencil_mode = 1
           stencil_level = level
-          self.set_alpha_threshold(alpha_threshold)
+          alpha_offset = alpha_offset_for(alpha_slots_map, alpha_threshold)
           rpass.set_stencil_reference(level.max(0).reinterpret_as_uint())
         }
         SetStencil(Erase(level~, alpha_threshold~)) => {
           stencil_mode = 2
           stencil_level = level
-          self.set_alpha_threshold(alpha_threshold)
+          alpha_offset = alpha_offset_for(alpha_slots_map, alpha_threshold)
           rpass.set_stencil_reference(level.max(0).reinterpret_as_uint())
         }
         SetStencil(Test(level~)) => {
           stencil_mode = 3
           stencil_level = level
-          self.set_alpha_threshold(0.0)
+          alpha_offset = 0U
           rpass.set_stencil_reference(level.max(0).reinterpret_as_uint())
         }
       }
@@ -1134,7 +1184,7 @@ fn GpuCore::bind_group_for_shader(
                 resource: self.samplers[filter_index(filter)].as_binding(),
               },
               { binding: 2U, resource: self.uniform_buf.as_binding(), },
-              { binding: 3U, resource: self.alpha_buf.as_binding(), },
+              { binding: 3U, resource: self.alpha_buf.as_binding(size=16UL), },
               { binding: 4U, resource: entry.uniform_buf.as_binding(), },
             ],
             label="cocos2d-bg-\{key}",

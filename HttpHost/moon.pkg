@@ -3,7 +3,10 @@ import {
   "opraying/objc2/Dispatch",
   "opraying/objc2/Objc2Runtime",
   "opraying/three/loaders" @loaders,
-  "moonbitlang/core/env",
 }
+
+import {
+  "moonbitlang/core/env",
+} for "wbtest"
 
 supported_targets = "native"

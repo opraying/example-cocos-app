@@ -1,27 +1,17 @@
 ///|
-/// `UiPlayground` core — platform-neutral state machine for the embedded
-/// playground (Menu -> Game page, engine attach/reattach, input routing,
-/// frame stepping). Host shells (UiGameHost on macOS AppKit,
-/// UiGameHostIos on iOS UIKit) own the window/runloop and forward
-/// surface callbacks (`on_surface_ready`/`on_resize_dims`/
-/// `on_destroy_surface`) and display-link ticks (`tick_at`) here.
-///
-/// Ownership follows the platform-view pattern (MTKView / Flutter
-/// PlatformView): the UI host owns the window, runloop, layout, and the
-/// `CAMetalLayer` surface lifecycle; the engine owns exactly one frame
-/// of work per host tick and all GPU resources scoped to the surface.
-///
-/// Lifecycle notes:
-/// - Surface destroy freezes the retained `Director` (`set_paused`);
-///   the next surface rebinds fresh textures (`@game.rebind`) and
-///   resumes in place — scene, actions, and scripts survive.
-/// - Frame pacing comes from the host's display link (`tick_at`
-///   timestamps), not a timer.
-/// - Keyboard events are forwarded to the director (Esc also returns
-///   to the menu).
+/// `UiPlayground` core — 100% platform-neutral state machine (`native+js`,
+/// zero OS FFI) for the embedded playground (Menu -> engine pages, async
+/// race-safe GPU surface attach/rebind, unified pointer/wheel/key/gamepad
+/// routing, and frame stepping). Host shells (AppKit, UIKit, Web DOM,
+/// Android) own the window/runloop, acquire `&@core.GameGpu`, inject platform
+/// `GameCaps` + optional `PageFactories`, forward `@UiGpu.GpuSurfaceEvent`
+/// callbacks, and drive frames via `start_frame_loop` -> `tick_at`.
+#derive(Eq)
 pub enum Page {
   Menu
   Game
+  Shaders
+  Widgets
   Three
   Video
   Gltf
@@ -30,11 +20,115 @@ pub enum Page {
 }
 
 ///|
+/// Host-injected platform capabilities (GPU surface opener, audio, gamepad,
+/// quit, and diagnostic logging).
+pub(all) struct GameCaps {
+  make_audio : (() -> &@game.AudioDriver)?
+  gamepad : &@caps_gamepad.GamepadDriver?
+  on_quit : (() -> Unit)?
+  on_log : ((String) -> Unit)?
+  open_gpu : (@UiGpu.GpuSurfaceEvent, (Result[&@core.GameGpu, String]) -> Unit) -> Unit
+  open_three_gpu : ((
+    @UiGpu.GpuSurfaceEvent,
+    (Result[&@core.GameGpu, String]) -> Unit,
+  ) -> Unit)?
+}
+
+///|
+pub fn GameCaps::new(
+  open_gpu~ : (@UiGpu.GpuSurfaceEvent, (Result[&@core.GameGpu, String]) -> Unit) -> Unit,
+  open_three_gpu? : (
+    @UiGpu.GpuSurfaceEvent,
+    (Result[&@core.GameGpu, String]) -> Unit,
+  ) -> Unit,
+  make_audio? : () -> &@game.AudioDriver,
+  gamepad? : &@caps_gamepad.GamepadDriver,
+  on_quit? : () -> Unit,
+  on_log? : (String) -> Unit,
+) -> GameCaps {
+  { make_audio, gamepad, on_quit, on_log, open_gpu, open_three_gpu, }
+}
+
+///|
+/// Optional host-specific page builders injected by each platform shell
+/// (pages whose factory is `None` are omitted from the menu).
+pub(all) struct PageFactories {
+  attach_three : ((&@core.GameGpu, @UiGpu.GpuSurfaceEvent, @orbit.OrbitControls) -> (
+    @director.Director[Unit],
+    (Double, Double, Double) -> Unit,
+    () -> Unit,
+  ))?
+  attach_video : ((&@core.GameGpu) -> @director.Director[Unit])?
+  attach_gltf : ((&@core.GameGpu, @UiGpu.GpuSurfaceEvent, @orbit.OrbitControls) -> (
+    @director.Director[Unit],
+    (Double, Double, Double) -> Unit,
+    () -> Unit,
+  ))?
+  attach_defender : ((&@core.GameGpu, &@game.AudioDriver) -> @director.Director[
+    Unit,
+  ])?
+  attach_configurator : ((
+    &@core.GameGpu,
+    @UiGpu.GpuSurfaceEvent,
+    @orbit.OrbitControls,
+    &@game.AudioDriver,
+  ) -> (
+    @director.Director[Unit],
+    (Double, Double, Double) -> Unit,
+    () -> String,
+    () -> Unit,
+    () -> Unit,
+  ))?
+}
+
+///|
+pub fn PageFactories::new(
+  attach_three? : (&@core.GameGpu, @UiGpu.GpuSurfaceEvent, @orbit.OrbitControls) -> (
+    @director.Director[Unit],
+    (Double, Double, Double) -> Unit,
+    () -> Unit,
+  ),
+  attach_video? : (&@core.GameGpu) -> @director.Director[Unit],
+  attach_gltf? : (&@core.GameGpu, @UiGpu.GpuSurfaceEvent, @orbit.OrbitControls) -> (
+    @director.Director[Unit],
+    (Double, Double, Double) -> Unit,
+    () -> Unit,
+  ),
+  attach_defender? : (&@core.GameGpu, &@game.AudioDriver) -> @director.Director[
+    Unit,
+  ],
+  attach_configurator? : (
+    &@core.GameGpu,
+    @UiGpu.GpuSurfaceEvent,
+    @orbit.OrbitControls,
+    &@game.AudioDriver,
+  ) -> (
+    @director.Director[Unit],
+    (Double, Double, Double) -> Unit,
+    () -> String,
+    () -> Unit,
+    () -> Unit,
+  ),
+) -> PageFactories {
+  {
+    attach_three,
+    attach_video,
+    attach_gltf,
+    attach_defender,
+    attach_configurator,
+  }
+}
+
+///|
 pub struct UiPlayground {
   priv session : @UiHost.UiHostSession[Int32]
+  priv caps : GameCaps
+  priv pages : PageFactories
   page : Ref[Page]
   priv container : Ref[Int32]
   priv start_btn : Ref[Int32]
+  priv shaders_btn : Ref[Int32]
+  priv widgets_btn : Ref[Int32]
   priv three_btn : Ref[Int32]
   priv video_btn : Ref[Int32]
   priv gltf_btn : Ref[Int32]
@@ -45,13 +139,15 @@ pub struct UiPlayground {
   priv back_btn : Ref[Int32]
   priv pause_btn : Ref[Int32]
   priv gpu_node : Ref[Int32]
-  priv gpu : Ref[@backend.CocosGpu?]
+  priv gpu : Ref[&@core.GameGpu?]
+  priv gpu_gen : Ref[Int32]
+  priv surface_destroyed : Ref[Bool]
+  priv latest_surface_ev : Ref[@UiGpu.GpuSurfaceEvent?]
   game_session : Ref[@game.Session?]
+  priv shaders_director : Ref[@director.Director[Unit]?]
+  priv widgets_director : Ref[@director.Director[Unit]?]
   priv three_director : Ref[@director.Director[Unit]?]
   priv three_resize : Ref[((Double, Double, Double) -> Unit)?]
-  // Page-owned orbit camera for the three/GLTF direct-present
-  // pages: fed by the Pan/Scroll arms, applied by the demo's
-  // animation step. Created on attach, cleared on surface destroy.
   priv orbit : Ref[@orbit.OrbitControls?]
   priv video_director : Ref[@director.Director[Unit]?]
   priv gltf_director : Ref[@director.Director[Unit]?]
@@ -59,40 +155,25 @@ pub struct UiPlayground {
   priv defender_director : Ref[@director.Director[Unit]?]
   priv configurator_director : Ref[@director.Director[Unit]?]
   priv configurator_resize : Ref[((Double, Double, Double) -> Unit)?]
-  priv configurator_state : Ref[@gamenative.ConfiguratorState?]
+  priv configurator_label : Ref[(() -> String)?]
   priv configurator_cycle : Ref[(() -> Unit)?]
+  priv transient_dispose : Ref[(() -> Unit)?]
   priv audio : Ref[&@game.AudioDriver?]
-  priv make_audio : Ref[(() -> &@game.AudioDriver)?]
-  priv gamepad : Ref[&@caps_gamepad.GamepadDriver?]
-  // Previous poll per pad index: (button bitmask, axis values).
   priv gamepad_prev : Ref[Map[Int32, (Int32, Array[Double])]]
   priv paused : Ref[Bool]
   priv last : Ref[Double]
   priv started : Ref[Double]
   priv frames : Ref[Int32]
   priv seconds : Double
-  priv on_quit : Ref[(() -> Unit)?]
-  priv display_sub : Ref[@Objc2Runtime.Subscription?]
-  priv debug_path : String
-  priv debug_lines : Ref[Array[String]]
+  priv cancel_display : Ref[(() -> Unit)?]
 }
 
 ///|
-/// Append-only debug log to `$COCOS_APP_DEBUG_LOG` (no-op when unset).
-/// stdout is block-buffered in this process, so lifecycle diagnostics go
-/// to a file instead.
 pub fn UiPlayground::dbg(self : UiPlayground, msg : String) -> Unit {
-  if self.debug_path.is_empty() {
-    return
+  match self.caps.on_log {
+    Some(f) => f(msg)
+    None => ()
   }
-  self.debug_lines.val.push(msg)
-  let text = self.debug_lines.val.join("\n") + "\n"
-  let bytes = @utf8.encode(text)
-  let data = @Foundation.NSData::data_with_bytes(
-    bytes,
-    length=bytes.length().to_uint64(),
-  )
-  ignore(data.write_to_file(self.debug_path, atomically=true))
 }
 
 ///|
@@ -121,8 +202,21 @@ fn button(
 }
 
 ///|
-/// The engine director for the current engine page (fireworks session
-/// or the three.js component), if one is built.
+fn UiPlayground::get_or_make_audio(self : UiPlayground) -> &@game.AudioDriver {
+  match self.audio.val {
+    Some(a) => a
+    None => {
+      let a : &@game.AudioDriver = match self.caps.make_audio {
+        Some(f) => f()
+        None => (@game.NullAudioDriver::new() : &@game.AudioDriver)
+      }
+      self.audio.val = Some(a)
+      a
+    }
+  }
+}
+
+///|
 pub fn UiPlayground::active_director(
   self : UiPlayground,
 ) -> @director.Director[Unit]? {
@@ -132,6 +226,8 @@ pub fn UiPlayground::active_director(
         Some(sess) => Some(sess.director())
         None => None
       }
+    Shaders => self.shaders_director.val
+    Widgets => self.widgets_director.val
     Three => self.three_director.val
     Video => self.video_director.val
     Gltf => self.gltf_director.val
@@ -145,11 +241,7 @@ pub fn UiPlayground::active_director(
 fn UiPlayground::remove_container(self : UiPlayground) -> Unit {
   let cid = self.container.val
   if cid >= 0 {
-    let root = self.session.root_node()
-    match self.session.get_node(cid) {
-      Some(node) => self.session.remove_child_nodes(root, node)
-      None => ()
-    }
+    self.session.destroy_node(cid)
     self.container.val = -1
   }
 }
@@ -157,47 +249,88 @@ fn UiPlayground::remove_container(self : UiPlayground) -> Unit {
 ///|
 pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   let session = self.session
+  // Theme-coloured system bars for the menu (hosts without status bars
+  // ignore the effect).
+  ignore(session.run_host_effect("status_bar_style", "default"))
   session.begin_batch()
   let root_id = session.root_node().id
+  let scroll = session.create_node(Scroll)
+  session.set_class(scroll, "w-full h-full")
   let container = session.create_node(VStack)
   session.set_class(
-    container, "w-full h-full flex flex-col items-center justify-center gap-6 pt-12",
+    container, "w-full min-h-full flex flex-col items-center justify-center gap-3 p-6",
   )
   let title = label(session, "Cocos MBT Playground", "text-3xl font-bold")
   let sub = label(
-    session, "Fireworks as a ui:custom:gpu component", "text-base text-neutral-500",
+    session, "Portable Cocos2D + Three.js + TypeGPU on ui:custom:gpu", "text-base text-neutral-500",
   )
-  let start = button(session, "Start Fireworks", "px-8 py-3")
-  let three = button(session, "Start Three Ocean", "px-8 py-3")
-  let video_btn = button(session, "Start Video (caps)", "px-8 py-3")
-  let gltf_btn = button(session, "Start GLTF Showroom", "px-8 py-3")
-  let defender_btn = button(session, "Start Defender", "px-8 py-3")
-  let configurator_btn = button(session, "Start Configurator", "px-8 py-3")
-  let hint = label(
-    session, "Click Start, then tap the sky to launch rockets.", "text-sm text-neutral-400",
-  )
-  let hint3 = label(
-    session, "Three.js ocean as a ui:custom:gpu component (same host, shared GPU device).", "text-sm text-neutral-400",
-  )
-  session.insert_before(root_id, container)
+  let start = button(session, "Start Fireworks", "px-8 py-2.5")
+  let shaders = button(session, "Start Shader Gallery", "px-8 py-2.5")
+  let widgets = button(session, "Start Widgets", "px-8 py-2.5")
+  session.insert_before(root_id, scroll)
+  session.insert_before(scroll, container)
   session.insert_before(container, title)
   session.insert_before(container, sub)
   session.insert_before(container, start)
-  session.insert_before(container, three)
-  session.insert_before(container, video_btn)
-  session.insert_before(container, gltf_btn)
-  session.insert_before(container, defender_btn)
-  session.insert_before(container, configurator_btn)
+  session.insert_before(container, shaders)
+  session.insert_before(container, widgets)
+
+  let three_id = match self.pages.attach_three {
+    Some(_) => {
+      let b = button(session, "Start Three Ocean", "px-8 py-2.5")
+      session.insert_before(container, b)
+      b
+    }
+    None => -1
+  }
+  let video_id = match self.pages.attach_video {
+    Some(_) => {
+      let b = button(session, "Start Video (caps)", "px-8 py-2.5")
+      session.insert_before(container, b)
+      b
+    }
+    None => -1
+  }
+  let gltf_id = match self.pages.attach_gltf {
+    Some(_) => {
+      let b = button(session, "Start GLTF Showroom", "px-8 py-2.5")
+      session.insert_before(container, b)
+      b
+    }
+    None => -1
+  }
+  let defender_id = match self.pages.attach_defender {
+    Some(_) => {
+      let b = button(session, "Start Defender", "px-8 py-2.5")
+      session.insert_before(container, b)
+      b
+    }
+    None => -1
+  }
+  let configurator_id = match self.pages.attach_configurator {
+    Some(_) => {
+      let b = button(session, "Start Configurator", "px-8 py-2.5")
+      session.insert_before(container, b)
+      b
+    }
+    None => -1
+  }
+  let hint = label(
+    session, "Click Start, then tap or drag on the GPU canvas. Esc returns to menu.",
+    "text-sm text-neutral-400",
+  )
   session.insert_before(container, hint)
-  session.insert_before(container, hint3)
   session.end_batch()
-  self.container.val = container
+
+  self.container.val = scroll
   self.start_btn.val = start
-  self.three_btn.val = three
-  self.video_btn.val = video_btn
-  self.gltf_btn.val = gltf_btn
-  self.defender_btn.val = defender_btn
-  self.configurator_btn.val = configurator_btn
+  self.shaders_btn.val = shaders
+  self.widgets_btn.val = widgets
+  self.three_btn.val = three_id
+  self.video_btn.val = video_id
+  self.gltf_btn.val = gltf_id
+  self.defender_btn.val = defender_id
+  self.configurator_btn.val = configurator_id
   self.configurator_status.val = -1
   self.back_btn.val = -1
   self.pause_btn.val = -1
@@ -212,41 +345,78 @@ fn UiPlayground::build_engine_page(
   status_text : String,
 ) -> Unit {
   let session = self.session
+  // Full-bleed dark GPU page: light bar icons over a black bar backdrop so
+  // the system bars blend into the canvas (Android edge-to-edge).
+  ignore(session.run_host_effect("status_bar_style", "light_content"))
   session.begin_batch()
   let root_id = session.root_node().id
-  let container = session.create_node(VStack)
-  session.set_class(container, "w-full h-full flex flex-col pt-12")
-  let overlay = session.create_node(HStack)
+  // The menu was destroyed: forget its button ids so `on_event` can never
+  // match a recycled node id against a stale menu button (the mirror of
+  // `build_menu` resetting the engine-page ids).
+  self.start_btn.val = -1
+  self.shaders_btn.val = -1
+  self.widgets_btn.val = -1
+  self.three_btn.val = -1
+  self.video_btn.val = -1
+  self.gltf_btn.val = -1
+  self.defender_btn.val = -1
+  self.configurator_btn.val = -1
+  // Full-bleed GPU surface with the page controls floating over it (the
+  // example-three-ocean HUD pattern): the engine owns the whole window
+  // instead of sitting under a stacked host toolbar strip.
+  let container = session.create_node(ZStack)
+  session.set_class(container, "w-full h-full relative bg-black")
+  let overlay = session.create_node(VStack)
   session.set_class(
-    overlay, "w-full h-14 flex flex-row items-center gap-3 px-4",
+    overlay, "w-full h-full pointer-events-box-none p-3 flex flex-col items-start justify-between",
   )
-  let back = button(session, "Back", "px-4 py-2")
-  let pause = button(session, "Pause", "px-4 py-2")
+  // Top-left: compact controls (kept clear of the scene's centred title).
+  let hud = session.create_node(HStack)
+  session.set_class(
+    hud, "pointer-events-auto flex flex-row items-center gap-1.5 rounded-xl bg-black/55 border border-white/15 p-1.5 backdrop-blur-md",
+  )
+  let hud_button = "px-3 py-1 text-sm font-medium text-white rounded-lg bg-white/10"
+  let back = button(session, "Back", hud_button)
+  let pause = button(session, "Pause", hud_button)
+  session.insert_before(hud, back)
+  session.insert_before(hud, pause)
+  session.insert_before(overlay, hud)
+  // The configurator's status doubles as its "cycle" control: a tappable
+  // pill in the bottom caption slot (one truncated line, so a long status
+  // cannot push the HUD off a narrow portrait screen); other pages show
+  // theirs as a passive caption there.
   let status = match page {
-    Configurator => button(session, status_text, "px-3 py-1 text-sm")
-    _ => label(session, status_text, "text-sm")
+    Configurator => {
+      // The pill chrome lives on a container (like the HUD): native
+      // button widgets (AppKit) ignore background/border classes.
+      let pill = session.create_node(HStack)
+      session.set_class(
+        pill, "self-end pointer-events-auto max-w-full flex flex-row items-center rounded-xl bg-black/55 border border-white/15 p-1.5 backdrop-blur-md",
+      )
+      let b = button(session, status_text, hud_button + " truncate")
+      session.insert_before(pill, b)
+      session.insert_before(overlay, pill)
+      b
+    }
+    _ => {
+      let caption = label(
+        session, status_text, "self-end pointer-events-none text-xs text-white/75 bg-black/40 px-3 py-1 rounded-full",
+      )
+      session.insert_before(overlay, caption)
+      caption
+    }
   }
-  session.insert_before(overlay, back)
-  session.insert_before(overlay, pause)
-  session.insert_before(overlay, status)
   let gpu_node = session.create_node(Custom("gpu"))
-  session.set_class(gpu_node, "w-full flex-1")
+  session.set_class(gpu_node, "w-full h-full")
   session.set_node_events(gpu_node, true)
-  // UIKit-mechanism input path: with pan enabled the session owns the
-  // gpu node's pointer stream and emits Pan(phase, gesture) instead of
-  // raw PointerDown/Move/Up (`sync_pan_recognizer` in UiHost session).
-  // Threshold 0 so `PanRecognizer::on_down` emits Start immediately:
-  // the default threshold (10) only claims after movement, and a tap
-  // (down+up) then emits nothing (`on_up` returns None unclaimed),
-  // which would swallow fireworks taps. With 0 a tap is Start+End and
-  // a drag is Start/Move.../End.
   session.set_prop(gpu_node, PanEnabled(true))
   session.set_prop(gpu_node, PanThreshold(0.0))
-  session.insert_before(container, overlay)
+  session.set_raw_prop(gpu_node, "input_enabled", Bool(true))
+  session.set_raw_prop(gpu_node, "input_wheel", Str("all"))
+  session.set_raw_prop(gpu_node, "tabindex", Str("0"))
   session.insert_before(container, gpu_node)
+  session.insert_before(container, overlay)
   session.insert_before(root_id, container)
-  // NOTE: surface ready/resize callbacks fire synchronously during the
-  // end_batch flush below — page/node state must be visible before it.
   self.container.val = container
   self.back_btn.val = back
   self.pause_btn.val = pause
@@ -257,273 +427,166 @@ fn UiPlayground::build_engine_page(
 }
 
 ///|
-pub fn UiPlayground::show_game(self : UiPlayground) -> Unit {
-  self.dbg("show_game: mounting canvas page")
+fn UiPlayground::show_engine_page(
+  self : UiPlayground,
+  page : Page,
+  status_text : String,
+  label : String,
+) -> Unit {
+  self.dbg("show_page: mounting \{label}")
+  self.release_gpu_and_reset_directors()
   self.remove_container()
   self.paused.val = false
-  self.build_engine_page(Game, "Tap the sky to launch rockets")
-  println("UiPlayground: game page mounted, waiting for surface…")
+  self.build_engine_page(page, status_text)
+  println("UiPlayground: \{label} mounted, waiting for surface…")
+}
+
+///|
+pub fn UiPlayground::show_game(self : UiPlayground) -> Unit {
+  self.show_engine_page(Game, "Tap the sky to launch rockets", "game page")
+}
+
+///|
+pub fn UiPlayground::show_shaders(self : UiPlayground) -> Unit {
+  self.show_engine_page(
+    Shaders,
+    "TypeGPU Shader Gallery (12 fragment + compute tiles)",
+    "shader gallery page",
+  )
+}
+
+///|
+pub fn UiPlayground::show_widgets(self : UiPlayground) -> Unit {
+  self.show_engine_page(
+    Widgets,
+    "Cocos2D UI Widgets & Stencil Masks",
+    "widgets page",
+  )
 }
 
 ///|
 pub fn UiPlayground::show_three(self : UiPlayground) -> Unit {
-  self.dbg("show_three: mounting three ocean page")
-  self.remove_container()
-  self.paused.val = false
-  self.build_engine_page(Three, "Three.js ocean — shared GPU device")
-  println("UiPlayground: three page mounted, waiting for surface…")
+  if self.pages.attach_three is Some(_) {
+    self.show_engine_page(
+      Three,
+      "Three.js ocean — shared GPU device",
+      "three ocean page",
+    )
+  }
 }
 
 ///|
 pub fn UiPlayground::show_video(self : UiPlayground) -> Unit {
-  self.dbg("show_video: mounting caps video page")
-  self.remove_container()
-  self.paused.val = false
-  self.build_engine_page(Video, "caps video — AVFoundation frames")
-  println("UiPlayground: video page mounted, waiting for surface…")
+  if self.pages.attach_video is Some(_) {
+    self.show_engine_page(
+      Video,
+      "caps video — live frame stream",
+      "caps video page",
+    )
+  }
 }
 
 ///|
 pub fn UiPlayground::show_gltf(self : UiPlayground) -> Unit {
-  self.dbg("show_gltf: mounting GLTF showroom page")
-  self.remove_container()
-  self.paused.val = false
-  self.build_engine_page(Gltf, "GLTF showroom — three loaders on caps host")
-  println("UiPlayground: GLTF showroom page mounted, waiting for surface…")
+  if self.pages.attach_gltf is Some(_) {
+    self.show_engine_page(
+      Gltf,
+      "GLTF showroom — three loaders on shared GPU",
+      "GLTF showroom page",
+    )
+  }
 }
 
 ///|
 pub fn UiPlayground::show_defender(self : UiPlayground) -> Unit {
-  self.dbg("show_defender: mounting Orbit Defender page")
-  self.remove_container()
-  self.paused.val = false
-  self.build_engine_page(Defender, "Orbit Defender — lane defense (drag/WASD/stick, Space fire)")
-  println("UiPlayground: defender page mounted, waiting for surface…")
+  if self.pages.attach_defender is Some(_) {
+    self.show_engine_page(
+      Defender,
+      "Orbit Defender — lane defense (drag/WASD/stick, Space fire)",
+      "Orbit Defender page",
+    )
+  }
 }
 
 ///|
 pub fn UiPlayground::show_configurator(self : UiPlayground) -> Unit {
-  self.dbg("show_configurator: mounting Aurora Lamp Configurator page")
-  self.remove_container()
-  self.paused.val = false
-  self.build_engine_page(
-    Configurator,
-    "Aurora Pearl · Warm 2700K · auto-rotate on · keys 1-4 finishes, 5 temp, Space spin, R reset",
-  )
-  println("UiPlayground: configurator page mounted, waiting for surface…")
+  if self.pages.attach_configurator is Some(_) {
+    self.show_engine_page(
+      Configurator,
+      "Aurora Pearl · Warm 2700K · auto-rotate on · keys 1-4 finishes, 5 temp, Space spin, R reset",
+      "Aurora Lamp Configurator page",
+    )
+  }
+}
+
+///|
+pub fn UiPlayground::show_page_by_name(
+  self : UiPlayground,
+  name : String,
+) -> Unit {
+  match name.trim().to_lower().to_owned() {
+    "game" | "fireworks" => self.show_game()
+    "shaders" | "shader" | "gallery" => self.show_shaders()
+    "widgets" | "widget" => self.show_widgets()
+    "three" | "ocean" => self.show_three()
+    "video" => self.show_video()
+    "gltf" | "showroom" => self.show_gltf()
+    "defender" => self.show_defender()
+    "configurator" | "lamp" => self.show_configurator()
+    _ => ()
+  }
+}
+
+///|
+fn UiPlayground::release_gpu_and_reset_directors(self : UiPlayground) -> Unit {
+  self.gpu_gen.val += 1
+  self.surface_destroyed.val = true
+  self.shaders_director.val = None
+  self.widgets_director.val = None
+  self.three_director.val = None
+  self.three_resize.val = None
+  self.orbit.val = None
+  self.video_director.val = None
+  self.defender_director.val = None
+  self.gltf_director.val = None
+  self.gltf_resize.val = None
+  self.configurator_director.val = None
+  self.configurator_resize.val = None
+  self.configurator_label.val = None
+  self.configurator_cycle.val = None
+  match self.game_session.val {
+    Some(sess) => sess.director().set_paused(true)
+    None => ()
+  }
+  match self.transient_dispose.val {
+    Some(dispose_fn) => {
+      self.transient_dispose.val = None
+      dispose_fn()
+    }
+    None => ()
+  }
+  match self.gpu.val {
+    Some(gpu) => {
+      gpu.release()
+      self.gpu.val = None
+    }
+    None => ()
+  }
 }
 
 ///|
 pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
-  // Detach the GPU surface but retain the session: the director freezes
-  // (paused) and resumes on the next mount after texture rebind.
-  match self.active_director() {
-    Some(d) => d.set_paused(true)
-    None => ()
-  }
-  self.gpu.val = None
+  self.release_gpu_and_reset_directors()
   self.remove_container()
   self.build_menu()
   println("UiPlayground: back to menu")
 }
 
 ///|
-///|
-/// Video component attach: build a fresh video demo director on
-/// this surface's device. Like three, its textures are
-/// device-bound, so it rebuilds per surface instead of retaining.
-fn UiPlayground::attach_video(
-  self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.gpu.val {
-    Some(_) => ()
-    None => {
-      let gpu = @backend.CocosGpu::new_with_layer(
-        layer,
-        px_w.reinterpret_as_uint(),
-        px_h.reinterpret_as_uint(),
-        scale~,
-      )
-      let d = @gamenative.build_video_demo(gpu)
-      @core.prepare_with(gpu.viewport(), d, design=@game.three_design)
-      self.video_director.val = Some(d)
-      self.gpu.val = Some(gpu)
-      println(
-        "UiPlayground: video surface ready \{px_w}x\{px_h} @\{scale}x, caps video attached",
-      )
-      self.dbg("attach_video: px=\{px_w}x\{px_h} scale=\{scale}")
-    }
-  }
-}
-
-///|
-/// three.js component attach: build a fresh direct-present demo
-/// director on this surface's device/canvas. three GPU resources are
-/// bound to the device wrapper they were created on, so unlike the
-/// fireworks session the three director is not retained across surface
-/// loss — it is dropped on destroy and rebuilt here (one PMREM bake).
-fn UiPlayground::attach_three(
-  self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.gpu.val {
-    Some(_) => ()
-    None => {
-      let gpu = @backend.CocosGpu::new_with_layer(
-        layer,
-        px_w.reinterpret_as_uint(),
-        px_h.reinterpret_as_uint(),
-        scale~,
-      )
-      let w_pt = px_w.to_double() / scale
-      let h_pt = px_h.to_double() / scale
-      // Adopt the demo setup's initial camera pose (70, 24, 130)
-      // looking at the knot (0, 22, 0); slow auto-rotate for ambience.
-      let controls = @orbit.OrbitControls::spherical_from_position(
-        (70.0, 24.0, 130.0),
-        (0.0, 22.0, 0.0),
-        auto_rotate_speed=0.15,
-      )
-      let (d, on_resize) = @gamenative.build_three_demo_direct(
-        gpu,
-        w_pt,
-        h_pt,
-        scale,
-        orbit=controls,
-      )
-      @core.prepare_with(
-        gpu.viewport(),
-        d,
-        design=@math.Size(w_pt, h_pt),
-      )
-      self.three_director.val = Some(d)
-      self.three_resize.val = Some(on_resize)
-      self.orbit.val = Some(controls)
-      self.gpu.val = Some(gpu)
-      println(
-        "UiPlayground: three surface ready \{px_w}x\{px_h} @\{scale}x, ocean attached (direct present)",
-      )
-      self.dbg("attach_three: px=\{px_w}x\{px_h} scale=\{scale}")
-    }
-  }
-}
-
-///|
-/// GLTF showroom attach: build a fresh direct-present showroom
-/// director on this surface's device/canvas (like three, its GPU
-/// resources are device-bound, so it rebuilds per surface).
-fn UiPlayground::attach_gltf(
-  self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.gpu.val {
-    Some(_) => ()
-    None => {
-      let gpu = @backend.CocosGpu::new_with_layer(
-        layer,
-        px_w.reinterpret_as_uint(),
-        px_h.reinterpret_as_uint(),
-        scale~,
-      )
-      let w_pt = px_w.to_double() / scale
-      let h_pt = px_h.to_double() / scale
-      // 3/4 view of the unit box at the origin; slow auto-rotate.
-      let controls = @orbit.OrbitControls::spherical_from_position(
-        (4.0, 3.0, 6.0),
-        (0.0, 0.0, 0.0),
-        auto_rotate_speed=0.15,
-      )
-      let (d, on_resize) = @gamenative.build_gltf_demo_direct(
-        gpu,
-        w_pt,
-        h_pt,
-        scale,
-        orbit=controls,
-      )
-      @core.prepare_with(
-        gpu.viewport(),
-        d,
-        design=@math.Size(w_pt, h_pt),
-      )
-      self.gltf_director.val = Some(d)
-      self.gltf_resize.val = Some(on_resize)
-      self.orbit.val = Some(controls)
-      self.gpu.val = Some(gpu)
-      println(
-        "UiPlayground: GLTF surface ready \{px_w}x\{px_h} @\{scale}x, showroom attached (direct present)",
-      )
-      self.dbg("attach_gltf: px=\{px_w}x\{px_h} scale=\{scale}")
-    }
-  }
-}
-
-///|
-/// Orbit Defender attach: build a fresh game director on this
-/// surface's device (device-bound textures/video, rebuilt per
-/// surface like the video page), with audio from the same injected
-/// `make_audio` factory path the fireworks session uses.
-fn UiPlayground::attach_defender(
-  self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.gpu.val {
-    Some(_) => ()
-    None => {
-      let gpu = @backend.CocosGpu::new_with_layer(
-        layer,
-        px_w.reinterpret_as_uint(),
-        px_h.reinterpret_as_uint(),
-        scale~,
-      )
-      let audio : &@game.AudioDriver = match self.audio.val {
-        Some(a) => a
-        None => {
-          let a : &@game.AudioDriver = match self.make_audio.val {
-            Some(f) => f()
-            None => @aaudio.Driver::new()
-          }
-          self.audio.val = Some(a)
-          a
-        }
-      }
-      let d = @gamenative.build_defender(gpu, audio)
-      @core.prepare_with(
-        gpu.viewport(),
-        d,
-        design=@gamenative.defender_design,
-      )
-      self.defender_director.val = Some(d)
-      self.gpu.val = Some(gpu)
-      println(
-        "UiPlayground: defender surface ready \{px_w}x\{px_h} @\{scale}x, Orbit Defender attached",
-      )
-      self.dbg("attach_defender: px=\{px_w}x\{px_h} scale=\{scale}")
-    }
-  }
-}
-
-///|
-/// Sync the clickable overlay status button with the live
-/// configurator state (finish/temp/spin). Called on status presses
-/// and after each direct-present tick (keys mutate the state inside
-/// the director during `frame_with`).
 fn UiPlayground::refresh_configurator_status(self : UiPlayground) -> Unit {
-  match self.configurator_state.val {
-    Some(state) => {
-      let label = @gamenative.configurator_status_label(state)
+  match self.configurator_label.val {
+    Some(get_label) => {
+      let label = get_label()
       if label != self.configurator_last_label.val {
         self.configurator_last_label.val = label
         if self.configurator_status.val >= 0 {
@@ -539,91 +602,16 @@ fn UiPlayground::refresh_configurator_status(self : UiPlayground) -> Unit {
 }
 
 ///|
-/// Aurora Lamp Configurator attach: build a fresh direct-present
-/// director on this surface's device/canvas (like three, its GPU
-/// resources are device-bound, so it rebuilds per surface), with
-/// the caps/macOS audio click driver from the injected factory.
-fn UiPlayground::attach_configurator(
+fn UiPlayground::attach_gpu_for_page(
   self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
+  gpu : &@core.GameGpu,
+  ev : @UiGpu.GpuSurfaceEvent,
 ) -> Unit {
-  match self.gpu.val {
-    Some(_) => ()
-    None => {
-      let gpu = @backend.CocosGpu::new_with_layer(
-        layer,
-        px_w.reinterpret_as_uint(),
-        px_h.reinterpret_as_uint(),
-        scale~,
-      )
-      let w_pt = px_w.to_double() / scale
-      let h_pt = px_h.to_double() / scale
-      let audio : &@game.AudioDriver = match self.audio.val {
-        Some(a) => a
-        None => {
-          let a : &@game.AudioDriver = match self.make_audio.val {
-            Some(f) => f()
-            None => @aaudio.Driver::new()
-          }
-          self.audio.val = Some(a)
-          a
-        }
-      }
-      // 3/4 view of the lamp on its pedestal; slow auto-rotate
-      // (the configurator state mirrors this initial spin state).
-      let controls = @orbit.OrbitControls::spherical_from_position(
-        (3.4, 2.1, 4.4),
-        (0.0, 1.05, 0.0),
-        auto_rotate_speed=0.35,
-      )
-      let (d, on_resize, state, cycle) = @gamenative.build_configurator_direct(
-        gpu,
-        w_pt,
-        h_pt,
-        scale,
-        orbit=controls,
-        audio=audio,
-      )
-      @core.prepare_with(
-        gpu.viewport(),
-        d,
-        design=@math.Size(w_pt, h_pt),
-      )
-      self.configurator_director.val = Some(d)
-      self.configurator_resize.val = Some(on_resize)
-      self.configurator_state.val = Some(state)
-      self.configurator_cycle.val = Some(cycle)
-      self.configurator_last_label.val =
-        @gamenative.configurator_status_label(state)
-      self.orbit.val = Some(controls)
-      self.gpu.val = Some(gpu)
-      println(
-        "UiPlayground: configurator surface ready \{px_w}x\{px_h} @\{scale}x, Aurora Lamp attached (direct present)",
-      )
-      self.dbg("attach_configurator: px=\{px_w}x\{px_h} scale=\{scale}")
-    }
-  }
-}
-
-fn UiPlayground::attach(
-  self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.gpu.val {
-    Some(_) => ()
-    None => {
-      let gpu = @backend.CocosGpu::new_with_layer(
-        layer,
-        px_w.reinterpret_as_uint(),
-        px_h.reinterpret_as_uint(),
-        scale~,
-      )
+  let w_pt = ev.width
+  let h_pt = ev.height
+  let scale = ev.scale
+  match self.page.val {
+    Game => {
       match self.game_session.val {
         Some(sess) => {
           @game.rebind(sess, gpu)
@@ -631,20 +619,7 @@ fn UiPlayground::attach(
           self.dbg("rebind: session retained, textures re-uploaded")
         }
         None => {
-          let audio : &@game.AudioDriver = match self.audio.val {
-            Some(a) => a
-            None => {
-              // Host shells inject the platform driver (caps-native
-              // on macOS); the app-local webaudio driver is the
-              // fallback for shells that don't provide one.
-              let a : &@game.AudioDriver = match self.make_audio.val {
-                Some(f) => f()
-                None => @aaudio.Driver::new()
-              }
-              self.audio.val = Some(a)
-              a
-            }
-          }
+          let audio = self.get_or_make_audio()
           let sess = @game.build(gpu, audio)
           @core.prepare_with(
             gpu.viewport(),
@@ -655,122 +630,247 @@ fn UiPlayground::attach(
         }
       }
       self.gpu.val = Some(gpu)
-      println(
-        "UiPlayground: surface ready \{px_w}x\{px_h} @\{scale}x, engine attached",
-      )
-      self.dbg("attach: px=\{px_w}x\{px_h} scale=\{scale}")
     }
-  }
-}
-
-///|
-pub fn UiPlayground::on_surface_ready(
-  self : UiPlayground,
-  layer : @QuartzCore.CAMetalLayer,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.page.val {
-    Game => self.attach(layer, px_w, px_h, scale)
-    Three => self.attach_three(layer, px_w, px_h, scale)
-    Video => self.attach_video(layer, px_w, px_h, scale)
-    Gltf => self.attach_gltf(layer, px_w, px_h, scale)
-    Defender => self.attach_defender(layer, px_w, px_h, scale)
-    Configurator => self.attach_configurator(layer, px_w, px_h, scale)
-    Menu => ()
-  }
-}
-
-///|
-pub fn UiPlayground::set_display_sub(
-  self : UiPlayground,
-  sub : @Objc2Runtime.Subscription,
-) -> Unit {
-  self.display_sub.val = Some(sub)
-}
-
-///|
-pub fn UiPlayground::on_resize_dims(
-  self : UiPlayground,
-  px_w : Int32,
-  px_h : Int32,
-  scale : Double,
-) -> Unit {
-  match self.page.val {
-    Game | Three | Video | Gltf | Defender | Configurator =>
-      match self.gpu.val {
-        Some(gpu) => {
-          gpu.sync_size(
-            px_w.to_double() / scale,
-            px_h.to_double() / scale,
-            scale,
+    Shaders => {
+      let d = @game.build_shader_gallery(gpu)
+      @core.prepare_with(gpu.viewport(), d, design=@game.gallery_design)
+      self.shaders_director.val = Some(d)
+      self.gpu.val = Some(gpu)
+    }
+    Widgets => {
+      let d = @game.build_widgets(gpu)
+      @core.prepare_with(gpu.viewport(), d, design=@game.widgets_design)
+      self.widgets_director.val = Some(d)
+      self.gpu.val = Some(gpu)
+    }
+    Three =>
+      match self.pages.attach_three {
+        Some(attach_fn) => {
+          let controls = @orbit.OrbitControls::spherical_from_position(
+            (70.0, 24.0, 130.0),
+            (0.0, 12.0, 0.0),
+            max_polar=@cmath.PI * 0.495,
+            auto_rotate_speed=0.15,
           )
-          match self.page.val {
-            Three =>
-              match self.three_resize.val {
-                Some(f) =>
-                  f(px_w.to_double() / scale, px_h.to_double() / scale, scale)
-                None => ()
-              }
-            Gltf =>
-              match self.gltf_resize.val {
-                Some(f) =>
-                  f(px_w.to_double() / scale, px_h.to_double() / scale, scale)
-                None => ()
-              }
-            Configurator =>
-              match self.configurator_resize.val {
-                Some(f) =>
-                  f(px_w.to_double() / scale, px_h.to_double() / scale, scale)
-                None => ()
-              }
-            _ => ()
-          }
+          let (d, on_resize, on_dispose) = attach_fn(gpu, ev, controls)
+          @core.prepare_with(gpu.viewport(), d, design=@math.Size(w_pt, h_pt))
+          self.three_director.val = Some(d)
+          self.three_resize.val = Some(on_resize)
+          self.transient_dispose.val = Some(on_dispose)
+          self.orbit.val = Some(controls)
+          self.gpu.val = Some(gpu)
         }
-        // Resize without a ready callback cannot attach (no layer);
-        // the preceding ready callback always carries it.
-        None => ()
+        None => gpu.release()
       }
-    Menu => ()
+    Video =>
+      match self.pages.attach_video {
+        Some(attach_fn) => {
+          let d = attach_fn(gpu)
+          @core.prepare_with(gpu.viewport(), d, design=@game.three_design)
+          self.video_director.val = Some(d)
+          self.gpu.val = Some(gpu)
+        }
+        None => gpu.release()
+      }
+    Gltf =>
+      match self.pages.attach_gltf {
+        Some(attach_fn) => {
+          let controls = @orbit.OrbitControls::spherical_from_position(
+            (4.0, 3.0, 6.0),
+            (0.0, 0.0, 0.0),
+            auto_rotate_speed=0.15,
+          )
+          let (d, on_resize, on_dispose) = attach_fn(gpu, ev, controls)
+          @core.prepare_with(gpu.viewport(), d, design=@math.Size(w_pt, h_pt))
+          self.gltf_director.val = Some(d)
+          self.gltf_resize.val = Some(on_resize)
+          self.transient_dispose.val = Some(on_dispose)
+          self.orbit.val = Some(controls)
+          self.gpu.val = Some(gpu)
+        }
+        None => gpu.release()
+      }
+    Defender =>
+      match self.pages.attach_defender {
+        Some(attach_fn) => {
+          let audio = self.get_or_make_audio()
+          let d = attach_fn(gpu, audio)
+          @core.prepare_with(gpu.viewport(), d, design=@math.Size(960, 640))
+          self.defender_director.val = Some(d)
+          self.gpu.val = Some(gpu)
+        }
+        None => gpu.release()
+      }
+    Configurator =>
+      match self.pages.attach_configurator {
+        Some(attach_fn) => {
+          let audio = self.get_or_make_audio()
+          let controls = @orbit.OrbitControls::spherical_from_position(
+            (3.4, 2.1, 4.4),
+            (0.0, 1.05, 0.0),
+            auto_rotate_speed=0.35,
+          )
+          let (d, on_resize, get_label, cycle, on_dispose) = attach_fn(
+            gpu, ev, controls, audio,
+          )
+          @core.prepare_with(gpu.viewport(), d, design=@math.Size(w_pt, h_pt))
+          self.configurator_director.val = Some(d)
+          self.configurator_resize.val = Some(on_resize)
+          self.configurator_label.val = Some(get_label)
+          self.configurator_cycle.val = Some(cycle)
+          self.transient_dispose.val = Some(on_dispose)
+          self.configurator_last_label.val = ""
+          self.refresh_configurator_status()
+          self.orbit.val = Some(controls)
+          self.gpu.val = Some(gpu)
+        }
+        None => gpu.release()
+      }
+    Menu => gpu.release()
+  }
+  self.dbg("attach: px=\{ev.pixel_width}x\{ev.pixel_height} scale=\{scale}")
+}
+
+///|
+/// Portable GPU surface-ready callback (async race-safe mailbox guard).
+pub fn UiPlayground::on_gpu_surface_ready(
+  self : UiPlayground,
+  ev : @UiGpu.GpuSurfaceEvent,
+) -> Unit {
+  if self.page.val == Menu {
+    return
+  }
+  if self.gpu.val is Some(_) {
+    return
+  }
+  self.gpu_gen.val += 1
+  self.surface_destroyed.val = false
+  self.latest_surface_ev.val = Some(ev)
+  let req_gen = self.gpu_gen.val
+  let req_page = self.page.val
+  let opener = match (req_page, self.caps.open_three_gpu) {
+    (Three, Some(f)) => f
+    _ => self.caps.open_gpu
+  }
+  opener(ev, fn(res) {
+    match res {
+      Err(err) => {
+        self.dbg("open_gpu failed: \{err}")
+        println("UiPlayground: open_gpu failed: \{err}")
+      }
+      Ok(gpu) => {
+        if self.surface_destroyed.val ||
+          self.gpu_gen.val != req_gen ||
+          self.page.val != req_page {
+          gpu.release()
+          return
+        }
+        let eff_ev = match self.latest_surface_ev.val {
+          Some(latest) => {
+            if latest.pixel_width != ev.pixel_width ||
+              latest.pixel_height != ev.pixel_height ||
+              latest.scale != ev.scale {
+              let w = if latest.width > 0.0 {
+                latest.width
+              } else {
+                latest.pixel_width.to_double() / latest.scale.max(1.0)
+              }
+              let h = if latest.height > 0.0 {
+                latest.height
+              } else {
+                latest.pixel_height.to_double() / latest.scale.max(1.0)
+              }
+              gpu.sync_size(w, h, latest.scale)
+            }
+            latest
+          }
+          None => ev
+        }
+        self.attach_gpu_for_page(gpu, eff_ev)
+      }
+    }
+  })
+}
+
+///|
+pub fn UiPlayground::set_cancel_display(
+  self : UiPlayground,
+  stop : () -> Unit,
+) -> Unit {
+  match self.cancel_display.val {
+    Some(prev) => prev()
+    None => ()
+  }
+  self.cancel_display.val = Some(stop)
+}
+
+///|
+pub fn UiPlayground::stop_display(self : UiPlayground) -> Unit {
+  match self.cancel_display.val {
+    Some(stop) => {
+      self.cancel_display.val = None
+      stop()
+    }
+    None => ()
   }
 }
 
 ///|
-pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
-  self.dbg("surface destroyed: freezing director, retaining session")
-  // Surface loss freezes the game in place; the session (director,
-  // scene, scripts) is retained and rebinds on the next surface.
-  // The three component instead drops its director (device-bound GPU
-  // resources); it rebuilds on the next attach.
-  match self.page.val {
-    Three => {
-      self.three_director.val = None
-      self.three_resize.val = None
-      self.orbit.val = None
-    }
-    Video => self.video_director.val = None
-    Defender => self.defender_director.val = None
-    Gltf => {
-      self.gltf_director.val = None
-      self.gltf_resize.val = None
-      self.orbit.val = None
-    }
-    Configurator => {
-      self.configurator_director.val = None
-      self.configurator_resize.val = None
-      self.configurator_state.val = None
-      self.configurator_cycle.val = None
-      self.orbit.val = None
-    }
-    _ =>
-      match self.game_session.val {
-        Some(sess) => sess.director().set_paused(true)
-        None => ()
-      }
+pub fn UiPlayground::on_gpu_surface_resize(
+  self : UiPlayground,
+  ev : @UiGpu.GpuSurfaceEvent,
+) -> Unit {
+  self.latest_surface_ev.val = Some(ev)
+  if self.page.val == Menu {
+    return
   }
-  self.gpu.val = None
-  println("UiPlayground: surface destroyed, engine detached")
+  match self.gpu.val {
+    Some(gpu) => {
+      let scale = if ev.scale > 0.0 { ev.scale } else { 1.0 }
+      let w = if ev.width > 0.0 {
+        ev.width
+      } else {
+        ev.pixel_width.to_double() / scale
+      }
+      let h = if ev.height > 0.0 {
+        ev.height
+      } else {
+        ev.pixel_height.to_double() / scale
+      }
+      gpu.sync_size(w, h, scale)
+      match self.page.val {
+        Three =>
+          match self.three_resize.val {
+            Some(f) => f(w, h, scale)
+            None => ()
+          }
+        Gltf =>
+          match self.gltf_resize.val {
+            Some(f) => f(w, h, scale)
+            None => ()
+          }
+        Configurator =>
+          match self.configurator_resize.val {
+            Some(f) => f(w, h, scale)
+            None => ()
+          }
+        _ => ()
+      }
+    }
+    None => ()
+  }
+}
+
+///|
+pub fn UiPlayground::on_gpu_surface_destroy(self : UiPlayground) -> Unit {
+  let detail = if self.page.val == Game && self.game_session.val is Some(_) {
+    "surface destroyed: freezing director, retaining game session"
+  } else {
+    "surface destroyed: releasing transient page"
+  }
+  self.dbg(detail)
+  self.release_gpu_and_reset_directors()
+  println("UiPlayground: \{detail}")
 }
 
 ///|
@@ -782,32 +882,72 @@ fn UiPlayground::post_pointer(
 ) -> Unit {
   match (self.gpu.val, self.active_director()) {
     (Some(gpu), Some(director)) => {
-      // Host coords are y-down (flipped AppKit container); cocos input
-      // expects y-up viewport points. The Director converts to world.
-      // (The three component's script currently ignores pointer input;
-      // routing is shared so orbit control can hook in later.)
-      let pos = @math.Vec2(x, gpu.viewport().height - y)
-      let event = match kind {
-        0 => @input.PointerDown(id=0, pos~)
-        1 => @input.PointerMove(id=0, pos~)
-        3 => @input.PointerCancel(id=0)
-        _ => @input.PointerUp(id=0, pos~)
+      let vp = gpu.viewport()
+      let p = @math.Vec2(x, vp.height - y)
+      match kind {
+        0 => director.post(@input.PointerDown(id=0, pos=p))
+        1 => director.post(@input.PointerMove(id=0, pos=p))
+        2 => director.post(@input.PointerUp(id=0, pos=p))
+        _ => director.post(@input.PointerCancel(id=0))
       }
-      director.post(event)
     }
     _ => ()
   }
 }
 
 ///|
-/// Map a `Pan` phase to a `post_pointer` kind: 0=down, 1=move, 2=up,
-/// 3=cancel.
 fn pan_kind(phase : @UiHostCore.PanPhase) -> Int32 {
   match phase {
     @UiHostCore.PanPhase::Start => 0
     @UiHostCore.PanPhase::Move => 1
     @UiHostCore.PanPhase::End => 2
     @UiHostCore.PanPhase::Cancel => 3
+  }
+}
+
+///|
+fn UiPlayground::handle_wheel(
+  self : UiPlayground,
+  dx : Double,
+  dy : Double,
+) -> Unit {
+  match (self.page.val, self.orbit.val) {
+    (Three | Gltf | Configurator, Some(controls)) => controls.on_wheel(dy)
+    _ =>
+      match (self.gpu.val, self.active_director()) {
+        (Some(gpu), Some(director)) => {
+          let vp = gpu.viewport()
+          director.post(
+            @input.Wheel(
+              delta=@math.Vec2(dx, dy),
+              pos=@math.Vec2(vp.width / 2.0, vp.height / 2.0),
+            ),
+          )
+        }
+        _ => ()
+      }
+  }
+}
+
+///|
+fn UiPlayground::handle_key_down(
+  self : UiPlayground,
+  name : String,
+  repeat : Bool,
+) -> Unit {
+  match self.page.val {
+    Menu => ()
+    _ =>
+      match self.active_director() {
+        Some(director) => {
+          let key = key_from_name(name)
+          director.post(@input.KeyDown(key, repeat~))
+          if key == @input.Escape {
+            self.show_menu()
+          }
+        }
+        None => ()
+      }
   }
 }
 
@@ -821,6 +961,10 @@ pub fn UiPlayground::on_event(
     Press =>
       if id == self.start_btn.val {
         self.show_game()
+      } else if id == self.shaders_btn.val {
+        self.show_shaders()
+      } else if id == self.widgets_btn.val {
+        self.show_widgets()
       } else if id == self.three_btn.val {
         self.show_three()
       } else if id == self.video_btn.val {
@@ -854,11 +998,6 @@ pub fn UiPlayground::on_event(
         session.end_batch()
         println("UiPlayground: paused=\{self.paused.val}")
       }
-    // Pan path (gpu node has pan_enabled): the session consumes raw
-    // pointer events into Pan only, so these never double-post with
-    // the raw arms below. Gesture current position is move_x/move_y
-    // (== x0/y0 at Start); post_pointer applies the same y-flip to
-    // Director coords as the raw path used.
     Pan(phase, gesture) if id == self.gpu_node.val =>
       match (self.page.val, self.orbit.val) {
         (Three | Gltf | Configurator, Some(controls)) =>
@@ -870,49 +1009,24 @@ pub fn UiPlayground::on_event(
     PointerMove(x, y, _) if id == self.gpu_node.val =>
       self.post_pointer(1, x, y)
     PointerUp(x, y, _) if id == self.gpu_node.val => self.post_pointer(2, x, y)
-    Scroll(dx, dy) if id == self.gpu_node.val =>
-      match (self.page.val, self.orbit.val) {
-        (Three | Gltf | Configurator, Some(controls)) => controls.on_wheel(dy)
-        _ =>
-          match (self.gpu.val, self.active_director()) {
-            (Some(gpu), Some(director)) => {
-              let vp = gpu.viewport()
-              director.post(@input.Wheel(
-                delta=@math.Vec2(dx, dy),
-                pos=@math.Vec2(vp.width / 2.0, vp.height / 2.0),
-              ))
-            }
-            _ => ()
-          }
-      }
+    Scroll(dx, dy) if id == self.gpu_node.val => self.handle_wheel(dx, dy)
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
-      match self.page.val {
-        Game | Three | Video | Gltf | Defender | Configurator =>
-          match self.active_director() {
-            Some(director) => {
-              let key = key_from_name(name)
-              director.post(@input.KeyDown(key, repeat=false))
-              if key == @input.Escape {
-                self.show_menu()
-              }
-            }
-            None => ()
-          }
-        Menu => ()
-      }
+      self.handle_key_down(name, false)
     }
-    _ => ()
+    _ =>
+      match ev.as_input() {
+        Some(Wheel(w)) if id == self.gpu_node.val =>
+          self.handle_wheel(w.dx, w.dy)
+        Some(Key(k)) if k.down => self.handle_key_down(k.key, k.repeat)
+        _ => ()
+      }
   }
 }
 
 ///|
-/// Poll the injected caps gamepad driver (if any) and forward
-/// button edges / axis moves into the active director as
-/// `GamepadDown`/`GamepadUp`/`GamepadAxis` events. Axes are posted
-/// deadzoned (caps snapshot convention) and only on change.
 fn UiPlayground::poll_gamepad(self : UiPlayground) -> Unit {
-  match (self.gamepad.val, self.active_director()) {
+  match (self.caps.gamepad, self.active_director()) {
     (Some(driver), Some(director)) => {
       if !driver.is_supported() {
         return
@@ -924,11 +1038,11 @@ fn UiPlayground::poll_gamepad(self : UiPlayground) -> Unit {
           continue
         }
         seen.push(pad.index)
-        let (prev_mask, prev_axes) =
-          match self.gamepad_prev.val.get(pad.index) {
-            Some(v) => v
-            None => (0, [0.0, 0.0, 0.0, 0.0])
-          }
+        let (prev_mask, prev_axes) = match
+          self.gamepad_prev.val.get(pad.index) {
+          Some(v) => v
+          None => (0, [0.0, 0.0, 0.0, 0.0])
+        }
         let mut mask = 0
         for i in 0..<16 {
           if pad.is_pressed(i) {
@@ -943,17 +1057,13 @@ fn UiPlayground::poll_gamepad(self : UiPlayground) -> Unit {
             (false, true) =>
               match @input.GamepadButton::from_index(i) {
                 Some(b) =>
-                  director.post(
-                    @input.GamepadDown(index=pad.index, button=b),
-                  )
+                  director.post(@input.GamepadDown(index=pad.index, button=b))
                 None => ()
               }
             (true, false) =>
               match @input.GamepadButton::from_index(i) {
                 Some(b) =>
-                  director.post(
-                    @input.GamepadUp(index=pad.index, button=b),
-                  )
+                  director.post(@input.GamepadUp(index=pad.index, button=b))
                 None => ()
               }
             _ => ()
@@ -974,23 +1084,23 @@ fn UiPlayground::poll_gamepad(self : UiPlayground) -> Unit {
         }
         self.gamepad_prev.val[pad.index] = (mask, prev_axes)
       }
-      // Pads that vanished since the last poll: release held buttons.
       let gone : Array[Int32] = []
       for idx in self.gamepad_prev.val.keys().collect() {
-        let (mask, _axes) =
-          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        let (mask, _axes) = self.gamepad_prev.val
+          .get(idx)
+          .unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
         if !seen.contains(idx) && mask != 0 {
           gone.push(idx)
         }
       }
       for idx in gone {
-        let (mask, _axes) =
-          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        let (mask, _axes) = self.gamepad_prev.val
+          .get(idx)
+          .unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
         for i in 0..<16 {
           if (mask & (1 << i)) != 0 {
             match @input.GamepadButton::from_index(i) {
-              Some(b) =>
-                director.post(@input.GamepadUp(index=idx, button=b))
+              Some(b) => director.post(@input.GamepadUp(index=idx, button=b))
               None => ()
             }
           }
@@ -1011,34 +1121,60 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
   let dt = ((ts_ms - self.last.val) / 1000.0).min(0.25).max(0.0)
   self.last.val = ts_ms
   self.poll_gamepad()
-  match (self.page.val, self.gpu.val, self.game_session.val) {
-    (Game, Some(gpu), Some(sess)) => {
-      ignore(
-        @core.frame_with(
-          gpu.viewport(),
-          sess.director(),
-          design=@game.design,
-          dt~,
-          submit=plan => gpu.submit(plan),
-        ),
-      )
-      self.frames.val += 1
-      if self.frames.val % 120 == 0 {
-        self.dbg("tick frame=\{self.frames.val} page=Game attached=true")
+  match (self.page.val, self.gpu.val) {
+    (Game, Some(gpu)) =>
+      match self.game_session.val {
+        Some(sess) => {
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              sess.director(),
+              design=@game.design,
+              dt~,
+              submit=plan => gpu.submit(plan),
+            ),
+          )
+          self.frames.val += 1
+        }
+        None => ()
       }
-    }
-    (Game, _, _) => {
-      if self.frames.val % 120 == 0 {
-        self.dbg("tick frame=\{self.frames.val} page=Game attached=false")
+    (Shaders, Some(gpu)) =>
+      match self.shaders_director.val {
+        Some(d) => {
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              d,
+              design=@game.gallery_design,
+              clear=@math.Color::rgb8(14, 18, 34),
+              dt~,
+              submit=plan => gpu.submit(plan),
+            ),
+          )
+          self.frames.val += 1
+        }
+        None => ()
       }
-      self.frames.val += 1
-    }
-    (Three, Some(gpu), _) =>
+    (Widgets, Some(gpu)) =>
+      match self.widgets_director.val {
+        Some(d) => {
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              d,
+              design=@game.widgets_design,
+              clear=@math.Color::rgb8(16, 20, 40),
+              dt~,
+              submit=plan => gpu.submit(plan),
+            ),
+          )
+          self.frames.val += 1
+        }
+        None => ()
+      }
+    (Three, Some(gpu)) =>
       match self.three_director.val {
         Some(d) => {
-          // Direct present: three renders into the surface canvas
-          // during the tick; the frame's submit only presents it (the
-          // batched plan is empty — no cocos sprites on this page).
           ignore(
             @core.frame_with(
               gpu.viewport(),
@@ -1049,18 +1185,10 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
             ),
           )
           self.frames.val += 1
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Three attached=true")
-          }
         }
-        None => {
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Three attached=false")
-          }
-          self.frames.val += 1
-        }
+        None => ()
       }
-    (Video, Some(gpu), _) =>
+    (Video, Some(gpu)) =>
       match self.video_director.val {
         Some(d) => {
           ignore(
@@ -1073,47 +1201,28 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
             ),
           )
           self.frames.val += 1
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Video attached=true")
-          }
         }
-        None => {
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Video attached=false")
-          }
-          self.frames.val += 1
-        }
+        None => ()
       }
-    (Defender, Some(gpu), _) =>
+    (Defender, Some(gpu)) =>
       match self.defender_director.val {
         Some(d) => {
           ignore(
             @core.frame_with(
               gpu.viewport(),
               d,
-              design=@gamenative.defender_design,
+              design=@math.Size(960, 640),
               dt~,
               submit=plan => gpu.submit(plan),
             ),
           )
           self.frames.val += 1
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Defender attached=true")
-          }
         }
-        None => {
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Defender attached=false")
-          }
-          self.frames.val += 1
-        }
+        None => ()
       }
-    (Gltf, Some(gpu), _) =>
+    (Gltf, Some(gpu)) =>
       match self.gltf_director.val {
         Some(d) => {
-          // Direct present, like the three page: the showroom
-          // renders into the surface canvas during the tick; the
-          // frame's submit only presents it.
           ignore(
             @core.frame_with(
               gpu.viewport(),
@@ -1124,25 +1233,12 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
             ),
           )
           self.frames.val += 1
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Gltf attached=true")
-          }
         }
-        None => {
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Gltf attached=false")
-          }
-          self.frames.val += 1
-        }
+        None => ()
       }
-    (Configurator, Some(gpu), _) =>
+    (Configurator, Some(gpu)) =>
       match self.configurator_director.val {
         Some(d) => {
-          // Direct present, like the three page: the configurator
-          // renders into the surface canvas during the tick; the
-          // frame's submit only presents it. Keys handled inside
-          // the director mutate the finish state, synced back to
-          // the clickable overlay status afterwards.
           ignore(
             @core.frame_with(
               gpu.viewport(),
@@ -1154,16 +1250,8 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
           )
           self.refresh_configurator_status()
           self.frames.val += 1
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Configurator attached=true")
-          }
         }
-        None => {
-          if self.frames.val % 120 == 0 {
-            self.dbg("tick frame=\{self.frames.val} page=Configurator attached=false")
-          }
-          self.frames.val += 1
-        }
+        None => ()
       }
     _ => ()
   }
@@ -1171,7 +1259,7 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
     println(
       "UiPlayground: auto-quit after \{self.frames.val} engine frames (\{self.seconds}s limit)",
     )
-    match self.on_quit.val {
+    match self.caps.on_quit {
       Some(f) => f()
       None => ()
     }
@@ -1202,55 +1290,57 @@ fn key_from_name(name : String) -> @input.Key {
 }
 
 ///|
-
-///|
 pub fn UiPlayground::new(
   session : @UiHost.UiHostSession[Int32],
+  caps : GameCaps,
+  pages~ : PageFactories = PageFactories::new(),
   seconds~ : Double = 0.0,
-  on_quit? : () -> Unit,
-  make_audio? : () -> &@game.AudioDriver,
-  gamepad? : &@caps_gamepad.GamepadDriver,
 ) -> UiPlayground {
   {
     session,
+    caps,
+    pages,
     page: { val: Menu, },
     container: { val: -1, },
     start_btn: { val: -1, },
+    shaders_btn: { val: -1, },
+    widgets_btn: { val: -1, },
     three_btn: { val: -1, },
+    video_btn: { val: -1, },
+    gltf_btn: { val: -1, },
+    defender_btn: { val: -1, },
+    configurator_btn: { val: -1, },
+    configurator_status: { val: -1, },
+    configurator_last_label: { val: "", },
     back_btn: { val: -1, },
     pause_btn: { val: -1, },
     gpu_node: { val: -1, },
     gpu: { val: None, },
+    gpu_gen: { val: 0, },
+    surface_destroyed: { val: false, },
+    latest_surface_ev: { val: None, },
     game_session: { val: None, },
+    shaders_director: { val: None, },
+    widgets_director: { val: None, },
     three_director: { val: None, },
     three_resize: { val: None, },
     orbit: { val: None, },
-    video_btn: { val: -1, },
     video_director: { val: None, },
-    gltf_btn: { val: -1, },
     gltf_director: { val: None, },
     gltf_resize: { val: None, },
-    defender_btn: { val: -1, },
     defender_director: { val: None, },
-    configurator_btn: { val: -1, },
-    configurator_status: { val: -1, },
-    configurator_last_label: { val: "", },
     configurator_director: { val: None, },
     configurator_resize: { val: None, },
-    configurator_state: { val: None, },
+    configurator_label: { val: None, },
     configurator_cycle: { val: None, },
+    transient_dispose: { val: None, },
     audio: { val: None, },
-    make_audio: { val: make_audio, },
-    gamepad: { val: gamepad, },
     gamepad_prev: { val: Map([]), },
     paused: { val: false, },
     last: { val: 0.0, },
     started: { val: 0.0, },
     frames: { val: 0, },
     seconds,
-    on_quit: { val: on_quit, },
-    display_sub: { val: None, },
-    debug_path: @env.get_env_var("COCOS_APP_DEBUG_LOG").unwrap_or(""),
-    debug_lines: { val: [], },
+    cancel_display: { val: None, },
   }
 }

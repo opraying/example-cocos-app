@@ -14,7 +14,7 @@
 /// ever enabled on JS.
 
 ///|
-let _web_video_driver : Ref[&@caps_video.VideoDriver?] = { val: None }
+let _web_video_driver : Ref[&@caps_video.VideoDriver?] = { val: None, }
 
 ///|
 /// The shared browser caps video driver, created on first use.
@@ -22,8 +22,7 @@ pub fn web_video_driver() -> &@caps_video.VideoDriver {
   match _web_video_driver.val {
     Some(d) => d
     None => {
-      let d : &@caps_video.VideoDriver =
-        @caps_web.WebVideoDriver::new()
+      let d : &@caps_video.VideoDriver = @caps_web.WebVideoDriver::new()
       _web_video_driver.val = Some(d)
       d
     }
@@ -52,9 +51,7 @@ pub fn open_web_video(
 
 ///|
 /// Register `driver` as three's host video frame provider.
-pub fn install_video_provider(
-  driver : &@caps_video.VideoDriver,
-) -> Unit {
+pub fn install_video_provider(driver : &@caps_video.VideoDriver) -> Unit {
   @three_core.register_host_video_provider(video => {
     let handle = video.get("handle")
     if handle.is_undefined() || handle.is_null() {

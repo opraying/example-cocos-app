@@ -135,7 +135,7 @@ priv struct PixBuf {
 
 ///|
 fn pix_new(w : Int32, h : Int32) -> PixBuf {
-  { w, h, data: FixedArray::make(w * h * 4, b'\x00') }
+  { w, h, data: FixedArray::make(w * h * 4, b'\x00'), }
 }
 
 ///|
@@ -174,8 +174,8 @@ fn pix_circle(
   r : Int32,
   c : @math.Color,
 ) -> Unit {
-  for row in 0..=(2 * r) {
-    for col in 0..=(2 * r) {
+  for row in 0..<=(2 * r) {
+    for col in 0..<=(2 * r) {
       let xx = cx - r + col
       let yy = cy - r + row
       let dx = (xx - cx).to_double()
@@ -208,7 +208,7 @@ fn ship_pixels() -> Bytes {
   // Tapered hull: vertical half-span shrinks toward nose and tail.
   for x in 0..<48 {
     let u = x.to_double() / 47.0
-    let half = (2.0 + 13.0 * (1.0 - (u - 0.35).abs() * 1.6).max(0.0))
+    let half = 2.0 + 13.0 * (1.0 - (u - 0.35).abs() * 1.6).max(0.0)
     for y in 0..<36 {
       let dy = (y - 18).to_double().abs()
       if dy <= half {
@@ -288,11 +288,12 @@ fn bullet_pixels() -> Bytes {
 
 ///|
 fn make_defender_art(gpu : &@core.TextureHost) -> DefArt {
-  let img = (w : Int32, h : Int32, px : Bytes) =>
+  let img = (w : Int32, h : Int32, px : Bytes) => {
     @scene.Image(
       gpu.create_texture(w, h, px),
       @math.Size(w.to_double(), h.to_double()),
     )
+  }
   {
     ship: img(48, 36, ship_pixels()),
     drone: img(36, 36, drone_pixels()),
@@ -352,12 +353,7 @@ fn defender_sfx(audio : &@game.AudioDriver) -> DefSfx {
         @audio.Tone(
           Noise,
           duration=0.4,
-          adsr=@audio.Adsr(
-            attack=0.002,
-            decay=0.14,
-            sustain=0.2,
-            release=0.24,
-          ),
+          adsr=@audio.Adsr(attack=0.002, decay=0.14, sustain=0.2, release=0.24),
           gain=0.5,
           lowpass=520.0,
           seed=777UL,
@@ -421,7 +417,7 @@ fn defender_sfx(audio : &@game.AudioDriver) -> DefSfx {
 
 ///|
 fn pan_for(x : Double) -> Double {
-  ((x / defender_design.width * 2.0) - 1.0).clamp(min=-1.0, max=1.0) * 0.6
+  (x / defender_design.width * 2.0 - 1.0).clamp(min=-1.0, max=1.0) * 0.6
 }
 
 ///|
@@ -471,8 +467,7 @@ fn refresh_banner(ctx : DefCtx) -> Unit {
       set_hud_visible(ctx, ctx.banner, true)
     }
     Menu => set_hud_visible(ctx, ctx.banner, false)
-    Playing =>
-      set_hud_visible(ctx, ctx.banner, ctx.banner_t.val > 0.0)
+    Playing => set_hud_visible(ctx, ctx.banner, ctx.banner_t.val > 0.0)
   }
 }
 
@@ -491,14 +486,14 @@ fn set_menu_layer(ctx : DefCtx, in_menu : Bool) -> Unit {
 ///|
 /// Explosion particles: a flash plus sparks on concurrent actions
 /// (the fireworks burst pattern), self-removing.
-fn explode(ctx : DefCtx, at : @math.Vec2, color : @math.Color, big : Bool) -> Unit {
+fn explode(
+  ctx : DefCtx,
+  at : @math.Vec2,
+  color : @math.Color,
+  big : Bool,
+) -> Unit {
   let d = ctx.d
-  let flash = d.scene.spawn(
-    visual=Sprite(ctx.art.glow),
-    pos=at,
-    color~,
-    z=25,
-  )
+  let flash = d.scene.spawn(visual=Sprite(ctx.art.glow), pos=at, color~, z=25)
   d.scene.node(flash).set_scale(v(2.5, 2.5))
   let _ = d.run(
     flash,
@@ -511,12 +506,7 @@ fn explode(ctx : DefCtx, at : @math.Vec2, color : @math.Color, big : Bool) -> Un
     let speed = ctx.rng.double(min=35, max=if big { 220.0 } else { 150.0 })
     let dir = v(@libm.cos(angle), @libm.sin(angle))
     let life = ctx.rng.double(min=0.35, max=0.75)
-    let spark = d.scene.spawn(
-      visual=Sprite(ctx.art.glow),
-      pos=at,
-      color~,
-      z=25,
-    )
+    let spark = d.scene.spawn(visual=Sprite(ctx.art.glow), pos=at, color~, z=25)
     d.scene.node(spark).set_scale(v(0.6, 0.6))
     let _ = d.run(
       spark,
@@ -567,10 +557,7 @@ fn start_game(ctx : DefCtx) -> Unit {
   ship.set_visible(true)
   ship.set_opacity(1.0)
   ship.set_pos(v(-70, 320))
-  let _ = ctx.d.run(
-    ctx.ship,
-    Eased(Out(Quad), MoveTo(v(150, 320), dur=0.6)),
-  )
+  let _ = ctx.d.run(ctx.ship, Eased(Out(Quad), MoveTo(v(150, 320), dur=0.6)))
   set_menu_layer(ctx, false)
   set_hud_visible(ctx, ctx.hud, true)
   set_hud_text(ctx, ctx.banner, "WAVE 1")
@@ -667,11 +654,16 @@ fn spawn_enemy(ctx : DefCtx) -> Unit {
   }
   let node = d.scene.spawn(visual=Sprite(img), pos=at, color=tint, z=10)
   let dist = 1035.0
-  let _ = d.run(
+  let _ = d.run(node, MoveBy(v(-dist, 0), dur=dist / speed) + RemoveSelf)
+  ctx.enemies.val.push({
     node,
-    MoveBy(v(-dist, 0), dur=dist / speed) + RemoveSelf,
-  )
-  ctx.enemies.val.push({ node, hp, radius, score, tint, flash: 0.0, dead: false, })
+    hp,
+    radius,
+    score,
+    tint,
+    flash: 0.0,
+    dead: false,
+  })
 }
 
 ///|
@@ -729,35 +721,28 @@ fn move_ship(ctx : DefCtx, dt : Double) -> Unit {
     } else {
       0.0
     }) -
-    (
-      if d.input.is_gamepad_down(0, @input.GamepadButton::DpadLeft) {
-        1.0
-      } else {
-        0.0
-      }
-    )
+    (if d.input.is_gamepad_down(0, @input.GamepadButton::DpadLeft) {
+      1.0
+    } else {
+      0.0
+    })
   let pad_y = stick_y +
     (if d.input.is_gamepad_down(0, @input.GamepadButton::DpadUp) {
       1.0
     } else {
       0.0
     }) -
-    (
-      if d.input.is_gamepad_down(0, @input.GamepadButton::DpadDown) {
-        1.0
-      } else {
-        0.0
-      }
-    )
+    (if d.input.is_gamepad_down(0, @input.GamepadButton::DpadDown) {
+      1.0
+    } else {
+      0.0
+    })
   let vx = (kx + pad_x).clamp(min=-1.0, max=1.0)
   let vy = (ky + pad_y).clamp(min=-1.0, max=1.0)
   let speed = 360.0
   pos = pos + v(vx * speed * dt, vy * speed * dt)
   // Clamp to the play field (below the HUD band).
-  pos = v(
-    pos.x.clamp(min=44, max=916),
-    pos.y.clamp(min=40, max=582),
-  )
+  pos = v(pos.x.clamp(min=44, max=916), pos.y.clamp(min=40, max=582))
   scene.node(ctx.ship).set_pos(pos)
 }
 
@@ -790,7 +775,9 @@ fn step_playing(ctx : DefCtx, dt : Double) -> Unit {
   if ctx.invuln.val > 0.0 {
     ctx.invuln.val -= dt
     let on = (ctx.invuln.val * 10.0).to_int() % 2 == 0
-    scene.node(ctx.ship).set_opacity(if on || ctx.invuln.val <= 0.0 { 1.0 } else { 0.35 })
+    scene
+    .node(ctx.ship)
+    .set_opacity(if on || ctx.invuln.val <= 0.0 { 1.0 } else { 0.35 })
     if ctx.invuln.val <= 0.0 {
       scene.node(ctx.ship).set_opacity(1.0)
     }
@@ -956,11 +943,15 @@ fn step_frame(ctx : DefCtx, dt : Double) -> Unit {
 
 ///|
 /// Build Orbit Defender against `gpu` + the injected audio driver.
-/// Starts on the attract menu (video splash + title).
+/// Starts on the attract menu (video splash + title). `video` is the
+/// host's caps video driver for the splash; GameNative stays free of
+/// platform video backends so the Android/iOS/macOS hosts each inject
+/// their own (or none).
 #cfg(target="native")
 pub fn build_defender(
   gpu : &@core.TextureHost,
   audio : &@game.AudioDriver,
+  video~ : &@caps_video.VideoDriver? = None,
 ) -> @director.Director[Unit] {
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(defender_design),
@@ -1011,62 +1002,54 @@ pub fn build_defender(
     )
   }
   // Attract-mode splash: embedded caps video behind the title.
-  // Best-effort — a driver that cannot open it leaves the sky.
-  let video_node : @scene.NodeId? = {
-    let driver = @vidhost.macos_video_driver()
-    let src = driver.open_source(
-      @caps_video.VideoSource::Bytes(defender_fixture_mp4()),
-    )
-    if src <= 0 {
-      None
-    } else {
-      ignore(driver.set_looping(src, true))
-      ignore(driver.play(src))
-      let tex = match driver.frame_rgba(src) {
-        Some((w, h, first)) => gpu.create_texture(w, h, first)
-        None => gpu.create_texture(2, 2, b"\x10\x10\x30\xff\x10\x10\x30\xff\x10\x10\x30\xff\x10\x10\x30\xff")
-      }
-      Some(
-        scene.spawn(
-          visual=Video(
-            @scene.VideoSource(
-              tex,
-              () => driver.frame_rgba(src),
-              size=@math.Size(960, 540),
-            ),
-          ),
-          pos=v(480, 318),
-          z=-5,
-        ),
+  // Best-effort — no host driver (`video=None`, e.g. Android) or a driver
+  // that cannot open it leaves the sky.
+  let video_node : @scene.NodeId? = match video {
+    None => None
+    Some(driver) => {
+      let src = driver.open_source(
+        @caps_video.VideoSource::Bytes(defender_fixture_mp4()),
       )
+      if src <= 0 {
+        None
+      } else {
+        ignore(driver.set_looping(src, true))
+        ignore(driver.play(src))
+        let tex = match driver.frame_rgba(src) {
+          Some((w, h, first)) => gpu.create_texture(w, h, first)
+          None =>
+            gpu.create_texture(
+              2, 2, b"\x10\x10\x30\xff\x10\x10\x30\xff\x10\x10\x30\xff\x10\x10\x30\xff",
+            )
+        }
+        Some(
+          scene.spawn(
+            visual=Video(
+              @scene.VideoSource(
+                tex,
+                () => driver.frame_rgba(src),
+                size=@math.Size(960, 540),
+              ),
+            ),
+            pos=v(480, 318),
+            z=-5,
+          ),
+        )
+      }
     }
   }
   // Ship (parked in menu; swoops in on start).
-  let ship = scene.spawn(
-    visual=Sprite(art.ship),
-    pos=v(150, 320),
-    z=20,
-  )
+  let ship = scene.spawn(visual=Sprite(art.ship), pos=v(150, 320), z=20)
   // Text: HUD, menu title block, center banner.
   let font_big = gpu.font_face(
-    "ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif",
-    34.0,
-    "bold",
-    2.0,
-    @core.ascii_chars,
+    "ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif", 34.0, "bold", 2.0, @core.ascii_chars,
   )
   let font_hud = gpu.font_face(
-    "ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif",
-    15.0,
-    "normal",
-    2.0,
+    "ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif", 15.0, "normal", 2.0,
     @core.ascii_chars,
   )
   let font_small = gpu.font_face(
-    "ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif",
-    11.0,
-    "normal",
-    2.0,
+    "ui-rounded, \"SF Pro Rounded\", system-ui, sans-serif", 11.0, "normal", 2.0,
     @core.ascii_chars,
   )
   let hud = spawn_hud(
@@ -1105,13 +1088,7 @@ pub fn build_defender(
     v(480, 110),
     rgb8(140, 230, 255),
   )
-  let banner = spawn_hud(
-    font_big,
-    scene,
-    "",
-    v(480, 480),
-    @math.white,
-  )
+  let banner = spawn_hud(font_big, scene, "", v(480, 480), @math.white)
   scene.node(banner.node).set_visible(false)
   let ctx : DefCtx = {
     d,
@@ -1156,15 +1133,14 @@ pub fn build_defender(
           sync_hud(ctx)
           Consume
         }
-        KeyDown(Char('p'), repeat=false) => {
+        KeyDown(Char('p'), repeat=false) =>
           if ctx.state.val == Playing || ctx.state.val == Paused {
             toggle_pause(ctx)
             Consume
           } else {
             Pass
           }
-        }
-        KeyDown(Enter, repeat=false) => {
+        KeyDown(Enter, repeat=false) =>
           match ctx.state.val {
             Menu | GameOver => {
               start_game(ctx)
@@ -1172,8 +1148,7 @@ pub fn build_defender(
             }
             _ => Pass
           }
-        }
-        KeyDown(Space, repeat=false) => {
+        KeyDown(Space, repeat=false) =>
           match ctx.state.val {
             Menu | GameOver => {
               start_game(ctx)
@@ -1181,16 +1156,14 @@ pub fn build_defender(
             }
             _ => Pass
           }
-        }
-        GamepadDown(button=Start, ..) => {
+        GamepadDown(button=Start, ..) =>
           if ctx.state.val == Playing || ctx.state.val == Paused {
             toggle_pause(ctx)
             Consume
           } else {
             Pass
           }
-        }
-        GamepadDown(button=A, ..) => {
+        GamepadDown(button=A, ..) =>
           match ctx.state.val {
             Menu | GameOver => {
               start_game(ctx)
@@ -1198,7 +1171,6 @@ pub fn build_defender(
             }
             _ => Pass
           }
-        }
         _ => Pass
       }
     },
@@ -1207,7 +1179,7 @@ pub fn build_defender(
   // Pointer: tap to start/restart; drag to fly (claiming the pointer).
   let _pointer = d.input.on(Late(0), ev => {
     match ev {
-      PointerDown(pos~, ..) => {
+      PointerDown(pos~, ..) =>
         match ctx.state.val {
           Menu | GameOver => {
             start_game(ctx)
@@ -1220,15 +1192,13 @@ pub fn build_defender(
           }
           Paused => Pass
         }
-      }
-      PointerMove(pos~, ..) => {
+      PointerMove(pos~, ..) =>
         if ctx.state.val == Playing && ctx.dragging.val {
           ctx.drag_pos.val = pos
           Consume
         } else {
           Pass
         }
-      }
       PointerUp(..) => {
         ctx.dragging.val = false
         Consume

@@ -116,3 +116,48 @@ pub impl @core.TextureHost for CocosGpu with fn update_uniform_buffer(
 ) {
   self.core.update_uniform_buffer(buf, data)
 }
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn viewport(self) {
+  CocosGpu::viewport(self)
+}
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn sync_size(
+  self,
+  width_pts,
+  height_pts,
+  scale,
+) {
+  CocosGpu::sync_size(self, width_pts, height_pts, scale)
+}
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn submit(self, plan) {
+  CocosGpu::submit(self, plan)
+}
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn present_frame(self) {
+  CocosGpu::present_frame(self)
+}
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn gpu_device(self) {
+  CocosGpu::gpu_device(self)
+}
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn canvas_context(self) {
+  CocosGpu::canvas_context(self)
+}
+
+///|
+pub impl @core.GameGpu for CocosGpu with fn register_external_texture(
+  self,
+  tex,
+  width,
+  height,
+) {
+  CocosGpu::register_external_texture(self, tex, width, height)
+}

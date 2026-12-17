@@ -8,8 +8,8 @@ source "./scripts/setup-env.sh"
 echo "==> 1. Format check (scripts/check-fmt.sh)"
 ./scripts/check-fmt.sh
 
-echo "==> 2. Type check (moon check --deny-warn --target native cmd/Macos cmd/UiMacos cmd/Ios + js cmd/Web)"
-moon check --deny-warn --target native cmd/Macos cmd/UiMacos cmd/Ios
+echo "==> 2. Type check (moon check --deny-warn --target native cmd/Macos cmd/UiMacos cmd/Ios cmd/Android + js cmd/Web)"
+moon check --deny-warn --target native cmd/Macos cmd/UiMacos cmd/Ios cmd/Android
 moon check --deny-warn --target js cmd/Web
 
 echo "==> 3. Release build (moon build --target native --release cmd/Macos)"

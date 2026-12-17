@@ -1,13 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/UiCore"
+package "opraying/example-cocos-app/UiCore"
 
 import {
   "moonbitlang/core/ref",
   "opraying/caps/Gamepad",
-  "opraying/cocos-app/Game",
   "opraying/cocos2d/director",
-  "opraying/objc2/Objc2Runtime",
-  "opraying/objc2/QuartzCore",
+  "opraying/example-cocos-app/Game",
+  "opraying/example-cocos-app/GpuCore",
+  "opraying/example-cocos-app/OrbitControls",
+  "opraying/ui-core/UiGpu",
   "opraying/ui-core/UiHostCore",
   "opraying/ui-runtime/UiHost",
 }
@@ -17,15 +18,37 @@ import {
 // Errors
 
 // Types and methods
+pub(all) struct GameCaps {
+  make_audio : (() -> &@Game.AudioDriver)?
+  gamepad : &@Gamepad.GamepadDriver?
+  on_quit : (() -> Unit)?
+  on_log : ((String) -> Unit)?
+  open_gpu : (@UiGpu.GpuSurfaceEvent, (Result[&@GpuCore.GameGpu, String]) -> Unit) -> Unit
+  open_three_gpu : ((@UiGpu.GpuSurfaceEvent, (Result[&@GpuCore.GameGpu, String]) -> Unit) -> Unit)?
+}
+pub fn GameCaps::new(open_gpu~ : (@UiGpu.GpuSurfaceEvent, (Result[&@GpuCore.GameGpu, String]) -> Unit) -> Unit, open_three_gpu? : (@UiGpu.GpuSurfaceEvent, (Result[&@GpuCore.GameGpu, String]) -> Unit) -> Unit, make_audio? : () -> &@Game.AudioDriver, gamepad? : &@Gamepad.GamepadDriver, on_quit? : () -> Unit, on_log? : (String) -> Unit) -> Self
+
+#derive(Eq)
 pub enum Page {
   Menu
   Game
+  Shaders
+  Widgets
   Three
   Video
   Gltf
   Defender
   Configurator
 }
+
+pub(all) struct PageFactories {
+  attach_three : ((&@GpuCore.GameGpu, @UiGpu.GpuSurfaceEvent, @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit))?
+  attach_video : ((&@GpuCore.GameGpu) -> @director.Director[Unit])?
+  attach_gltf : ((&@GpuCore.GameGpu, @UiGpu.GpuSurfaceEvent, @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit))?
+  attach_defender : ((&@GpuCore.GameGpu, &@Game.AudioDriver) -> @director.Director[Unit])?
+  attach_configurator : ((&@GpuCore.GameGpu, @UiGpu.GpuSurfaceEvent, @OrbitControls.OrbitControls, &@Game.AudioDriver) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> String, () -> Unit, () -> Unit))?
+}
+pub fn PageFactories::new(attach_three? : (&@GpuCore.GameGpu, @UiGpu.GpuSurfaceEvent, @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit), attach_video? : (&@GpuCore.GameGpu) -> @director.Director[Unit], attach_gltf? : (&@GpuCore.GameGpu, @UiGpu.GpuSurfaceEvent, @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit), attach_defender? : (&@GpuCore.GameGpu, &@Game.AudioDriver) -> @director.Director[Unit], attach_configurator? : (&@GpuCore.GameGpu, @UiGpu.GpuSurfaceEvent, @OrbitControls.OrbitControls, &@Game.AudioDriver) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> String, () -> Unit, () -> Unit)) -> Self
 
 pub struct UiPlayground {
   page : @ref.Ref[Page]
@@ -35,19 +58,23 @@ pub struct UiPlayground {
 pub fn UiPlayground::active_director(Self) -> @director.Director[Unit]?
 pub fn UiPlayground::build_menu(Self) -> Unit
 pub fn UiPlayground::dbg(Self, String) -> Unit
-pub fn UiPlayground::new(@UiHost.UiHostSession[Int32], seconds? : Double, on_quit? : () -> Unit, make_audio? : () -> &@Game.AudioDriver, gamepad? : &@Gamepad.GamepadDriver) -> Self
-pub fn UiPlayground::on_destroy_surface(Self) -> Unit
+pub fn UiPlayground::new(@UiHost.UiHostSession[Int32], GameCaps, pages? : PageFactories, seconds? : Double) -> Self
 pub fn UiPlayground::on_event(Self, Int32, @UiHostCore.HostEvent) -> Unit
-pub fn UiPlayground::on_resize_dims(Self, Int32, Int32, Double) -> Unit
-pub fn UiPlayground::on_surface_ready(Self, @QuartzCore.CAMetalLayer, Int32, Int32, Double) -> Unit
-pub fn UiPlayground::set_display_sub(Self, @Objc2Runtime.Subscription) -> Unit
+pub fn UiPlayground::on_gpu_surface_destroy(Self) -> Unit
+pub fn UiPlayground::on_gpu_surface_ready(Self, @UiGpu.GpuSurfaceEvent) -> Unit
+pub fn UiPlayground::on_gpu_surface_resize(Self, @UiGpu.GpuSurfaceEvent) -> Unit
+pub fn UiPlayground::set_cancel_display(Self, () -> Unit) -> Unit
 pub fn UiPlayground::show_configurator(Self) -> Unit
 pub fn UiPlayground::show_defender(Self) -> Unit
 pub fn UiPlayground::show_game(Self) -> Unit
 pub fn UiPlayground::show_gltf(Self) -> Unit
 pub fn UiPlayground::show_menu(Self) -> Unit
+pub fn UiPlayground::show_page_by_name(Self, String) -> Unit
+pub fn UiPlayground::show_shaders(Self) -> Unit
 pub fn UiPlayground::show_three(Self) -> Unit
 pub fn UiPlayground::show_video(Self) -> Unit
+pub fn UiPlayground::show_widgets(Self) -> Unit
+pub fn UiPlayground::stop_display(Self) -> Unit
 pub fn UiPlayground::tick_at(Self, Double) -> Unit
 
 // Type aliases

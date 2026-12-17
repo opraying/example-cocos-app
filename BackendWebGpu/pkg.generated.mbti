@@ -2,12 +2,12 @@
 package "opraying/example-cocos-app/BackendWebGpu"
 
 import {
-  "opraying/example-cocos-app/GpuCore",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/asset",
   "opraying/cocos2d/math",
   "opraying/cocos2d/render",
   "opraying/cocos2d/text",
+  "opraying/example-cocos-app/GpuCore",
   "opraying/objc2/QuartzCore",
   "opraying/webgpu/WebGPU",
 }
@@ -52,6 +52,7 @@ pub fn CocosGpu::system_font(Self, family? : String, size? : Double, weight? : S
 pub fn CocosGpu::texture(Self, @arena.Handle[@render.Texture]) -> @render.Texture?
 pub fn CocosGpu::upload_texture(Self, @arena.Handle[@render.Texture], Int32, Int32, Bytes) -> Unit
 pub fn CocosGpu::viewport(Self) -> @math.Size
+pub impl @GpuCore.GameGpu for CocosGpu
 pub impl @GpuCore.TextureHost for CocosGpu
 
 pub struct ExternalMetalHost {

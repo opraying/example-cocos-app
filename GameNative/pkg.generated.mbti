@@ -1,14 +1,14 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/GameNative"
+package "opraying/example-cocos-app/GameNative"
 
 import {
   "moonbitlang/core/ref",
-  "opraying/cocos-app/BackendWebGpu",
-  "opraying/cocos-app/Game",
-  "opraying/cocos-app/GpuCore",
-  "opraying/cocos-app/OrbitControls",
+  "opraying/caps/Video",
   "opraying/cocos2d/director",
   "opraying/cocos2d/math",
+  "opraying/example-cocos-app/Game",
+  "opraying/example-cocos-app/GpuCore",
+  "opraying/example-cocos-app/OrbitControls",
 }
 
 // Values
@@ -16,19 +16,19 @@ pub fn aurora_lamp_glb() -> Bytes
 
 pub fn aurora_studio_env_png() -> Bytes
 
-pub fn build_configurator_demo(@BackendWebGpu.CocosGpu, audio? : &@Game.AudioDriver) -> @director.Director[Unit]
+pub fn build_configurator_demo(&@GpuCore.GameGpu, audio? : &@Game.AudioDriver) -> @director.Director[Unit]
 
-pub fn build_configurator_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls, audio? : &@Game.AudioDriver) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, ConfiguratorState, () -> Unit)
+pub fn build_configurator_direct(&@GpuCore.GameGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls, audio? : &@Game.AudioDriver) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, ConfiguratorState, () -> Unit, () -> Unit)
 
-pub fn build_defender(&@GpuCore.TextureHost, &@Game.AudioDriver) -> @director.Director[Unit]
+pub fn build_defender(&@GpuCore.TextureHost, &@Game.AudioDriver, video? : &@Video.VideoDriver?) -> @director.Director[Unit]
 
-pub fn build_gltf_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
+pub fn build_gltf_demo_direct(&@GpuCore.GameGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit)
 
-pub fn build_three_demo(@BackendWebGpu.CocosGpu) -> @director.Director[Unit]
+pub fn build_three_demo(&@GpuCore.GameGpu) -> @director.Director[Unit]
 
-pub fn build_three_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
+pub fn build_three_demo_direct(&@GpuCore.GameGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit)
 
-pub fn build_video_demo(&@GpuCore.TextureHost) -> @director.Director[Unit]
+pub fn build_video_demo(&@GpuCore.TextureHost, &@Video.VideoDriver) -> @director.Director[Unit]
 
 pub fn configurator_status_label(ConfiguratorState) -> String
 
@@ -54,8 +54,6 @@ pub struct ConfiguratorState {
   temp : @ref.Ref[Int32]
   auto_rotate : @ref.Ref[Bool]
 }
-
-type ThreeDemoParts
 
 // Type aliases
 

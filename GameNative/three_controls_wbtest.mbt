@@ -6,7 +6,9 @@
 /// `three_install_controls`).
 #cfg(target="native")
 test "input: Late global handler receives posted drag through frame_with" {
-  let d = @director.Director::new(@render.Camera2D(@math.Size(960, 640)))
+  let d : @director.Director[Unit] = @director.Director::new(
+    @render.Camera2D(@math.Size(960, 640)),
+  )
   let seen = Ref("")
   let yaw = Ref(0.0)
   let _sub = d.input.on(Late(0), ev => {

@@ -148,11 +148,11 @@ fn[E] App::poll_gamepad(self : App[E]) -> Unit {
           continue
         }
         seen.push(pad.index)
-        let (prev_mask, prev_axes) =
-          match self.gamepad_prev.val.get(pad.index) {
-            Some(v) => v
-            None => (0, [0.0, 0.0, 0.0, 0.0])
-          }
+        let (prev_mask, prev_axes) = match
+          self.gamepad_prev.val.get(pad.index) {
+          Some(v) => v
+          None => (0, [0.0, 0.0, 0.0, 0.0])
+        }
         let mut mask = 0
         for i in 0..<16 {
           if pad.is_pressed(i) {
@@ -201,15 +201,17 @@ fn[E] App::poll_gamepad(self : App[E]) -> Unit {
       // Pads that vanished since the last poll: release held buttons.
       let gone : Array[Int32] = []
       for idx in self.gamepad_prev.val.keys().collect() {
-        let (mask, _axes) =
-          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        let (mask, _axes) = self.gamepad_prev.val
+          .get(idx)
+          .unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
         if !seen.contains(idx) && mask != 0 {
           gone.push(idx)
         }
       }
       for idx in gone {
-        let (mask, _axes) =
-          self.gamepad_prev.val.get(idx).unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
+        let (mask, _axes) = self.gamepad_prev.val
+          .get(idx)
+          .unwrap_or((0, [0.0, 0.0, 0.0, 0.0]))
         for i in 0..<16 {
           if (mask & (1 << i)) != 0 {
             match @input.GamepadButton::from_index(i) {

@@ -26,10 +26,12 @@ pub struct ConfiguratorState {
   auto_rotate : Ref[Bool]
 }
 
+///|
 let configurator_finish_names : Array[String] = [
   "Aurora Pearl", "Midnight Graphite", "Ember Copper", "Sage Velvet",
 ]
 
+///|
 let configurator_temp_names : Array[String] = [
   "Warm 2700K", "Neutral 4000K", "Daylight 6500K",
 ]
@@ -41,8 +43,17 @@ let configurator_temp_names : Array[String] = [
 pub fn configurator_status_label(state : ConfiguratorState) -> String {
   let finish = configurator_finish_names[state.finish.val]
   let temp = configurator_temp_names[state.temp.val]
-  let spin = if state.auto_rotate.val { "auto-rotate on" } else { "auto-rotate off" }
-  finish + " · " + temp + " · " + spin + " · keys 1-4 finishes, 5 temp, Space spin, R reset"
+  let spin = if state.auto_rotate.val {
+    "auto-rotate on"
+  } else {
+    "auto-rotate off"
+  }
+  finish +
+  " · " +
+  temp +
+  " · " +
+  spin +
+  " · keys 1-4 finishes, 5 temp, Space spin, R reset"
 }
 
 ///|
@@ -51,7 +62,16 @@ pub fn configurator_status_label(state : ConfiguratorState) -> String {
 /// roughness, metal metalness).
 fn configurator_finish_params(
   index : Int32,
-) -> ((Double, Double, Double), Double, Double, Double, Double, (Double, Double, Double), Double, Double) {
+) -> (
+  (Double, Double, Double),
+  Double,
+  Double,
+  Double,
+  Double,
+  (Double, Double, Double),
+  Double,
+  Double,
+) {
   if index == 1 {
     ((0.08, 0.09, 0.11), 0.42, 0.35, 0.6, 0.18, (0.25, 0.26, 0.28), 0.35, 0.9)
   } else if index == 2 {
@@ -88,14 +108,10 @@ fn configurator_parse_lamp() -> @three.Object3D {
   let parsed : Ref[@gltf_loaders.GLTFResult?] = { val: None, }
   let parse_error : Ref[String?] = { val: Some("pending"), }
   ignore(
-    @gltf_loaders.GLTFLoader::new().parse(
-      data,
-      "",
-      result => {
-        parsed.val = Some(result)
-        parse_error.val = None
-      },
-    ),
+    @gltf_loaders.GLTFLoader::new().parse(data, "", result => {
+      parsed.val = Some(result)
+      parse_error.val = None
+    }),
   )
   match parse_error.val {
     Some("pending") => abort("configurator: lamp GLB parse did not settle")
@@ -175,6 +191,7 @@ fn configurator_env_texture() -> @three.Texture {
 // `time` uniform (the only non-builtin param, bundled by the
 // TypeGPU lowering into a uniform struct) is rewritten per frame.
 
+///|
 let configurator_halo_count : Int32 = 600
 
 ///|
@@ -257,11 +274,7 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
         halo_call("i32", [@TypeGpu.Expr::Member(halo_var("gid"), "x")]),
       ),
       @TypeGpu.Stmt::If(
-        @TypeGpu.Expr::Bin(
-          @TypeGpu.BinOp::Lt,
-          halo_var("i"),
-          halo_num("600"),
-        ),
+        @TypeGpu.Expr::Bin(@TypeGpu.BinOp::Lt, halo_var("i"), halo_num("600")),
         @TypeGpu.Stmt::Block([
           @TypeGpu.Stmt::Let("a0", false, halo_seed_at(halo_var("i"), "0")),
           @TypeGpu.Stmt::Let("radius", false, halo_seed_at(halo_var("i"), "1")),
@@ -314,20 +327,17 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
               ),
               @TypeGpu.Expr::Bin(
                 @TypeGpu.BinOp::Mul,
-                halo_call(
-                  "sin",
-                  [
+                halo_call("sin", [
+                  @TypeGpu.Expr::Bin(
+                    @TypeGpu.BinOp::Add,
                     @TypeGpu.Expr::Bin(
-                      @TypeGpu.BinOp::Add,
-                      @TypeGpu.Expr::Bin(
-                        @TypeGpu.BinOp::Mul,
-                        halo_var("time"),
-                        halo_num("0.7"),
-                      ),
-                      halo_var("phase"),
+                      @TypeGpu.BinOp::Mul,
+                      halo_var("time"),
+                      halo_num("0.7"),
                     ),
-                  ],
-                ),
+                    halo_var("phase"),
+                  ),
+                ]),
                 halo_num("0.12"),
               ),
             ),
@@ -340,20 +350,17 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
               halo_num("0.55"),
               @TypeGpu.Expr::Bin(
                 @TypeGpu.BinOp::Mul,
-                halo_call(
-                  "sin",
-                  [
+                halo_call("sin", [
+                  @TypeGpu.Expr::Bin(
+                    @TypeGpu.BinOp::Add,
                     @TypeGpu.Expr::Bin(
-                      @TypeGpu.BinOp::Add,
-                      @TypeGpu.Expr::Bin(
-                        @TypeGpu.BinOp::Mul,
-                        halo_var("time"),
-                        halo_num("1.7"),
-                      ),
-                      halo_var("phase"),
+                      @TypeGpu.BinOp::Mul,
+                      halo_var("time"),
+                      halo_num("1.7"),
                     ),
-                  ],
-                ),
+                    halo_var("phase"),
+                  ),
+                ]),
                 halo_num("0.3"),
               ),
             ),
@@ -361,42 +368,32 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
           @TypeGpu.Stmt::Assign(
             @TypeGpu.Expr::Index(halo_var("mats"), halo_var("i")),
             "=",
-            halo_call(
-              "mat4x4<f32>",
-              [
-                halo_call(
-                  "vec4<f32>",
-                  [halo_var("sc"), halo_num("0.0"), halo_num("0.0"), halo_num("0.0")],
-                ),
-                halo_call(
-                  "vec4<f32>",
-                  [
-                    halo_num("0.0"),
-                    halo_var("sc"),
-                    halo_num("0.0"),
-                    halo_num("0.0"),
-                  ],
-                ),
-                halo_call(
-                  "vec4<f32>",
-                  [
-                    halo_num("0.0"),
-                    halo_num("0.0"),
-                    halo_var("sc"),
-                    halo_num("0.0"),
-                  ],
-                ),
-                halo_call(
-                  "vec4<f32>",
-                  [
-                    halo_var("x"),
-                    halo_var("y"),
-                    halo_var("z"),
-                    halo_num("1.32"),
-                  ],
-                ),
-              ],
-            ),
+            halo_call("mat4x4<f32>", [
+              halo_call("vec4<f32>", [
+                halo_var("sc"),
+                halo_num("0.0"),
+                halo_num("0.0"),
+                halo_num("0.0"),
+              ]),
+              halo_call("vec4<f32>", [
+                halo_num("0.0"),
+                halo_var("sc"),
+                halo_num("0.0"),
+                halo_num("0.0"),
+              ]),
+              halo_call("vec4<f32>", [
+                halo_num("0.0"),
+                halo_num("0.0"),
+                halo_var("sc"),
+                halo_num("0.0"),
+              ]),
+              halo_call("vec4<f32>", [
+                halo_var("x"),
+                halo_var("y"),
+                halo_var("z"),
+                halo_num("1.32"),
+              ]),
+            ]),
           ),
         ]),
         None,
@@ -434,7 +431,7 @@ priv struct ConfiguratorHalo {
 ///|
 #cfg(target="native")
 fn configurator_make_halo(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   scene : @three.Object3D,
 ) -> ConfiguratorHalo {
   let device = @gpu.GPUDevice::from_native(gpu.gpu_device())
@@ -457,7 +454,9 @@ fn configurator_make_halo(
       usage=@gpu.GPU_BUFFER_USAGE_STORAGE | @gpu.GPU_BUFFER_USAGE_COPY_DST,
     ),
   )
-  device.queue().write_buffer(
+  device
+  .queue()
+  .write_buffer(
     seeds_buf,
     0,
     @three.TypedArray::float32(seed_data),
@@ -594,9 +593,7 @@ fn configurator_halo_cpu_step(halo : ConfiguratorHalo, time : Double) -> Unit {
   for i in 0..<halo.seeds.length() {
     let (x, y, z, s) = configurator_halo_position(halo.seeds[i], time)
     let base = i * 16
-    let m = [
-      s, 0.0, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, 0.0, s, 0.0, x, y, z, 1.0,
-    ]
+    let m = [s, 0.0, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, 0.0, s, 0.0, x, y, z, 1.0]
     for k in 0..<16 {
       arr.set(base + k, m[k])
     }
@@ -616,7 +613,9 @@ fn configurator_halo_step(halo : ConfiguratorHalo, time : Double) -> Unit {
     return
   }
   let device = halo.device
-  device.queue().write_buffer(
+  device
+  .queue()
+  .write_buffer(
     halo.uniform_buf,
     0,
     @three.TypedArray::float32([time, 0.0, 0.0, 0.0]),
@@ -646,9 +645,7 @@ fn configurator_click_pcm() -> @audio.Pcm {
     let n = (i / 2).to_double()
     let t = n / rate.to_double()
     let env = @libm.exp(-t * 90.0)
-    Float::from_double(
-      @libm.sin(t * @libm.PI * 2.0 * 1900.0) * env * 0.7,
-    )
+    Float::from_double(@libm.sin(t * @libm.PI * 2.0 * 1900.0) * env * 0.7)
   })
   { samples, rate, channels: 2, }
 }
@@ -659,6 +656,7 @@ fn configurator_click_pcm() -> @audio.Pcm {
 priv struct ConfiguratorParts {
   renderer : @nodes.Renderer
   pipeline : Ref[@nodes.RenderPipeline?]
+  env_target : @three.RenderTarget
   camera : @three.Object3D
   halo : ConfiguratorHalo
   state : ConfiguratorState
@@ -671,7 +669,7 @@ priv struct ConfiguratorParts {
 ///|
 #cfg(target="native")
 fn configurator_setup(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   context : @wgpu.GpuCanvasContext?,
   width : Double,
   height : Double,
@@ -808,7 +806,7 @@ fn configurator_setup(
         materials[obj.name.to_lower()] = m
         materials[obj.name] = m
       }
-      Some(@three.MaterialSlot::Multiple(ms)) => {
+      Some(@three.MaterialSlot::Multiple(ms)) =>
         for m in ms {
           if !m.name.is_empty() {
             materials[m.name] = m
@@ -816,7 +814,6 @@ fn configurator_setup(
           materials[obj.name.to_lower()] = m
           materials[obj.name] = m
         }
-      }
       None => ()
     }
   })
@@ -836,7 +833,9 @@ fn configurator_setup(
     }
   })
   let material_keys = materials.keys().collect().join(",")
-  println("configurator: lamp materials indexed by name/machine: " + material_keys)
+  println(
+    "configurator: lamp materials indexed by name/machine: " + material_keys,
+  )
   // Resolved only to validate the GLB carries both slots (the
   // live materials are fresh instances built per switch).
   let _metal_mat = match materials.get("metal") {
@@ -859,7 +858,11 @@ fn configurator_setup(
   let _bulb_mat = match materials.get("bulb") {
     Some(m) => m
     None =>
-      abort("configurator: lamp GLB has no 'bulb' material (keys: " + material_keys + ")")
+      abort(
+        "configurator: lamp GLB has no 'bulb' material (keys: " +
+        material_keys +
+        ")",
+      )
   }
 
   // Lights: shadow-casting key, temperature rim, bulb glow, fill.
@@ -904,9 +907,7 @@ fn configurator_setup(
   }
   let click = fn() {
     match (audio, click_sound) {
-      (Some(driver), Some(sound)) => {
-        ignore(driver.play(sound, 0.5, 1.0, 0.0))
-      }
+      (Some(driver), Some(sound)) => ignore(driver.play(sound, 0.5, 1.0, 0.0))
       _ => ()
     }
   }
@@ -1001,9 +1002,10 @@ fn configurator_setup(
     mat
   }
   let apply_temp = fn(index : Int32) {
-    state.temp.val = ((index % 3) + 3) % 3
-    let (rim_rgb, emissive_rgb, emissive_intensity) =
-      configurator_temp_params(state.temp.val)
+    state.temp.val = (index % 3 + 3) % 3
+    let (rim_rgb, emissive_rgb, emissive_intensity) = configurator_temp_params(
+      state.temp.val,
+    )
     let (rr, rg, rb) = rim_rgb
     ignore(rim.as_light().color.set(rr, rg, rb))
     let (lr, lg, lb) = emissive_rgb
@@ -1017,15 +1019,19 @@ fn configurator_setup(
   }
   let first_apply : Ref[Bool] = { val: true, }
   let apply_finish = fn(index : Int32) {
-    state.finish.val = ((index % 4) + 4) % 4
-    let (shade_rgb, shade_rough, shade_metal, clearcoat, cc_rough, metal_rgb, metal_rough, metal_metal) =
-      configurator_finish_params(state.finish.val)
-    let fresh_shade = make_shade(
+    state.finish.val = (index % 4 + 4) % 4
+    let (
       shade_rgb,
       shade_rough,
       shade_metal,
       clearcoat,
       cc_rough,
+      metal_rgb,
+      metal_rough,
+      metal_metal,
+    ) = configurator_finish_params(state.finish.val)
+    let fresh_shade = make_shade(
+      shade_rgb, shade_rough, shade_metal, clearcoat, cc_rough,
     )
     let fresh_metal = make_metal(metal_rgb, metal_rough, metal_metal)
     match shade_obj.val {
@@ -1036,8 +1042,10 @@ fn configurator_setup(
       write_back(o, fresh_metal)
     }
     println(
-      "configurator apply_finish idx=" + state.finish.val.to_string() +
-      " name=" + configurator_finish_names[state.finish.val],
+      "configurator apply_finish idx=" +
+      state.finish.val.to_string() +
+      " name=" +
+      configurator_finish_names[state.finish.val],
     )
     // The rim follows the temperature selection (re-applied here so
     // a finish switch never leaves a stale rim colour behind).
@@ -1059,6 +1067,7 @@ fn configurator_setup(
   {
     renderer,
     pipeline: pipeline_ref,
+    env_target,
     camera,
     halo,
     state,
@@ -1172,7 +1181,7 @@ fn configurator_render(parts : ConfiguratorParts) -> Unit {
 /// `cmd/Macos --demo configurator` path, mirroring `build_three_demo`).
 #cfg(target="native")
 pub fn build_configurator_demo(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   audio? : &@game.AudioDriver,
 ) -> @director.Director[Unit] {
   let parts = configurator_setup(gpu, None, 960.0, 640.0, 1.0, None, audio?)
@@ -1236,13 +1245,19 @@ pub fn build_configurator_demo(
 /// for the clickable overlay status.
 #cfg(target="native")
 pub fn build_configurator_direct(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   width : Double,
   height : Double,
   scale : Double,
   orbit? : @orbit.OrbitControls,
   audio? : &@game.AudioDriver,
-) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, ConfiguratorState, () -> Unit) {
+) -> (
+  @director.Director[Unit],
+  (Double, Double, Double) -> Unit,
+  ConfiguratorState,
+  () -> Unit,
+  () -> Unit,
+) {
   let parts = configurator_setup(
     gpu,
     Some(gpu.canvas_context()),
@@ -1264,6 +1279,7 @@ pub fn build_configurator_direct(
   configurator_anim_step(parts, 0.0, 0.0)
   configurator_render(parts)
   gpu.present_frame()
+  let disposed : Ref[Bool] = { val: false, }
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(@math.Size(width, height)),
   )
@@ -1276,23 +1292,38 @@ pub fn build_configurator_direct(
     None => ()
   }
   let cycle_finish = fn() {
-    (parts.apply_finish)(parts.state.finish.val + 1)
+    if !disposed.val {
+      (parts.apply_finish)(parts.state.finish.val + 1)
+    }
   }
   let _script = d.script(() => {
     let mut time = 0.0
     while true {
       let dt = d.delta()
-      time = time + dt
-      configurator_anim_step(parts, time, dt)
-      configurator_render(parts)
+      if !disposed.val {
+        time = time + dt
+        configurator_anim_step(parts, time, dt)
+        configurator_render(parts)
+      }
       d.next_frame()
     }
   })
   ignore(_script)
   let on_resize = fn(nw : Double, nh : Double, nscale : Double) {
+    if disposed.val {
+      return
+    }
     parts.renderer.set_pixel_ratio(nscale)
     parts.renderer.set_size(nw, nh, update_style=false)
     parts.camera.as_perspective_camera().aspect = nw / nh
   }
-  (d, on_resize, parts.state, cycle_finish)
+  let on_dispose = fn() {
+    if disposed.val {
+      return
+    }
+    disposed.val = true
+    parts.env_target.dispose()
+    parts.renderer.dispose()
+  }
+  (d, on_resize, parts.state, cycle_finish, on_dispose)
 }

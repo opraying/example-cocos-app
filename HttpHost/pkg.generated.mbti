@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/HttpHost"
+package "opraying/example-cocos-app/HttpHost"
 
 // Values
 pub fn fetch_url_bytes_sync(String, timeout_s? : Double) -> Bytes?

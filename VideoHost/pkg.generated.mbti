@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/example-cocos-app/VideoHost"
+
+import {
+  "opraying/caps/Video",
+  "opraying/three/core",
+}
+
+// Values
+pub fn install_macos_video_provider() -> Unit
+
+pub fn install_video_provider(&@Video.VideoDriver) -> Unit
+
+pub fn macos_video_driver() -> &@Video.VideoDriver
+
+pub fn open_video(&@Video.VideoDriver, @Video.VideoSource) -> @core.JsValue
+
+pub fn open_video_bytes(Bytes) -> @core.JsValue
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

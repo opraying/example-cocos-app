@@ -18,6 +18,7 @@ import {
   "opraying/webaudio/WebAudio",
   "opraying/webaudio/WebAudioBrowser",
   "opraying/ui-host/HostWebGPUDom",
+  "opraying/js/Dom",
   "opraying/js/JsRuntime",
   "opraying/js/WebGPU" @jsgpu,
 }

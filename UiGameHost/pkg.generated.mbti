@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/UiGameHost"
+package "opraying/example-cocos-app/UiGameHost"
 
 // Values
 pub fn run(title? : String, seconds? : Double, start_page? : String) -> Unit

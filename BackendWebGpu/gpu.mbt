@@ -185,6 +185,7 @@ pub fn CocosGpu::destroy_texture(
 }
 
 ///|
+
 ///|
 /// The shared @gpu device (for co-resident renderers like three.mbt).
 pub fn CocosGpu::gpu_device(self : CocosGpu) -> @gpu.GpuDevice {
@@ -207,12 +208,7 @@ pub fn CocosGpu::present_frame(self : CocosGpu) -> Unit {
   if cur_w == 0U || cur_h == 0U {
     return
   }
-  try {
-    self.runtime.end_frame()
-  } catch {
-    @gpu.GpuError(msg) => println("CocosGpu present skipped: \{msg}")
-    _ => println("CocosGpu present skipped: unknown error")
-  }
+  self.runtime.end_frame()
 }
 
 ///|

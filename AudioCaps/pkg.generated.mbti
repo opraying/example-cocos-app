@@ -4,9 +4,9 @@ package "opraying/example-cocos-app/AudioCaps"
 import {
   "opraying/caps-native/CapsAudio",
   "opraying/caps/Audio",
-  "opraying/example-cocos-app/Game",
   "opraying/cocos2d/arena",
   "opraying/cocos2d/audio",
+  "opraying/example-cocos-app/Game",
 }
 
 // Values

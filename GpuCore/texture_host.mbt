@@ -46,3 +46,23 @@ pub(open) trait TextureHost {
   /// Rewrite a uniform buffer's contents (per-dispatch compute params).
   fn update_uniform_buffer(Self, @gpu.GpuBuffer, BytesView) -> Unit
 }
+
+///|
+/// Backend-neutral GPU surface contract for embedded & standalone game hosts.
+pub(open) trait GameGpu: TextureHost {
+  fn viewport(Self) -> @math.Size
+  fn sync_size(Self, Double, Double, Double) -> Unit
+  fn submit(Self, @render.RenderPlan) -> Unit
+  fn present_frame(Self) -> Unit
+  fn gpu_device(Self) -> @gpu.GpuDevice
+  fn canvas_context(Self) -> @gpu.GpuCanvasContext
+  fn register_external_texture(Self, @gpu.GpuTexture, Int32, Int32) -> @arena.Handle[
+    @render.Texture,
+  ]
+  fn release(Self) -> Unit = _
+}
+
+///|
+impl GameGpu with fn release(_self) {
+  ()
+}

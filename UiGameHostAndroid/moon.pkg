@@ -1,0 +1,12 @@
+import {
+  "opraying/example-cocos-app/UiCore" @uicore,
+  "opraying/example-cocos-app/GpuCore" @core,
+  "opraying/example-cocos-app/BackendWgpuNative" @wgpu_native,
+  "opraying/example-cocos-app/GameNative" @gamenative,
+  "opraying/jni/AndroidApp",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-host/HostAndroid",
+  "opraying/ui-host/HostWebGPU",
+}
+
+supported_targets = "native"

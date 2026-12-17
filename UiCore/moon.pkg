@@ -2,20 +2,14 @@ import {
   "opraying/cocos2d/math",
   "opraying/cocos2d/input",
   "opraying/caps/Gamepad" @caps_gamepad,
-  "opraying/cocos2d/director" @director,
-  "opraying/example-cocos-app/BackendWebGpu" @backend,
+  "opraying/cocos2d/director",
   "opraying/example-cocos-app/Game" @game,
-  "opraying/example-cocos-app/GameNative" @gamenative,
-  "opraying/example-cocos-app/AudioWebAudio" @aaudio,
   "opraying/example-cocos-app/GpuCore" @core,
   "opraying/example-cocos-app/OrbitControls" @orbit,
-  "opraying/ui-runtime/UiHost" @UiHost,
+  "opraying/ui-runtime/UiHost",
   "opraying/ui-core/UiHostCore",
-  "opraying/objc2/Foundation",
-  "opraying/objc2/QuartzCore",
-  "opraying/objc2/Objc2Runtime",
-  "moonbitlang/core/env",
-  "moonbitlang/core/encoding/utf8",
+  "opraying/ui-core/UiGpu",
+  "moonbitlang/core/math" @cmath,
 }
 
-supported_targets = "native"
+supported_targets = "native+js"

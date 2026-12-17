@@ -47,7 +47,9 @@ extern "js" fn bw_window_size(cb : (Double, Double, Double) -> Unit) -> Unit =
 
 ///|
 pub struct GpuBrowser {
-  priv ctx : @gpu.GpuContext
+  priv ctx : @gpu.GpuContext?
+  priv surface_handle : @HostWebGPUDom.DomEngineSurfaceHandle?
+  priv dom_el : @Dom.Element?
   priv core : @core.GpuCore
   priv canvas : @gpu.GpuCanvasContext
   priv canvas_el : @JsRuntime.Any
@@ -110,12 +112,47 @@ pub fn GpuBrowser::new(
   }
   let core = @core.GpuCore::new_core(device, format, px_w, px_h)
   {
-    ctx,
+    ctx: Some(ctx),
+    surface_handle: None,
+    dom_el: None,
     core,
     canvas,
     canvas_el,
     viewport_pts: @math.Size(width_pts, height_pts),
   }
+}
+
+///|
+/// Wrap a shared-device `@HostWebGPUDom.DomEngineSurfaceHandle` as a `GpuBrowser`.
+pub fn GpuBrowser::from_surface_handle(
+  handle : @HostWebGPUDom.DomEngineSurfaceHandle,
+  width_pts : Double,
+  height_pts : Double,
+  scale~ : Double = 1.0,
+) -> GpuBrowser {
+  ignore(scale)
+  let (px_w, px_h) = handle.pixel_size()
+  let el = handle.canvas_element()
+  let core = @core.GpuCore::new_core(
+    handle.device(),
+    handle.format(),
+    px_w,
+    px_h,
+  )
+  {
+    ctx: None,
+    surface_handle: Some(handle),
+    dom_el: Some(el),
+    core,
+    canvas: handle.canvas_context(),
+    canvas_el: el.as_any(),
+    viewport_pts: @math.Size(width_pts, height_pts),
+  }
+}
+
+///|
+pub fn GpuBrowser::canvas_element(self : GpuBrowser) -> @Dom.Element? {
+  self.dom_el
 }
 
 ///|
@@ -132,32 +169,29 @@ pub fn GpuBrowser::sync_size(
   scale : Double,
 ) -> Unit {
   let safe_scale = if scale > 0.0 { scale } else { 1.0 }
-  let px_w = (width_pts * safe_scale + 0.5)
-    .to_int()
-    .max(1)
-    .reinterpret_as_uint()
-  let px_h = (height_pts * safe_scale + 0.5)
-    .to_int()
-    .max(1)
-    .reinterpret_as_uint()
+  let px_w_i = (width_pts * safe_scale + 0.5).to_int().max(1)
+  let px_h_i = (height_pts * safe_scale + 0.5).to_int().max(1)
+  let px_w = px_w_i.reinterpret_as_uint()
+  let px_h = px_h_i.reinterpret_as_uint()
   self.viewport_pts = @math.Size(width_pts, height_pts)
   let (cur_w, cur_h) = self.core.pixel_size()
   let resized = px_w != cur_w || px_h != cur_h
   self.core.sync_depth_size(px_w, px_h)
   if resized {
-    bw_canvas_resize(
-      self.canvas_el,
-      px_w.reinterpret_as_int(),
-      px_h.reinterpret_as_int(),
-    )
-    self.canvas.configure(
-      width=px_w,
-      height=px_h,
-      format=self.core.gpu_device().preferred_surface_format(1),
-      usage=@gpu.TEXTURE_USAGE_RENDER_ATTACHMENT,
-    ) catch {
-      @gpu.GpuError(msg) =>
-        println("GpuBrowser canvas configure failed: \{msg}")
+    match self.surface_handle {
+      Some(h) => ignore(h.resize(px_w_i, px_h_i))
+      None => {
+        bw_canvas_resize(self.canvas_el, px_w_i, px_h_i)
+        self.canvas.configure(
+          width=px_w,
+          height=px_h,
+          format=self.core.gpu_device().preferred_surface_format(1),
+          usage=@gpu.TEXTURE_USAGE_RENDER_ATTACHMENT,
+        ) catch {
+          @gpu.GpuError(msg) =>
+            println("GpuBrowser canvas configure failed: \{msg}")
+        }
+      }
     }
   }
 }
@@ -220,13 +254,57 @@ pub fn GpuBrowser::system_font(
 }
 
 ///|
+pub fn GpuBrowser::present_frame(self : GpuBrowser) -> Unit {
+  match self.surface_handle {
+    Some(h) => ignore(h.present())
+    None =>
+      match self.ctx {
+        Some(c) => c.present_frame()
+        None => ()
+      }
+  }
+}
+
+///|
+pub fn GpuBrowser::gpu_device(self : GpuBrowser) -> @gpu.GpuDevice {
+  self.core.gpu_device()
+}
+
+///|
+pub fn GpuBrowser::canvas_context(self : GpuBrowser) -> @gpu.GpuCanvasContext {
+  self.canvas
+}
+
+///|
+pub fn GpuBrowser::register_external_texture(
+  self : GpuBrowser,
+  tex : @gpu.GpuTexture,
+  width : Int32,
+  height : Int32,
+) -> @arena.Handle[@render.Texture] {
+  self.core.register_external_texture(tex, width, height)
+}
+
+///|
+pub fn GpuBrowser::release(self : GpuBrowser) -> Unit {
+  match self.surface_handle {
+    Some(h) => h.release()
+    None => ()
+  }
+}
+
+///|
 /// Submit a frame. Dynamic texture updates (video frames) are applied
 /// by `GpuCore::submit_to` before the plan draws, same as native.
 pub fn GpuBrowser::submit(self : GpuBrowser, plan : @render.RenderPlan) -> Unit {
+  let (cur_w, cur_h) = self.core.pixel_size()
+  if cur_w == 0U || cur_h == 0U {
+    return
+  }
   try {
     let view = self.canvas.get_current_texture_view()
     self.core.submit_to(view, plan)
-    self.ctx.present_frame()
+    self.present_frame()
   } catch {
     @gpu.GpuError(msg) => println("GpuBrowser frame skipped: \{msg}")
   }
@@ -358,4 +436,54 @@ pub impl @core.TextureHost for GpuBrowser with fn update_uniform_buffer(
   data,
 ) {
   self.core.update_uniform_buffer(buf, data)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn viewport(self) {
+  GpuBrowser::viewport(self)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn sync_size(
+  self,
+  width_pts,
+  height_pts,
+  scale,
+) {
+  GpuBrowser::sync_size(self, width_pts, height_pts, scale)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn submit(self, plan) {
+  GpuBrowser::submit(self, plan)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn present_frame(self) {
+  GpuBrowser::present_frame(self)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn gpu_device(self) {
+  GpuBrowser::gpu_device(self)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn canvas_context(self) {
+  GpuBrowser::canvas_context(self)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn register_external_texture(
+  self,
+  tex,
+  width,
+  height,
+) {
+  GpuBrowser::register_external_texture(self, tex, width, height)
+}
+
+///|
+pub impl @core.GameGpu for GpuBrowser with fn release(self) {
+  GpuBrowser::release(self)
 }

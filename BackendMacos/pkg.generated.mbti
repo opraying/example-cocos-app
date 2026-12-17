@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/example-cocos-app/BackendMacos"
+
+import {
+  "opraying/caps/Gamepad",
+  "opraying/cocos2d/director",
+  "opraying/cocos2d/math",
+  "opraying/example-cocos-app/BackendWebGpu",
+  "opraying/objc2/AppKit",
+  "opraying/objc2/Foundation",
+  "opraying/objc2/Objc2Runtime",
+}
+
+// Values
+pub fn install_menu(@AppKit.NSApplication, String) -> @AppKit.NSMenu
+
+pub fn[E] run_game(@BackendWebGpu.CocosGpu, @director.Director[E], design~ : @math.Size, clear? : @math.Color, title? : String, seconds? : Double, gamepad? : &@Gamepad.GamepadDriver) -> Unit
+
+pub fn schedule_tick(@Objc2Runtime.Object) -> @Foundation.NSTimer
+
+pub fn stop_app() -> Unit
+
+pub fn wake_app() -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

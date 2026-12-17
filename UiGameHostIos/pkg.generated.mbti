@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/UiGameHostIos"
+package "opraying/example-cocos-app/UiGameHostIos"
 
 import {
-  "opraying/cocos-app/UiCore",
+  "opraying/example-cocos-app/UiCore",
   "opraying/objc2/UIKit",
 }
 

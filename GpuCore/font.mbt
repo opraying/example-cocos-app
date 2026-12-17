@@ -59,21 +59,25 @@ fn render_atlas(
   let mut row_h = 0
   let mut page_w = 0
   for ch in chars {
-    let shaped = rasterizer.shape_text(ch.to_string() + " ", size, weight)
-    let (advance, mask) = match shaped {
-      [first, second, ..] => {
-        let adv = second.x - first.x
-        (
-          adv * res,
-          rasterizer.rasterize_glyph(first.id, size, weight, res, 0.0),
-        )
-      }
-      [first] =>
-        (
-          size * res * 0.5,
-          rasterizer.rasterize_glyph(first.id, size, weight, res, 0.0),
-        )
-      [] => (size * res * 0.5, None)
+    let s = ch.to_string()
+    // Shaping "ch " yields the glyph plus the space's pen position on
+    // per-glyph backends (CoreText, DirectWrite). Run backends (Canvas 2D,
+    // Pango, Android) return the whole string as one glyph, so their
+    // advance comes from `measure_text`; without either, half an em.
+    let shaped = rasterizer.shape_text(s + " ", size, weight)
+    let advance_dip = match rasterizer.measure_text(s, size, weight) {
+      Some(adv) => adv
+      None =>
+        match shaped {
+          [first, second, ..] => second.x - first.x
+          _ => size * 0.5
+        }
+    }
+    let advance = advance_dip * res
+    let mask = match shaped {
+      [first, ..] =>
+        rasterizer.rasterize_glyph(first.id, size, weight, res, 0.0)
+      [] => None
     }
     let (w, h, left, top, coverage) = match mask {
       Some(m) => {
@@ -126,12 +130,15 @@ fn render_atlas(
 }
 
 ///|
-/// Printable-ASCII charset (32–126), mirroring upstream `@app.ascii`.
+/// Printable-ASCII charset (32–126), mirroring upstream `@app.ascii`,
+/// plus the common typographic separators UI copy uses (`·` `•` `–` `—`
+/// `…` `×` `°`): a label glyph missing from the atlas renders as `?`.
 pub let ascii_chars : String = {
   let b = StringBuilder()
   for c in 32..<127 {
     b.write_char(c.unsafe_to_char())
   }
+  b.write_string("\u{B7}\u{2022}\u{2013}\u{2014}\u{2026}\u{D7}\u{B0}")
   b.to_string()
 }
 

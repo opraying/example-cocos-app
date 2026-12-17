@@ -1,7 +1,5 @@
 import {
-  "opraying/example-cocos-app/Game" @game,
-  "opraying/example-cocos-app/BackendWebGPUWeb" @browser_backend,
-  "opraying/webgpu/WebGPUBrowser" @browser,
+  "opraying/example-cocos-app/UiGameHostWeb" @uihost_web,
 }
 
 supported_targets = "js"

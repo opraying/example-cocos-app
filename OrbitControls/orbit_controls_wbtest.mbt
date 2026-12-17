@@ -5,13 +5,15 @@
 /// Expected values are computed from the documented spherical
 /// convention (`position = target + r·(sinφ·sinθ, cosφ, sinφ·cosθ)`)
 /// with hardcoded azimuth/polar/radius expectations.
-
+#cfg(target="native")
 fn assert_close(actual : Double, expected : Double, eps : Double) -> Unit raise {
   if (actual - expected).abs() > eps {
     fail("expected \{expected} ±\{eps}, got \{actual}")
   }
 }
 
+///|
+#cfg(target="native")
 fn assert_pos_close(
   actual : (Double, Double, Double),
   expected : (Double, Double, Double),
@@ -152,18 +154,23 @@ test "orbit: release fling decays and converges under update" {
 }
 
 ///|
+#cfg(target="native")
 struct OrbitTestCamera {
   pos : Ref[(Double, Double, Double)]
 }
 
 ///|
-impl OrbitCamera for OrbitTestCamera with fn orbit_position(
-  self,
-) -> (Double, Double, Double) {
+#cfg(target="native")
+impl OrbitCamera for OrbitTestCamera with fn orbit_position(self) -> (
+  Double,
+  Double,
+  Double,
+) {
   self.pos.val
 }
 
 ///|
+#cfg(target="native")
 impl OrbitCamera for OrbitTestCamera with fn set_orbit_position(
   self,
   pos : (Double, Double, Double),
@@ -241,9 +248,17 @@ test "orbit: apply_to writes position() into an OrbitCamera" {
     (0.0, 0.0, 0.0),
   )
   controls.apply_to(camera)
-  assert_pos_close(OrbitCamera::orbit_position(camera), (0.0, 3.0, 4.0), 0.000000001)
+  assert_pos_close(
+    OrbitCamera::orbit_position(camera),
+    (0.0, 3.0, 4.0),
+    0.000000001,
+  )
   // set_target shifts the desired position by the same offset.
   controls.set_target((10.0, 0.0, 0.0))
   controls.apply_to(camera)
-  assert_pos_close(OrbitCamera::orbit_position(camera), (10.0, 3.0, 4.0), 0.000000001)
+  assert_pos_close(
+    OrbitCamera::orbit_position(camera),
+    (10.0, 3.0, 4.0),
+    0.000000001,
+  )
 }

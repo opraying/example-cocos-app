@@ -14,3 +14,44 @@ pub(open) trait AudioDriver {
   /// Pump audio rendering; call at frame rate.
   fn pump(Self) -> Unit
 }
+
+///|
+/// Portable silent `AudioDriver` used when a shell omits audio or WebAudio is
+/// unavailable (e.g. headless CI).
+pub struct NullAudioDriver {
+  priv sounds : @arena.Arena[@audio.SoundInfo]
+}
+
+///|
+pub fn NullAudioDriver::new() -> NullAudioDriver {
+  { sounds: @arena.Arena::new(), }
+}
+
+///|
+pub impl AudioDriver for NullAudioDriver with fn create_pcm(self, pcm) {
+  self.sounds.insert(pcm.info())
+}
+
+///|
+pub impl AudioDriver for NullAudioDriver with fn play(
+  _self,
+  _sound,
+  _volume,
+  _pitch,
+  _pan,
+) {
+  @arena.Handle::from_raw(-1)
+}
+
+///|
+pub impl AudioDriver for NullAudioDriver with fn set_master_volume(
+  _self,
+  _volume,
+) {
+  ()
+}
+
+///|
+pub impl AudioDriver for NullAudioDriver with fn pump(_self) {
+  ()
+}

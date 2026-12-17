@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/OrbitControls"
+package "opraying/example-cocos-app/OrbitControls"
 
 import {
   "opraying/ui-core/UiHostCore",
@@ -29,7 +29,7 @@ pub fn OrbitControls::radius(Self) -> Double
 pub fn OrbitControls::reset_to_initial(Self) -> Unit
 pub fn OrbitControls::set_auto_rotate_speed(Self, Double) -> Unit
 pub fn OrbitControls::set_target(Self, (Double, Double, Double)) -> Unit
-pub fn OrbitControls::spherical_from_position((Double, Double, Double), (Double, Double, Double), auto_rotate_speed? : Double) -> Self
+pub fn OrbitControls::spherical_from_position((Double, Double, Double), (Double, Double, Double), min_polar? : Double, max_polar? : Double, auto_rotate_speed? : Double) -> Self
 pub fn OrbitControls::target(Self) -> (Double, Double, Double)
 pub fn OrbitControls::update(Self, Double) -> (Double, Double, Double)
 

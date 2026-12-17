@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/example-cocos-app/ImageHost"
+
+// Values
+pub fn decode_image_bytes(Array[Double]) -> (Int32, Int32, Array[Double])?
+
+pub fn install_imageio_decoder() -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

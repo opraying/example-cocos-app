@@ -1,11 +1,13 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "opraying/cocos-app/GpuCore"
+package "opraying/example-cocos-app/GpuCore"
 
 import {
   "opraying/cocos2d/arena",
   "opraying/cocos2d/director",
   "opraying/cocos2d/math",
   "opraying/cocos2d/render",
+  "opraying/cocos2d/text",
+  "opraying/ui-core/UiCanvas",
   "opraying/webgpu/WebGPU",
 }
 
@@ -20,23 +22,84 @@ pub fn depth_stencil_state(@WebGPU.TextureFormat, Int32, Int32) -> @WebGPU.Depth
 
 pub fn filter_index(@render.Filter) -> Int32
 
-pub fn frame_with(@math.Size, @director.Director[Unit], design~ : @math.Size, clear? : @math.Color, dt~ : Double, submit~ : (@render.RenderPlan) -> Unit) -> Unit
+pub fn[E] frame_with(@math.Size, @director.Director[E], design~ : @math.Size, clear? : @math.Color, dt~ : Double, submit~ : (@render.RenderPlan) -> Unit) -> Unit
 
-pub fn prepare_with(@math.Size, @director.Director[Unit], design~ : @math.Size) -> Unit
+pub fn make_font_face(&@UiCanvas.CanvasTextRasterizer, (Int32, Int32, Bytes) -> @arena.Handle[@render.Texture], family? : String, size? : Double, weight? : String, resolution? : Double, chars? : String) -> @text.FontFace
+
+pub fn pack_f32s(Array[Double]) -> BytesView
+
+pub fn pack_scalar_words(Array[ScalarWord]) -> BytesView
+
+pub fn pack_u32s(Array[UInt32]) -> BytesView
+
+pub fn[E] prepare_with(@math.Size, @director.Director[E], design~ : @math.Size) -> Unit
 
 pub fn wgsl_shader() -> String
+
+pub fn wgsl_sprite_fragment() -> String
+
+pub fn wgsl_vertex_entry() -> String
 
 // Errors
 
 // Types and methods
+pub(all) enum ComputeBinding {
+  Storage(@WebGPU.GpuBuffer)
+  Uniform(@WebGPU.GpuBuffer)
+  StorageTexture(@WebGPU.GpuTextureView)
+}
+
 pub struct GpuCore {
   // private fields
 }
+pub fn GpuCore::create_storage_texture(Self, Int32, Int32) -> (@arena.Handle[@render.Texture], @WebGPU.GpuTextureView)
 pub fn GpuCore::create_texture(Self, Int32, Int32, Bytes) -> @arena.Handle[@render.Texture]
 pub fn GpuCore::destroy_texture(Self, @arena.Handle[@render.Texture]) -> Unit
+pub fn GpuCore::dispatch_compute(Self, String, String, UInt32, groups_y? : UInt32, groups_z? : UInt32, Array[ComputeBinding]) -> Unit
+pub fn GpuCore::gpu_device(Self) -> @WebGPU.GpuDevice
+pub fn GpuCore::new_core(@WebGPU.GpuDevice, @WebGPU.TextureFormat, UInt32, UInt32) -> Self
+pub fn GpuCore::pixel_size(Self) -> (UInt32, UInt32)
 pub fn GpuCore::placeholder_texture(Self) -> @arena.Handle[@render.Texture]
+pub fn GpuCore::register_external_texture(Self, @WebGPU.GpuTexture, Int32, Int32) -> @arena.Handle[@render.Texture]
+pub fn GpuCore::register_shader(Self, String, String, uniform_size? : Int32, vertex_entry? : String, fragment_entry? : String) -> @arena.Handle[@render.ShaderDef]
+pub fn GpuCore::set_shader_uniforms(Self, @arena.Handle[@render.ShaderDef], BytesView) -> Unit
+pub fn GpuCore::storage_buffer(Self, Int32, BytesView) -> @WebGPU.GpuBuffer
+pub fn GpuCore::submit_to(Self, @WebGPU.GpuTextureView, @render.RenderPlan) -> Unit
+pub fn GpuCore::sync_depth_size(Self, UInt32, UInt32) -> Unit
 pub fn GpuCore::texture(Self, @arena.Handle[@render.Texture]) -> @render.Texture?
+pub fn GpuCore::uniform_buffer(Self, Int32, BytesView) -> @WebGPU.GpuBuffer
+pub fn GpuCore::update_uniform_buffer(Self, @WebGPU.GpuBuffer, BytesView) -> Unit
+pub fn GpuCore::upload_texture(Self, @arena.Handle[@render.Texture], Int32, Int32, Bytes) -> Unit
+
+pub(all) enum ScalarWord {
+  I(Int32)
+  U(UInt32)
+  F(Double)
+}
 
 // Type aliases
 
 // Traits
+pub(open) trait GameGpu : TextureHost {
+  fn viewport(Self) -> @math.Size
+  fn sync_size(Self, Double, Double, Double) -> Unit
+  fn submit(Self, @render.RenderPlan) -> Unit
+  fn present_frame(Self) -> Unit
+  fn gpu_device(Self) -> @WebGPU.GpuDevice
+  fn canvas_context(Self) -> @WebGPU.GpuCanvasContext
+  fn register_external_texture(Self, @WebGPU.GpuTexture, Int32, Int32) -> @arena.Handle[@render.Texture]
+  fn release(Self) -> Unit = _
+}
+
+pub(open) trait TextureHost {
+  fn create_texture(Self, Int32, Int32, Bytes) -> @arena.Handle[@render.Texture]
+  fn upload_texture(Self, @arena.Handle[@render.Texture], Int32, Int32, Bytes) -> Unit
+  fn font_face(Self, String, Double, String, Double, String) -> @text.FontFace
+  fn register_shader(Self, String, String, Int32, String, String) -> @arena.Handle[@render.ShaderDef]
+  fn set_shader_uniforms(Self, @arena.Handle[@render.ShaderDef], BytesView) -> Unit
+  fn storage_buffer(Self, Int32, BytesView) -> @WebGPU.GpuBuffer
+  fn uniform_buffer(Self, Int32, BytesView) -> @WebGPU.GpuBuffer
+  fn create_storage_texture(Self, Int32, Int32) -> (@arena.Handle[@render.Texture], @WebGPU.GpuTextureView)
+  fn dispatch_compute(Self, String, String, UInt32, UInt32, UInt32, Array[ComputeBinding]) -> Unit
+  fn update_uniform_buffer(Self, @WebGPU.GpuBuffer, BytesView) -> Unit
+}

@@ -13,6 +13,7 @@
   "entry": {
     "model": "native",
     "macos": "cmd/Macos",
+    "android": "cmd/Android",
     "web": "cmd/Web"
   },
   "capabilities": {
@@ -27,6 +28,16 @@
       "hardened_runtime": false,
       "notarize": false
     }
+  },
+  "android": {
+    "application_id": "com.opraying.cocosapp",
+    "min_sdk": 33,
+    "target_sdk": 35,
+    "abis": ["arm64-v8a"],
+    "formats": ["apk"],
+    // moon drops prebuild link_configs for foreign_library entries, so the
+    // wgpu-native static kit is linked into the JNI .so explicitly.
+    "jni_stubs": ["../../mbt-platforms/deps/wgpu-native/android-aarch64/lib/libwgpu_native.a"]
   },
   "web": {
     "formats": ["web"],

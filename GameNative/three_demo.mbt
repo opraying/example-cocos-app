@@ -62,15 +62,35 @@ fn three_water_normals() -> @three.Texture {
 }
 
 ///|
+/// Advance three.mbt's per-frame state once per host frame, mirroring the
+/// browser `Animation` rAF `update()`. Native has no requestAnimationFrame
+/// (the native `request_animation_frame` drops its callback), so without
+/// this `NodeFrame.frame_id` stays at 1 after the first render: every
+/// once-per-frame node (the `pass()` scene pass, its WaterMesh reflector,
+/// bloom, `time`) runs only on the first frame and the pipeline keeps
+/// showing that frame (no reflection, frozen knot/water). Not folded into
+/// `render()`: reflector/PMREM renders call it several times per frame.
+fn three_tick_frame(parts : ThreeDemoParts) -> Unit {
+  let renderer = parts.renderer
+  if renderer.info.auto_reset {
+    renderer.info.reset()
+  }
+  let frame = renderer._nodes().node_frame
+  frame.update()
+  renderer.info.frame = frame.frame_id
+}
+
+///|
 /// Shared ocean scene setup for both finish modes. `context` present
 /// (direct present): the renderer draws straight into the surface
 /// canvas. Absent (RT blit): the pipeline renders into a fixed render
 /// target that the host samples as an external texture.
-struct ThreeDemoParts {
+priv struct ThreeDemoParts {
   renderer : @nodes.Renderer
   pipeline : @nodes.RenderPipeline
   camera : @three.Object3D
   knot : @three.Object3D
+  env_target : Ref[@three.RenderTarget?]
   elevation : Ref[Double]
   update_sun : () -> Unit
   /// Pointer-drag orbit offsets (host input via Director, see
@@ -87,7 +107,7 @@ struct ThreeDemoParts {
 ///|
 #cfg(target="native")
 fn three_demo_setup(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   context : @wgpu.GpuCanvasContext?,
   width : Double,
   height : Double,
@@ -241,6 +261,7 @@ fn three_demo_setup(
     pipeline,
     camera,
     knot,
+    env_target,
     elevation,
     update_sun,
     yaw_off: { val: 0.0, },
@@ -326,7 +347,9 @@ fn three_anim_step(
     None => {
       let yaw = 0.49 + time * 0.02 + parts.yaw_off.val
       let radius = 62.0 * parts.radius_scale.val
-      let height = (20.0 + @libm.sin(time * 0.05) * 5.0 + parts.pitch_off.val * 18.0)
+      let height = (20.0 +
+        @libm.sin(time * 0.05) * 5.0 +
+        parts.pitch_off.val * 18.0)
         .min(95.0)
         .max(7.0)
       ignore(
@@ -345,9 +368,7 @@ fn three_anim_step(
 /// RT-blit finish: render into a fixed render target and sample it as
 /// a fullscreen sprite through the cocos host (standalone window path).
 #cfg(target="native")
-pub fn build_three_demo(
-  gpu : @gpu_backend.CocosGpu,
-) -> @director.Director[Unit] {
+pub fn build_three_demo(gpu : &@core.GameGpu) -> @director.Director[Unit] {
   let rt_width = 960
   let rt_height = 640
   let parts = three_demo_setup(gpu, None, 960.0, 640.0, 1.0, None)
@@ -389,6 +410,7 @@ pub fn build_three_demo(
       let dt = d.delta()
       time = time + dt
       three_anim_step(parts, time, dt, last_bake)
+      three_tick_frame(parts)
       parts.pipeline.render()
       d.next_frame()
     }
@@ -406,12 +428,12 @@ pub fn build_three_demo(
 /// not installed; without it, the legacy drift/drag runs as before.
 #cfg(target="native")
 pub fn build_three_demo_direct(
-  gpu : @gpu_backend.CocosGpu,
+  gpu : &@core.GameGpu,
   width : Double,
   height : Double,
   scale : Double,
   orbit? : @orbit.OrbitControls,
-) -> (@director.Director[Unit], (Double, Double, Double) -> Unit) {
+) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, () -> Unit) {
   let parts = three_demo_setup(
     gpu,
     Some(gpu.canvas_context()),
@@ -434,6 +456,7 @@ pub fn build_three_demo_direct(
   // First frame populates the canvas backend texture data.
   parts.pipeline.render()
   gpu.present_frame()
+  let disposed : Ref[Bool] = { val: false, }
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(@math.Size(width, height)),
   )
@@ -446,16 +469,36 @@ pub fn build_three_demo_direct(
     let last_bake : Ref[Double] = { val: -1.0, }
     while true {
       let dt = d.delta()
-      time = time + dt
-      three_anim_step(parts, time, dt, last_bake)
-      parts.pipeline.render()
+      if !disposed.val {
+        time = time + dt
+        three_anim_step(parts, time, dt, last_bake)
+        three_tick_frame(parts)
+        parts.pipeline.render()
+      }
       d.next_frame()
     }
   })
   let on_resize = fn(nw : Double, nh : Double, nscale : Double) {
+    if disposed.val {
+      return
+    }
     parts.renderer.set_pixel_ratio(nscale)
     parts.renderer.set_size(nw, nh, update_style=false)
     parts.camera.as_perspective_camera().aspect = nw / nh
   }
-  (d, on_resize)
+  let on_dispose = fn() {
+    if disposed.val {
+      return
+    }
+    disposed.val = true
+    match parts.env_target.val {
+      Some(rt) => {
+        rt.dispose()
+        parts.env_target.val = None
+      }
+      None => ()
+    }
+    parts.renderer.dispose()
+  }
+  (d, on_resize, on_dispose)
 }

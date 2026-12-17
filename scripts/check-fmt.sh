@@ -21,7 +21,7 @@ if ! command -v moonfmt >/dev/null 2>&1; then
 fi
 
 list="$(mktemp)"
-find BackendWebGpu BackendMacos BackendWebGPUWeb AudioWebAudio Game GameTileWorld GpuCore UiCore UiGameHost UiGameHostIos cmd -name '*.mbt' -o -name 'moon.pkg' | sort >"${list}"
+find BackendWebGpu BackendMacos BackendWebGPUWeb BackendWgpuNative AudioWebAudio Game GameTileWorld GpuCore UiCore UiGameHost UiGameHostIos UiGameHostWeb UiGameHostAndroid cmd -name '*.mbt' -o -name 'moon.pkg' | sort >"${list}"
 count="$(wc -l <"${list}" | tr -d ' ')"
 if [[ "${count}" -eq 0 ]]; then
   echo "fmt: no MoonBit sources"

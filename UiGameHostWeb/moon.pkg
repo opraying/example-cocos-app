@@ -1,0 +1,27 @@
+import {
+  "opraying/example-cocos-app/UiCore" @uicore,
+  "opraying/example-cocos-app/GpuCore" @core,
+  "opraying/example-cocos-app/Game" @game,
+  "opraying/example-cocos-app/BackendWebGPUWeb" @browser_backend,
+  "opraying/example-cocos-app/OrbitControls" @orbit,
+  "opraying/cocos2d/director",
+  "opraying/cocos2d/render",
+  "opraying/cocos2d/math",
+  "opraying/three/webgpu" @three,
+  "opraying/three/renderers/gpu" @three_gpu,
+  "opraying/three/nodes",
+  "opraying/three/addons/objects",
+  "opraying/three/addons/tsl",
+  "opraying/ui-core/UiGpu",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/UiHost",
+  "opraying/ui-host/HostDom",
+  "opraying/ui-host/HostWebGPUDom",
+  "opraying/js/Dom",
+  "opraying/js/Window",
+  "opraying/js/WebGPU" @jsgpu,
+  "opraying/js/JsRuntime",
+  "moonbitlang/core/math" @cmath,
+}
+
+supported_targets = "js"

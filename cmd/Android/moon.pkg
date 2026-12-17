@@ -1,0 +1,14 @@
+import {
+  "opraying/example-cocos-app/UiGameHostAndroid" @uihost_android,
+  "opraying/example-cocos-app/UiCore" @uicore,
+  "opraying/jni/AndroidApp",
+  "opraying/ui-host/HostAndroid",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "entry.c" ],
+)

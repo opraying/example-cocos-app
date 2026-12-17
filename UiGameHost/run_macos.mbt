@@ -1,13 +1,7 @@
 ///|
 /// macOS shell for the embedded playground: owns the `NSWindow`,
-/// `AppKitSurface` session, `ui:custom:gpu` registration, keyboard
-/// monitor, and display-link subscription; all page/engine state lives
-/// in `@core.UiPlayground`.
-
-///|
-/// Run the embedded playground: own the `NSWindow` + `AppKitSurface` +
-/// session, register the `ui:custom:gpu` surface plugin, show the menu,
-/// and drive engine ticks from a timer until the window closes.
+/// `AppKitSurface` session, shared `WebGpuCanvasHub`, `ui:custom:gpu`
+/// registration, keyboard monitor, and `start_frame_loop`.
 fn key_from_code(code : UInt16, chars : String) -> @input.Key {
   match code {
     53 => @input.Escape
@@ -61,44 +55,112 @@ pub fn run(
   let surface = @HostAppKit.AppKitSurface::new(win)
   let session = @UiHost.UiHostSession::new(surface.host_ops())
   let gp_driver = @caps_apple.AppleGamepadDriver::new()
-  let playground = @core.UiPlayground::new(
-    session,
-    seconds~,
-    gamepad=(gp_driver : &@caps_gamepad.GamepadDriver),
+  let text_raster = @HostAppleCg.CoreTextCanvasText::new()
+  let gpu_hub = @HostWebGPU.WebGpuCanvasHub::new(text=text_raster)
+  let debug_path = @env.get_env_var("COCOS_APP_DEBUG_LOG").unwrap_or("")
+  let debug_lines : Array[String] = []
+  let caps = @uicore.GameCaps::new(
+    open_gpu=fn(ev, cb) {
+      let res : Result[&@core.GameGpu, String] = match
+        gpu_hub.acquire_engine_surface(
+          ev.host_node_id,
+          ev.surface,
+          ev.pixel_width,
+          ev.pixel_height,
+        ) {
+        Ok(handle) =>
+          Ok(
+            (
+              @wgpu_native.NativeEngineGpu::new(
+                handle,
+                ev.pixel_width,
+                ev.pixel_height,
+                ev.scale,
+                text=text_raster,
+              ) : &@core.GameGpu),
+          )
+        Err(e) => Err(e)
+      }
+      cb(res)
+    },
     make_audio=fn() -> &@game.AudioDriver {
       (@acaps.Driver::new_macos() : &@game.AudioDriver)
     },
+    gamepad=(gp_driver : &@caps_gamepad.GamepadDriver),
     on_quit=@backend_macos.stop_app,
+    on_log=fn(msg) {
+      if debug_path.is_empty() {
+        return
+      }
+      debug_lines.push(msg)
+      let bytes = @utf8.encode(debug_lines.join("\n") + "\n")
+      let data = @Foundation.NSData::data_with_bytes(
+        bytes,
+        length=bytes.length().to_uint64(),
+      )
+      ignore(data.write_to_file(debug_path, atomically=true))
+    },
   )
+  let pages = @uicore.PageFactories::new(
+    attach_three=fn(gpu, ev, controls) {
+      @gamenative.build_three_demo_direct(
+        gpu,
+        ev.width,
+        ev.height,
+        ev.scale,
+        orbit=controls,
+      )
+    },
+    attach_video=fn(gpu) {
+      @gamenative.build_video_demo(gpu, @vidhost.macos_video_driver())
+    },
+    attach_gltf=fn(gpu, ev, controls) {
+      @gamenative.build_gltf_demo_direct(
+        gpu,
+        ev.width,
+        ev.height,
+        ev.scale,
+        orbit=controls,
+      )
+    },
+    attach_defender=fn(gpu, audio) {
+      @gamenative.build_defender(
+        gpu,
+        audio,
+        video=Some(@vidhost.macos_video_driver()),
+      )
+    },
+    attach_configurator=fn(gpu, ev, controls, audio) {
+      let (d, on_resize, state, cycle, on_dispose) = @gamenative.build_configurator_direct(
+        gpu,
+        ev.width,
+        ev.height,
+        ev.scale,
+        orbit=controls,
+        audio~,
+      )
+      (
+        d,
+        on_resize,
+        fn() { @gamenative.configurator_status_label(state) },
+        cycle,
+        on_dispose,
+      )
+    },
+  )
+  let playground = @uicore.UiPlayground::new(session, caps, pages~, seconds~)
   let registry = @HostAppKit.register_gpu_view(
     surface,
     session,
-    on_surface_ready=fn(ev) {
-      playground.on_surface_ready(
-        ev.metal_layer,
-        ev.pixel_width,
-        ev.pixel_height,
-        ev.scale,
-      )
-    },
-    on_surface_resize=fn(ev) {
-      playground.on_resize_dims(ev.pixel_width, ev.pixel_height, ev.scale)
-    },
-    on_surface_destroy=fn(_id, _handle) { playground.on_destroy_surface() },
+    on_gpu_ready=fn(ev) { playground.on_gpu_surface_ready(ev) },
+    on_gpu_resize=fn(ev) { playground.on_gpu_surface_resize(ev) },
+    on_surface_destroy=fn(_id, _handle) { playground.on_gpu_surface_destroy() },
   )
   ignore(
     session.add_global_event_sink(fn(id, ev) { playground.on_event(id, ev) }),
   )
   playground.build_menu()
-  match start_page {
-    "game" | "fireworks" => playground.show_game()
-    "three" => playground.show_three()
-    "video" => playground.show_video()
-    "gltf" => playground.show_gltf()
-    "defender" => playground.show_defender()
-    "configurator" => playground.show_configurator()
-    _ => ()
-  }
+  playground.show_page_by_name(start_page)
 
   let decl = @Objc2Runtime.ClassDecl::anonymous()
     |> @AppKit.NSWindowDelegate::on_window_will_close(fn(_me, _note) {
@@ -120,28 +182,16 @@ pub fn run(
   )
 
   win.make_key_and_order_front()
-  // Frame pacing belongs to the host: the surface root view's
-  // CADisplayLink drives engine ticks (vsync-locked, automatically
-  // paused while the window is occluded), replacing the standalone
-  // host's NSTimer (which macOS coalesces for background apps).
-  let display_sub = surface
-    .root_nsview()
-    .on_display_frame(
-      fn(ts_ms) { playground.tick_at(ts_ms) },
-      preferred_frame_rate_range=@QuartzCore.CAFrameRateRange::new(
-        60.0, 120.0, 120.0,
-      ),
-    )
-  // Host-level keyboard policy: while the game page is up, the host
-  // intercepts key-downs first (the canvas view does not reliably hold
-  // first-responder status inside the retained tree), forwards them to
-  // the director, and consumes them; Esc also returns to the menu.
-  // On the menu page events pass through untouched.
+  let stop_loop = surface.start_frame_loop(fn(ts_ms) {
+    playground.tick_at(ts_ms)
+  })
+  playground.set_cancel_display(stop_loop)
   let key_sub = @AppKit.NSEvent::on_local_events(
     @AppKit.NSEventMask::key_down(),
     fn(ev) {
       match playground.page.val {
-        Game | Three | Video | Gltf | Defender | Configurator => {
+        Menu => Some(ev)
+        _ => {
           let key = key_from_code(
             ev.key_code(),
             ev.characters_ignoring_modifiers().unwrap_or(""),
@@ -160,16 +210,15 @@ pub fn run(
           }
           None
         }
-        Menu => Some(ev)
       }
     },
   )
-  playground.set_display_sub(display_sub)
   app_ns.run()
   key_sub.cancel()
-  display_sub.cancel()
+  playground.stop_display()
   ignore(registry)
   session.dispose()
+  gpu_hub.destroy()
   ignore(menu)
   ignore(controller)
 }

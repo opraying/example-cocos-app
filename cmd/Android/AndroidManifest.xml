@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.opraying.cocosapp">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35" />
+    <application
+        android:label="Cocos MBT Playground"
+        android:hasCode="true"
+        android:supportsRtl="true">
+        <activity
+            android:name="mbt.runtime.MbtActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

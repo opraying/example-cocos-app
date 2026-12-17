@@ -105,7 +105,10 @@ fn main {
       )
     }
     "video" => {
-      let director = @gamenative.build_video_demo(gpu)
+      let director = @gamenative.build_video_demo(
+        gpu,
+        @vidhost.macos_video_driver(),
+      )
       @backend.run_game(
         gpu,
         director,
@@ -130,7 +133,7 @@ fn main {
     }
     "configurator" => {
       let audio = @acaps.Driver::new_macos()
-      let director = @gamenative.build_configurator_demo(gpu, audio=audio)
+      let director = @gamenative.build_configurator_demo(gpu, audio~)
       @backend.run_game(
         gpu,
         director,
@@ -143,7 +146,11 @@ fn main {
     }
     "defender" => {
       let audio = @acaps.Driver::new_macos()
-      let director = @gamenative.build_defender(gpu, audio)
+      let director = @gamenative.build_defender(
+        gpu,
+        audio,
+        video=Some(@vidhost.macos_video_driver()),
+      )
       @backend.run_game(
         gpu,
         director,
