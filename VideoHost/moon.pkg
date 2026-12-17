@@ -1,0 +1,7 @@
+import {
+  "opraying/caps/Video" @caps_video,
+  "opraying/caps-native/CapsApple" @caps_apple,
+  "opraying/three/core" @three_core,
+}
+
+supported_targets = "native"

@@ -5,6 +5,7 @@ import {
   "opraying/cocos-app/Game" @game,
   "opraying/cocos-app/AudioCaps" @acaps,
   "opraying/cocos-app/ImageHost" @imghost,
+  "opraying/cocos-app/VideoHost" @vidhost,
   "opraying/caps/Gamepad" @caps_gamepad,
   "opraying/caps-native/CapsApple" @caps_apple,
   "opraying/ui-runtime/UiHost" @UiHost,

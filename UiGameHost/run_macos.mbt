@@ -37,6 +37,7 @@ pub fn run(
   start_page~ : String = "",
 ) -> Unit {
   @imghost.install_imageio_decoder()
+  @vidhost.install_macos_video_provider()
   let app_ns = @AppKit.ns_app()
   ignore(
     app_ns.set_activation_policy(

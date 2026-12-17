@@ -60,6 +60,7 @@ fn parse_demo() -> String {
 ///|
 fn main {
   @imghost.install_imageio_decoder()
+  @vidhost.install_macos_video_provider()
   let seconds = parse_seconds()
   let demo = parse_demo()
   let host = @gpu_backend.AppleMetalHost::new(1920U, 1280U, scale=2.0)
