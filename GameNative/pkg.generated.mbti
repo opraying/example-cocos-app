@@ -3,6 +3,7 @@ package "opraying/cocos-app/GameNative"
 
 import {
   "opraying/cocos-app/BackendWebGpu",
+  "opraying/cocos-app/Game",
   "opraying/cocos-app/GpuCore",
   "opraying/cocos-app/OrbitControls",
   "opraying/cocos2d/director",
@@ -10,6 +11,8 @@ import {
 }
 
 // Values
+pub fn build_defender(&@GpuCore.TextureHost, &@Game.AudioDriver) -> @director.Director[Unit]
+
 pub fn build_gltf_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
 
 pub fn build_three_demo(@BackendWebGpu.CocosGpu) -> @director.Director[Unit]
@@ -17,6 +20,16 @@ pub fn build_three_demo(@BackendWebGpu.CocosGpu) -> @director.Director[Unit]
 pub fn build_three_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
 
 pub fn build_video_demo(&@GpuCore.TextureHost) -> @director.Director[Unit]
+
+pub let defender_design : @math.Size
+
+pub fn defender_fixture_mp4() -> Bytes
+
+pub fn defender_spawn_interval(Int32) -> Double
+
+pub fn defender_wave_budget(Int32) -> Int32
+
+pub fn defender_wave_speed(Int32) -> Double
 
 pub fn gltf_showroom_glb() -> Bytes
 
