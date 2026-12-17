@@ -14,7 +14,7 @@ repo/patch ledger: `../../mbt-platforms/GPU_STACK_CONSOLIDATION_PLAN.md`.
 
 | Path | Role |
 | --- | --- |
-| `../../github/cocos2d.mbt` (workspace member) | `opraying/cocos2d` engine core (MIT, our fork), referenced directly via `moon.work` — no vendored copy. Core packages (`math`, `scene`, `director`, `render`, …) are target-independent; its sokol/WebGL backends are unused here |
+| `../../github/cocos2d.mbt` (shared workspace member) | `opraying/cocos2d` engine core (MIT, our fork), attached via the shared workspace — no vendored copy. Core packages (`math`, `scene`, `director`, `render`, …) are target-independent; its sokol/WebGL backends are unused here |
 | `../../github/mbt-ui-host/`, `mbt-ui-runtime/`, `mbt-ui-core/`, `mbt-caps*/`, `mbt-ui*/`, `mbt-fabric/`, `mbt-taffy/`, `mbt-reactive/`, `mbt-host-value/`, `mbt-motion/`, `mbt-tailwind/`, `mbt-colors/`, `mbt-reconciler/`, `mbt-objc2/`, `mbt-typegpu/`, `three.mbt` (workspace members) | Platform/UI/caps dependencies referenced directly from sibling checkouts (no vendored copies, no version bumps). Remaining pins (jni, linux, win32, js) resolve from the local registry |
 | `BackendWebGpu/` | New backend: `CocosGpu` submits a cocos `RenderPlan` to `opraying/webgpu` with one WGSL shader; `AppleMetalHost` provides the `CAMetalLayer` surface; `run_game` hosts it in an AppKit window (timer tick, mouse/key input) |
 | `Game/` | Portable demos only (js-compatible): fireworks logic, widgets, engine video fixture; native-only demos live in `GameNative/` |

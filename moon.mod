@@ -1,9 +1,9 @@
 // Cocos MBT Playground — opraying/cocos2d core + opraying backends
 // (WebGPU + objc2/AppKit on macOS), packaged with mx (opraying/xtool).
 //
-// The engine core (opraying/cocos2d) and sibling platform repos are
-// direct moon.work members; the backends here replace its sokol/WebGL
-// backends with opraying/webgpu (native Metal executor + browser
+// The engine core (opraying/cocos2d) and sibling platform repos resolve
+// from the registry or via the shared mbt-workspace (`core/env.sh`);
+// the backends here replace its sokol/WebGL backends with opraying/webgpu (native Metal executor + browser
 // navigator.gpu) hosted in AppKit windows via opraying/objc2.
 
 name = "opraying/example-cocos-app"

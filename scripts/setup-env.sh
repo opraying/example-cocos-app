@@ -9,4 +9,7 @@ unset MOON_REGISTRY_API MOONCAKES_REGISTRY
 if [[ -z "${MOON_HOME:-}" && -d "${SETUP_REPO_ROOT}/../../mbt-platforms/local-registry/moon-home" ]]; then
   export MOON_HOME="$(cd "${SETUP_REPO_ROOT}/../../mbt-platforms/local-registry/moon-home" && pwd)"
 fi
-export MOON_WORK="${SETUP_REPO_ROOT}/moon.work"
+if [[ -z "${MOON_WORK:-}" && -f "${MBT_WORKSPACE_ENV:-${HOME}/.cache/mbt/workspaces/core/env.sh}" ]]; then
+  # shellcheck source=/dev/null
+  source "${MBT_WORKSPACE_ENV:-${HOME}/.cache/mbt/workspaces/core/env.sh}"
+fi

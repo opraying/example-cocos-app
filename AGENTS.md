@@ -92,13 +92,11 @@ control — this repo only integrates (`BackendWebGpu/`, `GameNative/`,
 
 ## Workspace & Temporary Files
 
-- **Shared workspace**: this repo's `moon.work` lists every `opraying/*`
-  dependency as a direct member at `../../github/mbt-*` (plus `.`), so
-  local builds reuse the live checkouts with no vendored copies and no
-  version bumps; remaining pins (objc2, webgpu, …) resolve from the local
-  registry. Set `MOON_WORK="$PWD/moon.work"` and `MOON_HOME` (workspace
-  `env.sh` or `../../mbt-platforms/local-registry/moon-home`). Never commit `_build/`,
-  `.mooncakes/`, or `dist/`.
+- **Shared workspace**: Load the shared workspace environment
+  (`source "$HOME/.cache/mbt/workspaces/core/env.sh"` or
+  `./scripts/setup-env.sh`) so live sibling checkouts resolve across repos;
+  remaining pins (objc2, webgpu, …) resolve from the local registry. Never
+  commit in-repo `moon.work`, `_build/`, `.mooncakes/`, or `dist/`.
 - **Temp files (`scratchpad/`)**: put logs, screenshots, and probes in
   `../../mbt-platforms/scratchpad/` (gitignored) — never `/tmp`, `$TMPDIR`, or `$HOME`.
   Never commit `scratchpad/`.
