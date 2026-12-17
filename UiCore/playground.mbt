@@ -197,6 +197,16 @@ fn UiPlayground::build_engine_page(
   let gpu_node = session.create_node(Custom("gpu"))
   session.set_class(gpu_node, "w-full flex-1")
   session.set_node_events(gpu_node, true)
+  // UIKit-mechanism input path: with pan enabled the session owns the
+  // gpu node's pointer stream and emits Pan(phase, gesture) instead of
+  // raw PointerDown/Move/Up (`sync_pan_recognizer` in UiHost session).
+  // Threshold 0 so `PanRecognizer::on_down` emits Start immediately:
+  // the default threshold (10) only claims after movement, and a tap
+  // (down+up) then emits nothing (`on_up` returns None unclaimed),
+  // which would swallow fireworks taps. With 0 a tap is Start+End and
+  // a drag is Start/Move.../End.
+  session.set_prop(gpu_node, PanEnabled(true))
+  session.set_prop(gpu_node, PanThreshold(0.0))
   session.insert_before(container, overlay)
   session.insert_before(container, gpu_node)
   session.insert_before(root_id, container)
@@ -479,11 +489,24 @@ fn UiPlayground::post_pointer(
       let event = match kind {
         0 => @input.PointerDown(id=0, pos~)
         1 => @input.PointerMove(id=0, pos~)
+        3 => @input.PointerCancel(id=0)
         _ => @input.PointerUp(id=0, pos~)
       }
       director.post(event)
     }
     _ => ()
+  }
+}
+
+///|
+/// Map a `Pan` phase to a `post_pointer` kind: 0=down, 1=move, 2=up,
+/// 3=cancel.
+fn pan_kind(phase : @UiHostCore.PanPhase) -> Int32 {
+  match phase {
+    @UiHostCore.PanPhase::Start => 0
+    @UiHostCore.PanPhase::Move => 1
+    @UiHostCore.PanPhase::End => 2
+    @UiHostCore.PanPhase::Cancel => 3
   }
 }
 
@@ -518,6 +541,13 @@ pub fn UiPlayground::on_event(
         session.end_batch()
         println("UiPlayground: paused=\{self.paused.val}")
       }
+    // Pan path (gpu node has pan_enabled): the session consumes raw
+    // pointer events into Pan only, so these never double-post with
+    // the raw arms below. Gesture current position is move_x/move_y
+    // (== x0/y0 at Start); post_pointer applies the same y-flip to
+    // Director coords as the raw path used.
+    Pan(phase, gesture) if id == self.gpu_node.val =>
+      self.post_pointer(pan_kind(phase), gesture.move_x, gesture.move_y)
     PointerDown(x, y, _) if id == self.gpu_node.val =>
       self.post_pointer(0, x, y)
     PointerMove(x, y, _) if id == self.gpu_node.val =>
