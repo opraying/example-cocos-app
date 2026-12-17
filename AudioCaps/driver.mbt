@@ -105,6 +105,49 @@ pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_pcm(
 }
 
 ///|
+/// Decode encoded audio bytes (WAV/MP3/AAC/... via the caps graph
+/// driver's codec) into a registered caps buffer and return a
+/// `Sound` handle mirroring `create_pcm` bookkeeping. The
+/// `SoundInfo` is probed from the decoded buffer
+/// (`get_buffer_length`/`get_buffer_sample_rate`/
+/// `get_buffer_channels`); `duration` derives as `frames / rate`.
+/// Aborts when the graph driver reports decode failure (`< 0`).
+///
+/// Note: caps' headless `MemoryAudioGraphDriver` stub returns `0`
+/// (success) without registering a buffer, so probed frames are `0`
+/// there and `play` yields an invalid voice — real drivers
+/// (macOS `WebAudioGraphDriver`) return a buffer id `> 0` with
+/// `frames > 0`.
+pub fn[G: @caps_audio.AudioGraphDriver] Driver::create_from_encoded(
+  self : Driver[G],
+  bytes : Bytes,
+) -> @audio.Sound {
+  let buffer = self.graph.decode_audio_to_buffer(self.ctx, bytes[:])
+  if buffer < 0 {
+    abort("AudioCaps: decode_audio_to_buffer failed: " + self.graph.last_error())
+  }
+  let frames_raw = self.graph.get_buffer_length(self.ctx, buffer)
+  let frames = if frames_raw > 0 { frames_raw } else { 0 }
+  let rate_d = self.graph.get_buffer_sample_rate(self.ctx, buffer)
+  let channels_raw = self.graph.get_buffer_channels(self.ctx, buffer)
+  let rate = if rate_d.is_nan() || rate_d <= 0.0 {
+    let ctx_rate = self.graph.get_sample_rate(self.ctx)
+    if ctx_rate.is_nan() || ctx_rate <= 0.0 {
+      48000
+    } else {
+      ctx_rate.to_int()
+    }
+  } else {
+    rate_d.to_int()
+  }
+  let channels = if channels_raw > 0 { channels_raw } else { 1 }
+  let info : @audio.SoundInfo = { rate, channels, frames, }
+  let h = self.sounds.insert(info)
+  self.buffers[h.index()] = buffer
+  h
+}
+
+///|
 /// Play a sound once. Returns an invalid handle (`index == -1`) on
 /// failure, mirroring upstream `NativeAudio::play`.
 pub fn[G: @caps_audio.AudioGraphDriver] Driver::play(

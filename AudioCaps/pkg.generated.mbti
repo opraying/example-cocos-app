@@ -17,6 +17,7 @@ import {
 pub struct Driver[G] {
   // private fields
 }
+pub fn[G : @Audio.AudioGraphDriver] Driver::create_from_encoded(Self[G], Bytes) -> @arena.Handle[@audio.SoundInfo]
 pub fn[G : @Audio.AudioGraphDriver] Driver::create_pcm(Self[G], @audio.Pcm) -> @arena.Handle[@audio.SoundInfo]
 pub fn[G : @Audio.AudioGraphDriver] Driver::new(G) -> Self[G]
 pub fn Driver::new_macos() -> Self[@CapsAudio.WebAudioGraphDriver]
