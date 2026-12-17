@@ -38,6 +38,7 @@ pub struct UiPlayground {
   priv gpu : Ref[@backend.CocosGpu?]
   game_session : Ref[@game.Session?]
   priv three_director : Ref[@director.Director[Unit]?]
+  priv three_resize : Ref[((Double, Double, Double) -> Unit)?]
   priv audio : Ref[@aaudio.Driver?]
   priv paused : Ref[Bool]
   priv last : Ref[Double]
@@ -232,8 +233,8 @@ pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
 
 ///|
 ///|
-/// three.js component attach: build a fresh demo director on this
-/// surface's device. three GPU resources (render targets, PMREM) are
+/// three.js component attach: build a fresh direct-present demo
+/// director on this surface's device/canvas. three GPU resources are
 /// bound to the device wrapper they were created on, so unlike the
 /// fireworks session the three director is not retained across surface
 /// loss — it is dropped on destroy and rebuilt here (one PMREM bake).
@@ -253,12 +254,20 @@ fn UiPlayground::attach_three(
         px_h.reinterpret_as_uint(),
         scale~,
       )
-      let d = @game.build_three_demo(gpu)
-      @core.prepare_with(gpu.viewport(), d, design=@game.three_design)
+      let w_pt = px_w.to_double() / scale
+      let h_pt = px_h.to_double() / scale
+      let (d, on_resize) =
+        @game.build_three_demo_direct(gpu, w_pt, h_pt, scale)
+      @core.prepare_with(
+        gpu.viewport(),
+        d,
+        design=@math.Size(w_pt, h_pt),
+      )
       self.three_director.val = Some(d)
+      self.three_resize.val = Some(on_resize)
       self.gpu.val = Some(gpu)
       println(
-        "UiPlayground: three surface ready \{px_w}x\{px_h} @\{scale}x, ocean attached",
+        "UiPlayground: three surface ready \{px_w}x\{px_h} @\{scale}x, ocean attached (direct present)",
       )
       self.dbg("attach_three: px=\{px_w}x\{px_h} scale=\{scale}")
     }
@@ -347,12 +356,22 @@ pub fn UiPlayground::on_resize_dims(
   match self.page.val {
     Game | Three =>
       match self.gpu.val {
-        Some(gpu) =>
+        Some(gpu) => {
           gpu.sync_size(
             px_w.to_double() / scale,
             px_h.to_double() / scale,
             scale,
           )
+          match self.page.val {
+            Three =>
+              match self.three_resize.val {
+                Some(f) =>
+                  f(px_w.to_double() / scale, px_h.to_double() / scale, scale)
+                None => ()
+              }
+            _ => ()
+          }
+        }
         // Resize without a ready callback cannot attach (no layer);
         // the preceding ready callback always carries it.
         None => ()
@@ -369,7 +388,10 @@ pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
   // The three component instead drops its director (device-bound GPU
   // resources); it rebuilds on the next attach.
   match self.page.val {
-    Three => self.three_director.val = None
+    Three => {
+      self.three_director.val = None
+      self.three_resize.val = None
+    }
     _ =>
       match self.game_session.val {
         Some(sess) => sess.director().set_paused(true)
@@ -493,13 +515,16 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
     (Three, Some(gpu), _) =>
       match self.three_director.val {
         Some(d) => {
+          // Direct present: three renders into the surface canvas
+          // during the tick; the frame's submit only presents it (the
+          // batched plan is empty — no cocos sprites on this page).
           ignore(
             @core.frame_with(
               gpu.viewport(),
               d,
               design=@game.three_design,
               dt~,
-              submit=plan => gpu.submit(plan),
+              submit=fn(_plan) { gpu.present_frame() },
             ),
           )
           self.frames.val += 1
@@ -570,6 +595,7 @@ pub fn UiPlayground::new(
     gpu: { val: None, },
     game_session: { val: None, },
     three_director: { val: None, },
+    three_resize: { val: None, },
     audio: { val: None, },
     paused: { val: false, },
     last: { val: 0.0, },

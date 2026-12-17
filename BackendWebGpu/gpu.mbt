@@ -181,6 +181,30 @@ pub fn CocosGpu::gpu_device(self : CocosGpu) -> @gpu.GpuDevice {
 }
 
 ///|
+/// The surface canvas context, for engines that present directly to
+/// the surface instead of submitting a RenderPlan (e.g. three.js
+/// components rendering through their own pipeline).
+pub fn CocosGpu::canvas_context(self : CocosGpu) -> @gpu.GpuCanvasContext {
+  self.canvas
+}
+
+///|
+/// Present the current canvas frame without submitting a plan (pair
+/// with `canvas_context()` direct rendering).
+pub fn CocosGpu::present_frame(self : CocosGpu) -> Unit {
+  let (cur_w, cur_h) = self.core.pixel_size()
+  if cur_w == 0U || cur_h == 0U {
+    return
+  }
+  try {
+    self.runtime.end_frame()
+  } catch {
+    @gpu.GpuError(msg) => println("CocosGpu present skipped: \{msg}")
+    _ => println("CocosGpu present skipped: unknown error")
+  }
+}
+
+///|
 /// Register an externally-rendered texture (three.mbt render target)
 /// for sampling by plans.
 pub fn CocosGpu::register_external_texture(

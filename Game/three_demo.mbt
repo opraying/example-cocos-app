@@ -60,29 +60,54 @@ fn three_water_normals() -> @three.Texture {
 }
 
 ///|
+/// Shared ocean scene setup for both finish modes. `context` present
+/// (direct present): the renderer draws straight into the surface
+/// canvas. Absent (RT blit): the pipeline renders into a fixed render
+/// target that the host samples as an external texture.
+struct ThreeDemoParts {
+  renderer : @nodes.Renderer
+  pipeline : @nodes.RenderPipeline
+  camera : @three.Object3D
+  knot : @three.Object3D
+  elevation : Ref[Double]
+  update_sun : () -> Unit
+}
+
+///|
 #cfg(target = "native")
-pub fn build_three_demo(
+fn three_demo_setup(
   gpu : @gpu_backend.CocosGpu,
-) -> @director.Director[Unit] {
-  let rt_width = 960
-  let rt_height = 640
-  let renderer = @three.WebGPURenderer::new(
-    device=@gpu.GPUDevice::from_native(gpu.gpu_device()),
-  )
+  context : @wgpu.GpuCanvasContext?,
+  width : Double,
+  height : Double,
+  pixel_ratio : Double,
+) -> ThreeDemoParts {
+  let renderer = match context {
+    Some(ctx) =>
+      @three.WebGPURenderer::new(
+        device=@gpu.GPUDevice::from_native(gpu.gpu_device()),
+        context=@gpu.GPUCanvasContext::from_native(ctx),
+      )
+    None =>
+      @three.WebGPURenderer::new(
+        device=@gpu.GPUDevice::from_native(gpu.gpu_device()),
+      )
+  }
   renderer.tone_mapping = @three.ACESFilmicToneMapping
   // With the pipeline applying ACES (the direct-to-RT path skipped tone
   // mapping), 0.12 reads too dark; 0.6 keeps the sunset mood.
   renderer.tone_mapping_exposure = 0.6
   // The pipeline's scene pass sizes itself from the renderer's drawing
   // buffer (a 300x150 stub for device-only renderers); pin it to the
-  // render-target size so the pass renders at full demo resolution.
-  renderer.set_size(
-    rt_width.to_double(), rt_height.to_double(), update_style=false,
-  )
+  // finish size so the pass renders at full resolution. Direct mode
+  // also needs the surface pixel ratio: depth attachments size from
+  // the drawing buffer while the canvas texture is device pixels.
+  renderer.set_pixel_ratio(pixel_ratio)
+  renderer.set_size(width, height, update_style=false)
   let scene = @three.Scene::new()
   let camera = @three.PerspectiveCamera::new(
     fov=55.0,
-    aspect=rt_width.to_double() / rt_height.to_double(),
+    aspect=width / height,
     near=1.0,
     far=20000.0,
   )
@@ -186,18 +211,66 @@ pub fn build_three_demo(
     Some(err) => abort("three demo: renderer init failed: " + err)
   }
   update_sun()
+  {
+    renderer,
+    pipeline,
+    camera,
+    knot,
+    elevation,
+    update_sun,
+  }
+}
+
+///|
+/// One animation step shared by both finish modes: sun drift (sky
+/// re-bake throttled to 2 Hz), knot bob/rotate, camera drift.
+fn three_anim_step(
+  parts : ThreeDemoParts,
+  time : Double,
+  last_bake : Ref[Double],
+) -> Unit {
+  // Slow sunset drift; the sky re-bakes at most twice a second.
+  parts.elevation.val = 2.8 + 2.6 * @libm.sin(time * 0.09)
+  if time - last_bake.val > 0.5 {
+    (parts.update_sun)()
+    last_bake.val = time
+  }
+  ignore(parts.knot.position.set(
+    0.0, 26.0 + 4.0 * @libm.sin(time * 0.7), 0.0,
+  ))
+  ignore(parts.knot.rotation.set(time * 0.3, time * 0.37, 0.0))
+  // Slow camera drift around the knot, kept above the water.
+  let yaw = 0.49 + time * 0.02
+  ignore(parts.camera.position.set(
+    @libm.sin(yaw) * 62.0,
+    20.0 + @libm.sin(time * 0.05) * 5.0,
+    @libm.cos(yaw) * 62.0,
+  ))
+  parts.camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
+}
+
+///|
+/// RT-blit finish: render into a fixed render target and sample it as
+/// a fullscreen sprite through the cocos host (standalone window path).
+#cfg(target = "native")
+pub fn build_three_demo(
+  gpu : @gpu_backend.CocosGpu,
+) -> @director.Director[Unit] {
+  let rt_width = 960
+  let rt_height = 640
+  let parts = three_demo_setup(gpu, None, 960.0, 640.0, 1.0)
   let target = @three.RenderTarget::new(
     width=rt_width, height=rt_height,
   )
   let rt_texture = target.textures[0]
   rt_texture.color_space = @three.SRGBColorSpace
   target.textures[0] = rt_texture
-  renderer.set_render_target(Some(target))
+  parts.renderer.set_render_target(Some(target))
   // First frame populates the render target's backend texture data.
-  pipeline.render()
+  parts.pipeline.render()
 
   // The RT's GPU texture, registered with the cocos host for sampling.
-  let rt_texture_data = renderer
+  let rt_texture_data = parts.renderer
     .backend
     .get(@three.JsValue::of(target.textures[0]))
   let rt_gpu_texture : @gpu.GPUTexture = rt_texture_data.get("texture").cast()
@@ -220,31 +293,54 @@ pub fn build_three_demo(
   )
   let _script = d.script(() => {
     let mut time = 0.0
-    let mut last_bake = -1.0
+    let last_bake : Ref[Double] = { val: -1.0, }
     while true {
       let dt = d.delta()
       time = time + dt
-      // Slow sunset drift; the sky re-bakes at most twice a second.
-      elevation.val = 2.8 + 2.6 * @libm.sin(time * 0.09)
-      if time - last_bake > 0.5 {
-        update_sun()
-        last_bake = time
-      }
-      ignore(knot.position.set(
-        0.0, 26.0 + 4.0 * @libm.sin(time * 0.7), 0.0,
-      ))
-      ignore(knot.rotation.set(time * 0.3, time * 0.37, 0.0))
-      // Slow camera drift around the knot, kept above the water.
-      let yaw = 0.49 + time * 0.02
-      ignore(camera.position.set(
-        @libm.sin(yaw) * 62.0,
-        20.0 + @libm.sin(time * 0.05) * 5.0,
-        @libm.cos(yaw) * 62.0,
-      ))
-      camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
-      pipeline.render()
+      three_anim_step(parts, time, last_bake)
+      parts.pipeline.render()
       d.next_frame()
     }
   })
   d
+}
+
+///|
+/// Direct-present finish: the pipeline renders straight into the
+/// surface canvas (`gpu.canvas_context()`); the host presents with
+/// `gpu.present_frame()` instead of submitting a plan. Returns the
+/// director plus a resize hook (renderer size + camera aspect).
+#cfg(target = "native")
+pub fn build_three_demo_direct(
+  gpu : @gpu_backend.CocosGpu,
+  width : Double,
+  height : Double,
+  scale : Double,
+) -> (@director.Director[Unit], (Double, Double, Double) -> Unit) {
+  let parts = three_demo_setup(
+    gpu, Some(gpu.canvas_context()), width, height, scale,
+  )
+  // First frame populates the canvas backend texture data.
+  parts.pipeline.render()
+  gpu.present_frame()
+  let d : @director.Director[Unit] = @director.Director::new(
+    @render.Camera2D(@math.Size(width, height)),
+  )
+  let _script = d.script(() => {
+    let mut time = 0.0
+    let last_bake : Ref[Double] = { val: -1.0, }
+    while true {
+      let dt = d.delta()
+      time = time + dt
+      three_anim_step(parts, time, last_bake)
+      parts.pipeline.render()
+      d.next_frame()
+    }
+  })
+  let on_resize = fn(nw : Double, nh : Double, nscale : Double) {
+    parts.renderer.set_pixel_ratio(nscale)
+    parts.renderer.set_size(nw, nh, update_style=false)
+    parts.camera.as_perspective_camera().aspect = nw / nh
+  }
+  (d, on_resize)
 }
