@@ -41,6 +41,10 @@ pub struct UiPlayground {
   game_session : Ref[@game.Session?]
   priv three_director : Ref[@director.Director[Unit]?]
   priv three_resize : Ref[((Double, Double, Double) -> Unit)?]
+  // Page-owned orbit camera for the three/GLTF direct-present
+  // pages: fed by the Pan/Scroll arms, applied by the demo's
+  // animation step. Created on attach, cleared on surface destroy.
+  priv orbit : Ref[@orbit.OrbitControls?]
   priv video_director : Ref[@director.Director[Unit]?]
   priv audio : Ref[&@game.AudioDriver?]
   priv make_audio : Ref[(() -> &@game.AudioDriver)?]
@@ -318,8 +322,20 @@ fn UiPlayground::attach_three(
       )
       let w_pt = px_w.to_double() / scale
       let h_pt = px_h.to_double() / scale
-      let (d, on_resize) =
-        @gamenative.build_three_demo_direct(gpu, w_pt, h_pt, scale)
+      // Adopt the demo setup's initial camera pose (70, 24, 130)
+      // looking at the knot (0, 22, 0); slow auto-rotate for ambience.
+      let controls = @orbit.OrbitControls::spherical_from_position(
+        (70.0, 24.0, 130.0),
+        (0.0, 22.0, 0.0),
+        auto_rotate_speed=0.15,
+      )
+      let (d, on_resize) = @gamenative.build_three_demo_direct(
+        gpu,
+        w_pt,
+        h_pt,
+        scale,
+        orbit=controls,
+      )
       @core.prepare_with(
         gpu.viewport(),
         d,
@@ -327,6 +343,7 @@ fn UiPlayground::attach_three(
       )
       self.three_director.val = Some(d)
       self.three_resize.val = Some(on_resize)
+      self.orbit.val = Some(controls)
       self.gpu.val = Some(gpu)
       println(
         "UiPlayground: three surface ready \{px_w}x\{px_h} @\{scale}x, ocean attached (direct present)",
@@ -460,6 +477,7 @@ pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
     Three => {
       self.three_director.val = None
       self.three_resize.val = None
+      self.orbit.val = None
     }
     Video => self.video_director.val = None
     _ =>
@@ -547,22 +565,30 @@ pub fn UiPlayground::on_event(
     // (== x0/y0 at Start); post_pointer applies the same y-flip to
     // Director coords as the raw path used.
     Pan(phase, gesture) if id == self.gpu_node.val =>
-      self.post_pointer(pan_kind(phase), gesture.move_x, gesture.move_y)
+      match (self.page.val, self.orbit.val) {
+        (Three, Some(controls)) =>
+          controls.on_pan_gesture(phase, gesture.move_x, gesture.move_y)
+        _ => self.post_pointer(pan_kind(phase), gesture.move_x, gesture.move_y)
+      }
     PointerDown(x, y, _) if id == self.gpu_node.val =>
       self.post_pointer(0, x, y)
     PointerMove(x, y, _) if id == self.gpu_node.val =>
       self.post_pointer(1, x, y)
     PointerUp(x, y, _) if id == self.gpu_node.val => self.post_pointer(2, x, y)
     Scroll(dx, dy) if id == self.gpu_node.val =>
-      match (self.gpu.val, self.active_director()) {
-        (Some(gpu), Some(director)) => {
-          let vp = gpu.viewport()
-          director.post(@input.Wheel(
-            delta=@math.Vec2(dx, dy),
-            pos=@math.Vec2(vp.width / 2.0, vp.height / 2.0),
-          ))
-        }
-        _ => ()
+      match (self.page.val, self.orbit.val) {
+        (Three, Some(controls)) => controls.on_wheel(dy)
+        _ =>
+          match (self.gpu.val, self.active_director()) {
+            (Some(gpu), Some(director)) => {
+              let vp = gpu.viewport()
+              director.post(@input.Wheel(
+                delta=@math.Vec2(dx, dy),
+                pos=@math.Vec2(vp.width / 2.0, vp.height / 2.0),
+              ))
+            }
+            _ => ()
+          }
       }
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
@@ -822,6 +848,7 @@ pub fn UiPlayground::new(
     game_session: { val: None, },
     three_director: { val: None, },
     three_resize: { val: None, },
+    orbit: { val: None, },
     video_btn: { val: -1, },
     video_director: { val: None, },
     audio: { val: None, },

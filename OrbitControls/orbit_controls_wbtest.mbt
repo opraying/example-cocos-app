@@ -173,6 +173,35 @@ impl OrbitCamera for OrbitTestCamera with fn set_orbit_position(
 
 ///|
 #cfg(target="native")
+test "orbit: auto-rotate advances azimuth when idle, pauses while dragging" {
+  // Default off: update changes nothing without a fling.
+  let still = OrbitControls::new(radius=12.0)
+  assert_close(still.auto_rotate_speed(), 0.0, 0.000000001)
+  ignore(still.update(1.0))
+  assert_close(still.azimuth(), 0.0, 0.000000001)
+  // 0.5 rad/s for 2s advances azimuth by 1.0 rad (idle).
+  let spin = OrbitControls::new(radius=12.0, auto_rotate_speed=0.5)
+  assert_close(spin.auto_rotate_speed(), 0.5, 0.000000001)
+  ignore(spin.update(2.0))
+  assert_close(spin.azimuth(), 1.0, 0.000000001)
+  // While dragging, update is a pure read: no auto-advance.
+  spin.on_pan_begin(0.0, 0.0)
+  ignore(spin.update(2.0))
+  assert_close(spin.azimuth(), 1.0, 0.000000001)
+  spin.on_pan_end()
+  // spherical_from_position carries the speed through.
+  let adopted = OrbitControls::spherical_from_position(
+    (0.0, 0.0, 12.0),
+    (0.0, 0.0, 0.0),
+    auto_rotate_speed=0.25,
+  )
+  assert_close(adopted.auto_rotate_speed(), 0.25, 0.000000001)
+  ignore(adopted.update(2.0))
+  assert_close(adopted.azimuth(), 0.5, 0.000000001)
+}
+
+///|
+#cfg(target="native")
 test "orbit: apply_to writes position() into an OrbitCamera" {
   let camera = OrbitTestCamera::{ pos: { val: (0.0, 0.0, 0.0), }, }
   let controls = OrbitControls::spherical_from_position(

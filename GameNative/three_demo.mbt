@@ -26,10 +26,12 @@ fn three_water_normals() -> @three.Texture {
   let pixel : (Int32, Int32) -> (Double, Double, Double, Double) = (x, y) => {
     let u = x.to_double() / size.to_double() * @libm.PI * 2.0
     let v = y.to_double() / size.to_double() * @libm.PI * 2.0
-    let dhx = @libm.cos(u * 3.0) * 0.45 + @libm.cos(u * 5.0 + v * 2.0) * 0.3 +
+    let dhx = @libm.cos(u * 3.0) * 0.45 +
+      @libm.cos(u * 5.0 + v * 2.0) * 0.3 +
       @libm.cos(u * 2.0 - v * 3.0) * 0.35
     let dhy = @libm.sin(v * 4.0 + u) * 0.4 +
-      @libm.sin(v * 6.0 - u * 2.0) * 0.3 + @libm.sin(v * 3.0 + u * 3.0) * 0.3
+      @libm.sin(v * 6.0 - u * 2.0) * 0.3 +
+      @libm.sin(v * 3.0 + u * 3.0) * 0.3
     let inv_len = 1.0 / (dhx * dhx + dhy * dhy + 1.0).sqrt()
     (
       (-dhx * inv_len * 0.5 + 0.5) * 255.0,
@@ -76,16 +78,21 @@ struct ThreeDemoParts {
   yaw_off : Ref[Double]
   pitch_off : Ref[Double]
   radius_scale : Ref[Double]
+  /// Platform-neutral orbit control (direct-present page): when
+  /// present it owns the camera and the legacy offsets above stay
+  /// unused. `None` in RT mode and orbit-less direct mode.
+  orbit : @orbit.OrbitControls?
 }
 
 ///|
-#cfg(target = "native")
+#cfg(target="native")
 fn three_demo_setup(
   gpu : @gpu_backend.CocosGpu,
   context : @wgpu.GpuCanvasContext?,
   width : Double,
   height : Double,
   pixel_ratio : Double,
+  orbit : @orbit.OrbitControls?,
 ) -> ThreeDemoParts {
   let renderer = match context {
     Some(ctx) =>
@@ -138,11 +145,26 @@ fn three_demo_setup(
   let sky_data = @objects.SkyMesh::of(sky).unwrap()
   @three.InputNode::set_value(sky_data.turbidity, @three.TslValue::Number(10.0))
   @three.InputNode::set_value(sky_data.rayleigh, @three.TslValue::Number(2.0))
-  @three.InputNode::set_value(sky_data.mie_coefficient, @three.TslValue::Number(0.005))
-  @three.InputNode::set_value(sky_data.mie_directional_g, @three.TslValue::Number(0.8))
-  @three.InputNode::set_value(sky_data.cloud_coverage, @three.TslValue::Number(0.4))
-  @three.InputNode::set_value(sky_data.cloud_density, @three.TslValue::Number(0.5))
-  @three.InputNode::set_value(sky_data.cloud_elevation, @three.TslValue::Number(0.5))
+  @three.InputNode::set_value(
+    sky_data.mie_coefficient,
+    @three.TslValue::Number(0.005),
+  )
+  @three.InputNode::set_value(
+    sky_data.mie_directional_g,
+    @three.TslValue::Number(0.8),
+  )
+  @three.InputNode::set_value(
+    sky_data.cloud_coverage,
+    @three.TslValue::Number(0.4),
+  )
+  @three.InputNode::set_value(
+    sky_data.cloud_density,
+    @three.TslValue::Number(0.5),
+  )
+  @three.InputNode::set_value(
+    sky_data.cloud_elevation,
+    @three.TslValue::Number(0.5),
+  )
 
   // A chrome torus knot: a mirror for the baked sky.
   let chrome = @three.MeshStandardMaterial::new()
@@ -183,11 +205,13 @@ fn three_demo_setup(
   let sun = @three.Vector3::new(0.0, 0.0, 0.0)
   let elevation : Ref[Double] = { val: 4.0, }
   let update_sun = fn() {
-    ignore(sun.set_from_spherical_coords(
-      1.0,
-      three_deg(90.0 - elevation.val),
-      three_deg(150.0),
-    ))
+    ignore(
+      sun.set_from_spherical_coords(
+        1.0,
+        three_deg(90.0 - elevation.val),
+        three_deg(150.0),
+      ),
+    )
     @three.InputNode::set_value(
       sky_data.sun_position,
       @three.TslValue::Vector3(sun.clone()),
@@ -206,11 +230,7 @@ fn three_demo_setup(
   }
 
   let init_error : Ref[String?] = Ref(Some("pending"))
-  renderer.init(
-    on_done=e => {
-      init_error.val = e
-    },
-  )
+  renderer.init(on_done=e => init_error.val = e)
   match init_error.val {
     None => ()
     Some(err) => abort("three demo: renderer init failed: " + err)
@@ -226,6 +246,7 @@ fn three_demo_setup(
     yaw_off: { val: 0.0, },
     pitch_off: { val: 0.0, },
     radius_scale: { val: 1.0, },
+    orbit,
   }
 }
 
@@ -249,7 +270,7 @@ fn three_install_controls(
         last_y.val = pos.y
         Consume
       }
-      PointerMove(pos~, ..) => {
+      PointerMove(pos~, ..) =>
         if dragging.val {
           parts.yaw_off.val += (pos.x - last_x.val) * 0.005
           let p = parts.pitch_off.val + (pos.y - last_y.val) * 0.002
@@ -260,14 +281,12 @@ fn three_install_controls(
         } else {
           Pass
         }
-      }
       PointerUp(..) | PointerCancel(_) => {
         dragging.val = false
         Consume
       }
       Wheel(delta~, ..) => {
-        let s = parts.radius_scale.val *
-          @libm.exp(-delta.y * 0.001)
+        let s = parts.radius_scale.val * @libm.exp(-delta.y * 0.001)
         parts.radius_scale.val = s.min(2.2).max(0.45)
         Consume
       }
@@ -283,6 +302,7 @@ fn three_install_controls(
 fn three_anim_step(
   parts : ThreeDemoParts,
   time : Double,
+  dt : Double,
   last_bake : Ref[Double],
 ) -> Unit {
   // Slow sunset drift; the sky re-bakes at most twice a second.
@@ -291,39 +311,47 @@ fn three_anim_step(
     (parts.update_sun)()
     last_bake.val = time
   }
-  ignore(parts.knot.position.set(
-    0.0, 26.0 + 4.0 * @libm.sin(time * 0.7), 0.0,
-  ))
+  ignore(parts.knot.position.set(0.0, 26.0 + 4.0 * @libm.sin(time * 0.7), 0.0))
   ignore(parts.knot.rotation.set(time * 0.3, time * 0.37, 0.0))
-  // Slow camera drift around the knot (plus pointer orbit offsets),
-  // kept above the water.
-  let yaw = 0.49 + time * 0.02 + parts.yaw_off.val
-  let radius = 62.0 * parts.radius_scale.val
-  let height =
-    (20.0 + @libm.sin(time * 0.05) * 5.0 + parts.pitch_off.val * 18.0)
-      .min(95.0)
-      .max(7.0)
-  ignore(parts.camera.position.set(
-    @libm.sin(yaw) * radius,
-    height,
-    @libm.cos(yaw) * radius,
-  ))
-  parts.camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
+  // Camera: a page-owned OrbitControls (direct-present three page)
+  // drives it when present; otherwise the legacy slow drift plus
+  // Director-drag offsets, kept above the water (RT mode unchanged).
+  match parts.orbit {
+    Some(controls) => {
+      let (x, y, z) = controls.update(dt)
+      let (tx, ty, tz) = controls.target()
+      ignore(parts.camera.position.set(x, y, z))
+      parts.camera.look_at(@three.Vector3::new(tx, ty, tz))
+    }
+    None => {
+      let yaw = 0.49 + time * 0.02 + parts.yaw_off.val
+      let radius = 62.0 * parts.radius_scale.val
+      let height = (20.0 + @libm.sin(time * 0.05) * 5.0 + parts.pitch_off.val * 18.0)
+        .min(95.0)
+        .max(7.0)
+      ignore(
+        parts.camera.position.set(
+          @libm.sin(yaw) * radius,
+          height,
+          @libm.cos(yaw) * radius,
+        ),
+      )
+      parts.camera.look_at(@three.Vector3::new(0.0, 22.0, 0.0))
+    }
+  }
 }
 
 ///|
 /// RT-blit finish: render into a fixed render target and sample it as
 /// a fullscreen sprite through the cocos host (standalone window path).
-#cfg(target = "native")
+#cfg(target="native")
 pub fn build_three_demo(
   gpu : @gpu_backend.CocosGpu,
 ) -> @director.Director[Unit] {
   let rt_width = 960
   let rt_height = 640
-  let parts = three_demo_setup(gpu, None, 960.0, 640.0, 1.0)
-  let target = @three.RenderTarget::new(
-    width=rt_width, height=rt_height,
-  )
+  let parts = three_demo_setup(gpu, None, 960.0, 640.0, 1.0, None)
+  let target = @three.RenderTarget::new(width=rt_width, height=rt_height)
   let rt_texture = target.textures[0]
   rt_texture.color_space = @three.SRGBColorSpace
   target.textures[0] = rt_texture
@@ -332,9 +360,9 @@ pub fn build_three_demo(
   parts.pipeline.render()
 
   // The RT's GPU texture, registered with the cocos host for sampling.
-  let rt_texture_data = parts.renderer
-    .backend
-    .get(@three.JsValue::of(target.textures[0]))
+  let rt_texture_data = parts.renderer.backend.get(
+    @three.JsValue::of(target.textures[0]),
+  )
   let rt_gpu_texture : @gpu.GPUTexture = rt_texture_data.get("texture").cast()
   let rt_gpu = match rt_gpu_texture.inner {
     @gpu.GPUTextureInner::Tex(texture) => texture
@@ -360,7 +388,7 @@ pub fn build_three_demo(
     while true {
       let dt = d.delta()
       time = time + dt
-      three_anim_step(parts, time, last_bake)
+      three_anim_step(parts, time, dt, last_bake)
       parts.pipeline.render()
       d.next_frame()
     }
@@ -373,30 +401,53 @@ pub fn build_three_demo(
 /// surface canvas (`gpu.canvas_context()`); the host presents with
 /// `gpu.present_frame()` instead of submitting a plan. Returns the
 /// director plus a resize hook (renderer size + camera aspect).
-#cfg(target = "native")
+/// With `orbit` present the control owns the camera (the page feeds
+/// it Pan/Scroll input) and the legacy Director-drag controls are
+/// not installed; without it, the legacy drift/drag runs as before.
+#cfg(target="native")
 pub fn build_three_demo_direct(
   gpu : @gpu_backend.CocosGpu,
   width : Double,
   height : Double,
   scale : Double,
+  orbit? : @orbit.OrbitControls,
 ) -> (@director.Director[Unit], (Double, Double, Double) -> Unit) {
   let parts = three_demo_setup(
-    gpu, Some(gpu.canvas_context()), width, height, scale,
+    gpu,
+    Some(gpu.canvas_context()),
+    width,
+    height,
+    scale,
+    orbit,
   )
+  // Align the first frame with the orbit state when present (the
+  // setup camera starts at a fixed pose).
+  match parts.orbit {
+    Some(controls) => {
+      let (x, y, z) = controls.position()
+      let (tx, ty, tz) = controls.target()
+      ignore(parts.camera.position.set(x, y, z))
+      parts.camera.look_at(@three.Vector3::new(tx, ty, tz))
+    }
+    None => ()
+  }
   // First frame populates the canvas backend texture data.
   parts.pipeline.render()
   gpu.present_frame()
   let d : @director.Director[Unit] = @director.Director::new(
     @render.Camera2D(@math.Size(width, height)),
   )
-  three_install_controls(d, parts)
+  match orbit {
+    Some(_) => ()
+    None => three_install_controls(d, parts)
+  }
   let _script = d.script(() => {
     let mut time = 0.0
     let last_bake : Ref[Double] = { val: -1.0, }
     while true {
       let dt = d.delta()
       time = time + dt
-      three_anim_step(parts, time, last_bake)
+      three_anim_step(parts, time, dt, last_bake)
       parts.pipeline.render()
       d.next_frame()
     }

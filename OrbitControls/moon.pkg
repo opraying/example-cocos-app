@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/math" @libm,
+  "opraying/ui-core/UiHostCore",
+}
+
+supported_targets = "native+js"

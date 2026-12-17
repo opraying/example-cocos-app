@@ -10,7 +10,8 @@
 /// the `@three` addons/controls DOM-registry twins are a separate
 /// world. Here the control state is plain `Double`s — no dependency
 /// on `@three.Object3D`, its `Vector3`, or cocos math types — so the
-/// component stays inside `UiCore` without coupling to the 3D engine.
+/// component stays engine-free (its only inputs are `Double`s and
+/// the portable `@UiHostCore.PanPhase`).
 ///
 /// Spherical convention (three.js `THREE.Spherical`):
 /// - `radius` — distance from the target;
@@ -38,14 +39,12 @@
 ///   to forward host pointer events at display rate; `update(dt)`
 ///   scales by `dt · 60` nominal frames.
 ///
-/// Integration TODO (next round): `UiPlayground`'s three page still
-/// drives its camera from the ad-hoc Director-input drag in
-/// `Game/three_demo.mbt` (`three_install_controls`). When that file
-/// is restructured, the page's Pan arm (`gesture.move_x/move_y`) and
-/// Scroll arm should also feed an `OrbitControls` owned by the
-/// playground tick, and `update(dt)`'s returned position applied to
-/// the demo camera each frame before `look_at`. Until then this
-/// component is exercised only by `orbit_controls_wbtest.mbt`.
+/// Integration: `UiPlayground`'s three/GLTF pages own one instance,
+/// feed it from their Pan arm (`gesture.move_x/move_y`) and Scroll
+/// arm, and the demo's animation step applies `update(dt)`'s
+/// returned position to the real camera before `look_at(target)`.
+/// With `auto_rotate_speed > 0` the camera slowly orbits on its own
+/// whenever the user is not dragging.
 
 ///|
 /// Minimal camera surface `OrbitControls` needs: a readable/writable
@@ -82,6 +81,7 @@ pub struct OrbitControls {
   priv max_polar : Double
   priv enable_damping : Bool
   priv damping_rate : Double
+  priv auto_rotate_speed : Double
 }
 
 ///|
@@ -100,9 +100,11 @@ fn wrap_azimuth(angle : Double) -> Double {
 /// target `(0, 0, 0)`, radius `10`, azimuth `0`, polar `PI / 2`,
 /// `rotate_speed` `0.005` rad/px, `zoom_speed` `0.001`,
 /// radius range `[1, 1000]`, polar range `[0.05, PI - 0.05]`,
-/// damping on with rate `5.0` /s. Radius and polar are clamped into
-/// their ranges; azimuth is normalized to `[-PI, PI)`; inverted
-/// limit pairs are swapped.
+/// damping on with rate `5.0` /s, `auto_rotate_speed` `0.0`
+/// (rad/s; when positive, `update(dt)` advances the azimuth by
+/// `speed · dt` whenever not dragging). Radius and polar are
+/// clamped into their ranges; azimuth is normalized to
+/// `[-PI, PI)`; inverted limit pairs are swapped.
 pub fn OrbitControls::new(
   target~ : (Double, Double, Double) = (0.0, 0.0, 0.0),
   radius~ : Double = 10.0,
@@ -116,6 +118,7 @@ pub fn OrbitControls::new(
   max_polar~ : Double = @libm.PI - 0.05,
   enable_damping~ : Bool = true,
   damping_rate~ : Double = 5.0,
+  auto_rotate_speed~ : Double = 0.0,
 ) -> OrbitControls {
   let (tx, ty, tz) = target
   let (min_r, max_r) =
@@ -150,6 +153,7 @@ pub fn OrbitControls::new(
     max_polar: max_p,
     enable_damping,
     damping_rate,
+    auto_rotate_speed,
   }
 }
 
@@ -163,6 +167,7 @@ pub fn OrbitControls::new(
 pub fn OrbitControls::spherical_from_position(
   pos : (Double, Double, Double),
   target : (Double, Double, Double),
+  auto_rotate_speed~ : Double = 0.0,
 ) -> OrbitControls {
   let (px, py, pz) = pos
   let (tx, ty, tz) = target
@@ -171,11 +176,11 @@ pub fn OrbitControls::spherical_from_position(
   let dz = pz - tz
   let radius = (dx * dx + dy * dy + dz * dz).sqrt()
   if radius == 0.0 {
-    return OrbitControls::new(target~)
+    return OrbitControls::new(target~, auto_rotate_speed~)
   }
   let polar = @libm.acos(clamp_double(dy / radius, -1.0, 1.0))
   let azimuth = @libm.atan2(dx, dz)
-  OrbitControls::new(target~, radius~, azimuth~, polar~)
+  OrbitControls::new(target~, radius~, azimuth~, polar~, auto_rotate_speed~)
 }
 
 ///|
@@ -195,6 +200,14 @@ pub fn OrbitControls::azimuth(self : OrbitControls) -> Double {
 /// `[min_polar, max_polar]`.
 pub fn OrbitControls::polar(self : OrbitControls) -> Double {
   self.polar
+}
+
+///|
+/// Auto-rotate speed in rad/s (`0.0` = off; see `OrbitControls::new`).
+pub fn OrbitControls::auto_rotate_speed(
+  self : OrbitControls,
+) -> Double {
+  self.auto_rotate_speed
 }
 
 ///|
@@ -337,18 +350,24 @@ pub fn OrbitControls::on_wheel(self : OrbitControls, delta_y : Double) -> Unit {
 ///|
 /// Advance damping by `dt` seconds and return the desired camera
 /// position. While dragging this is a pure read of `position()`
-/// (moves apply directly); after release the fling velocity is
-/// applied at nominal `dt · 60` frames and decayed by
-/// `exp(-damping_rate · dt)` per call until it snaps to zero.
-/// Callers should clamp `dt` (the playground tick already caps at
-/// 0.25s) so a long stall cannot teleport the camera.
+/// (moves apply directly, and auto-rotate pauses); after release
+/// the fling velocity is applied at nominal `dt · 60` frames and
+/// decayed by `exp(-damping_rate · dt)` per call until it snaps to
+/// zero. With `auto_rotate_speed > 0` the azimuth also advances by
+/// `speed · dt` whenever not dragging. Callers should clamp `dt`
+/// (the playground tick already caps at 0.25s) so a long stall
+/// cannot teleport the camera.
 pub fn OrbitControls::update(
   self : OrbitControls,
   dt : Double,
 ) -> (Double, Double, Double) {
   if !self.dragging && dt > 0.0 {
     let frames = dt * 60.0
-    self.azimuth = wrap_azimuth(self.azimuth + self.vel_azimuth * frames)
+    self.azimuth = wrap_azimuth(
+      self.azimuth +
+      self.auto_rotate_speed * dt +
+      self.vel_azimuth * frames,
+    )
     self.polar =
       clamp_double(self.polar + self.vel_polar * frames, self.min_polar, self.max_polar)
     let decay = if self.enable_damping {

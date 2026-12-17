@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/OrbitControls"
+
+import {
+  "opraying/ui-core/UiHostCore",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct OrbitControls {
+  // private fields
+}
+pub fn[C : OrbitCamera] OrbitControls::apply_to(Self, C) -> Unit
+pub fn OrbitControls::auto_rotate_speed(Self) -> Double
+pub fn OrbitControls::azimuth(Self) -> Double
+pub fn OrbitControls::new(target? : (Double, Double, Double), radius? : Double, azimuth? : Double, polar? : Double, rotate_speed? : Double, zoom_speed? : Double, min_radius? : Double, max_radius? : Double, min_polar? : Double, max_polar? : Double, enable_damping? : Bool, damping_rate? : Double, auto_rotate_speed? : Double) -> Self
+pub fn OrbitControls::on_pan_begin(Self, Double, Double) -> Unit
+pub fn OrbitControls::on_pan_cancel(Self) -> Unit
+pub fn OrbitControls::on_pan_end(Self) -> Unit
+pub fn OrbitControls::on_pan_gesture(Self, @UiHostCore.PanPhase, Double, Double) -> Unit
+pub fn OrbitControls::on_pan_move(Self, Double, Double) -> Unit
+pub fn OrbitControls::on_wheel(Self, Double) -> Unit
+pub fn OrbitControls::polar(Self) -> Double
+pub fn OrbitControls::position(Self) -> (Double, Double, Double)
+pub fn OrbitControls::radius(Self) -> Double
+pub fn OrbitControls::set_target(Self, (Double, Double, Double)) -> Unit
+pub fn OrbitControls::spherical_from_position((Double, Double, Double), (Double, Double, Double), auto_rotate_speed? : Double) -> Self
+pub fn OrbitControls::target(Self) -> (Double, Double, Double)
+pub fn OrbitControls::update(Self, Double) -> (Double, Double, Double)
+
+// Type aliases
+
+// Traits
+pub(open) trait OrbitCamera {
+  fn orbit_position(Self) -> (Double, Double, Double)
+  fn set_orbit_position(Self, (Double, Double, Double)) -> Unit
+}
