@@ -5,6 +5,7 @@ import {
   "opraying/cocos-app/AudioWebAudio" @aaudio,
   "opraying/cocos-app/AudioCaps" @acaps,
   "opraying/cocos-app/ImageHost" @imghost,
+  "opraying/cocos-app/HttpHost" @httphost,
   "opraying/cocos-app/VideoHost" @vidhost,
   "opraying/cocos-app/BackendWebGpu" @gpu_backend,
   "opraying/cocos-app/BackendMacos" @backend,

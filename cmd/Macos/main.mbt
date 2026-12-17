@@ -60,6 +60,7 @@ fn parse_demo() -> String {
 ///|
 fn main {
   @imghost.install_imageio_decoder()
+  @httphost.install_caps_http_fetcher()
   @vidhost.install_macos_video_provider()
   let seconds = parse_seconds()
   let demo = parse_demo()
