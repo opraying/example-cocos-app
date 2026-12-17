@@ -1,7 +1,7 @@
 # Cocos MBT Playground
 
 `opraying/cocos-app` — a small integration app that runs the upstream
-[bobzhang/cocos2d.mbt](https://github.com/bobzhang/cocos2d.mbt) engine core
+[opraying/cocos2d.mbt](https://github.com/opraying/cocos2d.mbt) engine core
 on **opraying backends**: `opraying/webgpu` (native wgpu executor) hosted in
 an AppKit/CAMetalLayer window via `opraying/objc2`, packaged with
 `mx` (`opraying/xtool`). Modeled on `opraying/design-studio`'s layout.

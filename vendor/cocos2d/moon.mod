@@ -1,8 +1,8 @@
-name = "bobzhang/cocos2d"
+name = "opraying/cocos2d"
 
 version = "0.0.1"
 
-repository = "https://github.com/bobzhang/cocos2d.mbt"
+repository = "https://github.com/opraying/cocos2d.mbt"
 
 readme = "README.md"
 

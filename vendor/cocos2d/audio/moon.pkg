@@ -1,5 +1,5 @@
 import {
-  "bobzhang/cocos2d/arena",
+  "opraying/cocos2d/arena",
   "moonbitlang/core/cmp",
   "moonbitlang/core/math" @libm,
 }

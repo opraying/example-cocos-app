@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/cocos2d/audio"
+package "opraying/cocos2d/audio"
 
 import {
-  "bobzhang/cocos2d/arena",
+  "opraying/cocos2d/arena",
   "moonbitlang/core/debug",
 }
 

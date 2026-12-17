@@ -1,4 +1,4 @@
 import {
-  "bobzhang/cocos2d/math",
-  "bobzhang/cocos2d/scene",
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/scene",
 }

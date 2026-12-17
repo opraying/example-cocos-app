@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/cocos2d/arena"
+package "opraying/cocos2d/arena"
 
 import {
   "moonbitlang/core/debug",

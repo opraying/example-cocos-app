@@ -1,7 +1,7 @@
 # cocos-app
 
 `opraying/cocos-app` (`native`) is a small integration app: the vendored
-`bobzhang/cocos2d` engine core running on `opraying/webgpu` +
+`opraying/cocos2d` engine core running on `opraying/webgpu` +
 `opraying/objc2` backends, packaged with `mx` (`opraying/xtool`). It mirrors
 `opraying/design-studio`'s layout on a game-engine workload. The upstream
 core under `vendor/cocos2d/` is **not** ours to edit casually — integration
@@ -11,7 +11,7 @@ lives in `BackendWebGpu/` and `Game/`.
 
 | Path | Role |
 | --- | --- |
-| `vendor/cocos2d/` | Vendored upstream `bobzhang/cocos2d.mbt` (MIT), wired via `moon.work`; do not fork-edit its core |
+| `vendor/cocos2d/` | Vendored upstream `opraying/cocos2d.mbt` (MIT), wired via `moon.work`; do not fork-edit its core |
 | `vendor/ui-host/`, `vendor/fabric/`, `vendor/taffy/`, `vendor/reactive/`, `vendor/host-value/`, `vendor/motion/`, `vendor/tailwind/`, `vendor/colors/` | Vendored `opraying/ui-host` closure for embedded-mode experiments; patchable here, never edit the live `~/Workspace/github/mbt-*` checkouts for this project |
 | `BackendWebGpu/` | WebGPU backend (`CocosGpu::submit` over `RenderPlan`), `AppleMetalHost` CAMetalLayer surface, AppKit `run_game` host |
 | `Game/` | Fireworks game adapted from upstream `examples/fireworks` (pixel-font hint; no audio yet) |
@@ -85,5 +85,5 @@ lives in `BackendWebGpu/` and `Game/`.
   `BackendWebGpu/` or `Game/` → `./scripts/check-fmt.sh write` →
   `mx run -t macos-arm64 --release -- --seconds 6` → `mx pack` → commit.
 - **Releases**: standalone app snapshot (not published to the MoonBit
-  registry); never bump upstream `opraying/*` or vendored `bobzhang/cocos2d`
+  registry); never bump upstream `opraying/*` or vendored `opraying/cocos2d`
   versions by hand — re-vendor upstream deliberately and re-run `./scripts/ci.sh`.

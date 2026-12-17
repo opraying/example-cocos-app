@@ -1,7 +1,7 @@
 // Vendor wiring: upstream checkouts are vendored under vendor/ and
 // resolved by this workspace file, so experiments can patch them freely
 // without touching the live checkouts other work depends on:
-//   vendor/cocos2d    bobzhang/cocos2d.mbt engine core (MIT)
+//   vendor/cocos2d    opraying/cocos2d.mbt engine core (MIT)
 //   vendor/ui-host    opraying/ui-host (HostAppKit/UiHost/UiGpuView, …)
 //   vendor/fabric     opraying/fabric (style engine used by ui-host)
 //   vendor/taffy      opraying/taffy (layout)

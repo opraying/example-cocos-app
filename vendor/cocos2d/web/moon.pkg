@@ -1,13 +1,13 @@
 #cfg(any(target="js", target="wasm-gc"))
 import {
-  "bobzhang/cocos2d/math",
-  "bobzhang/cocos2d/arena",
-  "bobzhang/cocos2d/audio",
-  "bobzhang/cocos2d/render",
-  "bobzhang/cocos2d/input",
-  "bobzhang/cocos2d/director",
-  "bobzhang/cocos2d/scene",
-  "bobzhang/cocos2d/text",
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/audio",
+  "opraying/cocos2d/render",
+  "opraying/cocos2d/input",
+  "opraying/cocos2d/director",
+  "opraying/cocos2d/scene",
+  "opraying/cocos2d/text",
 }
 
 // Browser-only: every file is gated to js and/or wasm-gc, so packages that

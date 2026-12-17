@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/cocos2d/action"
+package "opraying/cocos2d/action"
 
 import {
-  "bobzhang/cocos2d/math",
+  "opraying/cocos2d/math",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }

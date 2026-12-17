@@ -1,6 +1,6 @@
 # Capability audit — cocos2d.mbt on opraying backends (2026-12-16)
 
-Scope: what the vendored `bobzhang/cocos2d` core can do, what our
+Scope: what the vendored `opraying/cocos2d` core can do, what our
 `GpuCore`/`CocosGpu`/`GpuBrowser` backends support, and what remains
 below flagship (T0) level. Evidence: the 9 upstream demos adapted/run
 in this repo, upstream's own 675-test suite (untouched, all passing),
@@ -47,7 +47,7 @@ WebGPU (Chrome).
 
 ### Vendor deviations (cocos-app only)
 
-`vendor/cocos2d` differs from upstream `bobzhang/cocos2d@ef2132d` in
+`vendor/cocos2d` differs from upstream `opraying/cocos2d@ef2132d` in
 exactly the custom-shader extension: `render/types.mbt` gains
 `ShaderDef` and `Material.shader` (one golden in
 `render/render_test.mbt` updated for the new field), `scene/visual.mbt`

@@ -1,12 +1,12 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "bobzhang/cocos2d/ui"
+package "opraying/cocos2d/ui"
 
 import {
-  "bobzhang/cocos2d/arena",
-  "bobzhang/cocos2d/input",
-  "bobzhang/cocos2d/math",
-  "bobzhang/cocos2d/scene",
-  "bobzhang/cocos2d/text",
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/input",
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/scene",
+  "opraying/cocos2d/text",
   "moonbitlang/core/debug",
 }
 

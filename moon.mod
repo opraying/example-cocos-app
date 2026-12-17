@@ -1,4 +1,4 @@
-// Cocos MBT Playground — bobzhang/cocos2d core + opraying backends
+// Cocos MBT Playground — opraying/cocos2d core + opraying backends
 // (WebGPU + objc2/AppKit on macOS), packaged with mx (opraying/xtool).
 //
 // The engine core is vendored under vendor/cocos2d and wired in through
@@ -23,12 +23,12 @@ supported_targets = "native+js"
 description = "Cocos2d.mbt core on opraying WebGPU/objc2 backends, mx-packaged"
 
 import {
-  "bobzhang/cocos2d@0.0.1",
+  "opraying/cocos2d@0.0.1",
   "opraying/webgpu@0.6.7",
   "opraying/objc2@0.9.10",
   "opraying/ui-host@0.1.69",
   "opraying/webaudio@0.5.14",
   "opraying/js@0.2.3",
   "opraying/typegpu@0.1.0",
-  "moonbit-community/three@0.2.0",
+  "opraying/three@0.2.0",
 }
