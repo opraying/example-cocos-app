@@ -1,0 +1,105 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/Game"
+
+import {
+  "moonbitlang/core/builtin",
+  "opraying/cocos-app/GpuCore",
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/audio",
+  "opraying/cocos2d/director",
+  "opraying/cocos2d/math",
+  "opraying/typegpu/TypeGpu",
+}
+
+// Values
+pub fn build(&@GpuCore.TextureHost, &AudioDriver) -> Session
+
+pub fn build_shader_gallery(&@GpuCore.TextureHost) -> @director.Director[Unit]
+
+pub fn build_widgets(&@GpuCore.TextureHost) -> @director.Director[Unit]
+
+pub let cells : Array[UInt32]
+
+pub let design : @math.Size
+
+pub fn dissolve_mask(Double, Double, Double) -> Double
+
+pub let dissolve_shader_dissolve_mask_gpu_fn : @TypeGpu.GpuFn
+
+pub let dissolve_shader_fract_gpu_fn : @TypeGpu.GpuFn
+
+pub fn flag_uv(Double, Double, Double) -> Vec2f
+
+pub let gallery_design : @math.Size
+
+pub let gallery_shaders_flag_uv_gpu_fn : @TypeGpu.GpuFn
+
+pub let gallery_shaders_mirror_uv_gpu_fn : @TypeGpu.GpuFn
+
+pub let gallery_shaders_pixelate_uv_gpu_fn : @TypeGpu.GpuFn
+
+pub let gallery_shaders_plasma_value_gpu_fn : @TypeGpu.GpuFn
+
+pub let gallery_shaders_radial_wipe_mask_gpu_fn : @TypeGpu.GpuFn
+
+pub let gallery_shaders_ripple_uv_gpu_fn : @TypeGpu.GpuFn
+
+pub let gallery_shaders_swirl_uv_gpu_fn : @TypeGpu.GpuFn
+
+pub let life_compute_life_step_gpu_fn : @TypeGpu.GpuFn
+
+pub fn life_step(Vec3u, Int32, Int32) -> Unit
+
+pub fn mirror_uv(Double, Double, Double) -> Vec2f
+
+pub let next_cells : Array[UInt32]
+
+pub fn pixelate_uv(Double, Double, Double) -> Vec2f
+
+pub fn plasma_value(Double, Double, Double) -> Double
+
+pub fn radial_wipe_mask(Double, Double, Double) -> Double
+
+pub fn rebind(Session, &@GpuCore.TextureHost) -> Unit
+
+pub fn ripple_uv(Double, Double, Double) -> Vec2f
+
+pub fn swirl_uv(Double, Double, Double) -> Vec2f
+
+pub let three_design : @math.Size
+
+pub fn video_fixture_mp4() -> Bytes
+
+pub let widgets_design : @math.Size
+
+// Errors
+
+// Types and methods
+pub struct Session {
+  // private fields
+}
+pub fn Session::director(Self) -> @director.Director[Unit]
+
+pub struct Vec2f {
+  x : Double
+  y : Double
+}
+pub fn Vec2f::Vec2f(Double, Double) -> Self
+
+pub struct Vec3u {
+  x : UInt32
+  y : UInt32
+  z : UInt32
+}
+pub fn Vec3u::Vec3u(UInt32, UInt32, UInt32) -> Self
+
+// Type aliases
+pub using @builtin {type Array as StorageArray}
+
+// Traits
+pub(open) trait AudioDriver {
+  fn create_pcm(Self, @audio.Pcm) -> @arena.Handle[@audio.SoundInfo]
+  fn play(Self, @arena.Handle[@audio.SoundInfo], Double, Double, Double) -> @arena.Handle[@audio.VoiceInfo]
+  fn set_master_volume(Self, Double) -> Unit
+  fn pump(Self) -> Unit
+}

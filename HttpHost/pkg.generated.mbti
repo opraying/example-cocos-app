@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/HttpHost"
+
+// Values
+pub fn fetch_url_bytes_sync(String, timeout_s? : Double) -> Bytes?
+
+pub fn host_fetcher(String) -> Array[Double]?
+
+pub fn install_caps_http_fetcher() -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

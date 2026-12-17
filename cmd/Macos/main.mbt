@@ -154,6 +154,18 @@ fn main {
         gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
       )
     }
+    "fireworks" => {
+      let audio = @acaps.Driver::new_macos()
+      let director = @game.build(gpu, audio).director()
+      @backend.run_game(
+        gpu,
+        director,
+        design=@game.design,
+        title="Cocos MBT Playground - Fireworks (WebGPU)",
+        seconds~,
+        gamepad=(gamepad : &@caps_gamepad.GamepadDriver),
+      )
+    }
     _ => {
       let audio = @acaps.Driver::new_macos()
       let director = @game.build(gpu, audio).director()

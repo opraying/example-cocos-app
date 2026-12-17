@@ -1,0 +1,55 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/UiCore"
+
+import {
+  "moonbitlang/core/ref",
+  "opraying/caps/Gamepad",
+  "opraying/cocos-app/Game",
+  "opraying/cocos2d/director",
+  "opraying/objc2/Objc2Runtime",
+  "opraying/objc2/QuartzCore",
+  "opraying/ui-core/UiHostCore",
+  "opraying/ui-runtime/UiHost",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub enum Page {
+  Menu
+  Game
+  Three
+  Video
+  Gltf
+  Defender
+  Configurator
+}
+
+pub struct UiPlayground {
+  page : @ref.Ref[Page]
+  game_session : @ref.Ref[@Game.Session?]
+  // private fields
+}
+pub fn UiPlayground::active_director(Self) -> @director.Director[Unit]?
+pub fn UiPlayground::build_menu(Self) -> Unit
+pub fn UiPlayground::dbg(Self, String) -> Unit
+pub fn UiPlayground::new(@UiHost.UiHostSession[Int32], seconds? : Double, on_quit? : () -> Unit, make_audio? : () -> &@Game.AudioDriver, gamepad? : &@Gamepad.GamepadDriver) -> Self
+pub fn UiPlayground::on_destroy_surface(Self) -> Unit
+pub fn UiPlayground::on_event(Self, Int32, @UiHostCore.HostEvent) -> Unit
+pub fn UiPlayground::on_resize_dims(Self, Int32, Int32, Double) -> Unit
+pub fn UiPlayground::on_surface_ready(Self, @QuartzCore.CAMetalLayer, Int32, Int32, Double) -> Unit
+pub fn UiPlayground::set_display_sub(Self, @Objc2Runtime.Subscription) -> Unit
+pub fn UiPlayground::show_configurator(Self) -> Unit
+pub fn UiPlayground::show_defender(Self) -> Unit
+pub fn UiPlayground::show_game(Self) -> Unit
+pub fn UiPlayground::show_gltf(Self) -> Unit
+pub fn UiPlayground::show_menu(Self) -> Unit
+pub fn UiPlayground::show_three(Self) -> Unit
+pub fn UiPlayground::show_video(Self) -> Unit
+pub fn UiPlayground::tick_at(Self, Double) -> Unit
+
+// Type aliases
+
+// Traits

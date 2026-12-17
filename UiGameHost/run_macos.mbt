@@ -91,7 +91,7 @@ pub fn run(
   )
   playground.build_menu()
   match start_page {
-    "game" => playground.show_game()
+    "game" | "fireworks" => playground.show_game()
     "three" => playground.show_three()
     "video" => playground.show_video()
     "gltf" => playground.show_gltf()

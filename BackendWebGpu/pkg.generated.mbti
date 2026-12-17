@@ -1,0 +1,71 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/BackendWebGpu"
+
+import {
+  "opraying/cocos-app/GpuCore",
+  "opraying/cocos2d/arena",
+  "opraying/cocos2d/asset",
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/render",
+  "opraying/cocos2d/text",
+  "opraying/objc2/QuartzCore",
+  "opraying/webgpu/WebGPU",
+}
+
+// Values
+pub fn assets(CocosGpu) -> @asset.Assets
+
+pub fn fetch_text_file(String, (String) -> Unit, on_error? : (String) -> Unit) -> Unit
+
+pub fn gpu_loader(CocosGpu) -> GpuLoader
+
+// Errors
+
+// Types and methods
+pub struct AppleMetalHost {
+  // private fields
+}
+pub fn AppleMetalHost::height_px(Self) -> UInt32
+pub fn AppleMetalHost::layer(Self) -> @QuartzCore.CAMetalLayer
+pub fn AppleMetalHost::new(UInt32, UInt32, scale? : Double) -> Self
+pub fn AppleMetalHost::resize(Self, UInt32, UInt32, Double) -> Bool
+pub fn AppleMetalHost::width_px(Self) -> UInt32
+pub impl @WebGPU.GpuSurfaceHost for AppleMetalHost
+
+pub struct CocosGpu {
+  // private fields
+}
+pub fn CocosGpu::canvas_context(Self) -> @WebGPU.GpuCanvasContext
+pub fn CocosGpu::create_texture(Self, Int32, Int32, Bytes) -> @arena.Handle[@render.Texture]
+pub fn CocosGpu::destroy_texture(Self, @arena.Handle[@render.Texture]) -> Unit
+pub fn CocosGpu::fetch_text(Self, String, (String) -> Unit, on_error? : (String) -> Unit) -> Unit
+pub fn CocosGpu::gpu_device(Self) -> @WebGPU.GpuDevice
+pub fn CocosGpu::layer(Self) -> @QuartzCore.CAMetalLayer
+pub fn CocosGpu::load_texture(Self, String, on_ready? : (@arena.Handle[@render.Texture], @render.Texture) -> Unit, on_error? : (String) -> Unit) -> @arena.Handle[@render.Texture]
+pub fn CocosGpu::new(AppleMetalHost) -> Self
+pub fn CocosGpu::new_with_layer(@QuartzCore.CAMetalLayer, UInt32, UInt32, scale? : Double) -> Self
+pub fn CocosGpu::present_frame(Self) -> Unit
+pub fn CocosGpu::register_external_texture(Self, @WebGPU.GpuTexture, Int32, Int32) -> @arena.Handle[@render.Texture]
+pub fn CocosGpu::submit(Self, @render.RenderPlan) -> Unit
+pub fn CocosGpu::sync_size(Self, Double, Double, Double) -> Unit
+pub fn CocosGpu::system_font(Self, family? : String, size? : Double, weight? : String, resolution? : Double, chars? : String) -> @text.FontFace
+pub fn CocosGpu::texture(Self, @arena.Handle[@render.Texture]) -> @render.Texture?
+pub fn CocosGpu::upload_texture(Self, @arena.Handle[@render.Texture], Int32, Int32, Bytes) -> Unit
+pub fn CocosGpu::viewport(Self) -> @math.Size
+pub impl @GpuCore.TextureHost for CocosGpu
+
+pub struct ExternalMetalHost {
+  // private fields
+}
+pub fn ExternalMetalHost::new(@QuartzCore.CAMetalLayer, UInt32, UInt32, scale? : Double) -> Self
+pub fn ExternalMetalHost::scale(Self) -> Double
+pub impl @WebGPU.GpuSurfaceHost for ExternalMetalHost
+
+pub struct GpuLoader {
+  // private fields
+}
+pub impl @asset.AssetLoader for GpuLoader
+
+// Type aliases
+
+// Traits
