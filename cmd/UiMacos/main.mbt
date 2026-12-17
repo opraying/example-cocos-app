@@ -40,6 +40,23 @@ fn parse_seconds() -> Double {
 }
 
 ///|
+/// `--page <game|three>` or env `COCOS_APP_PAGE`: open directly on an
+/// engine page instead of the menu (smoke runs / screenshots).
+fn parse_page() -> String {
+  let mut page = @env.get_env_var("COCOS_APP_PAGE").unwrap_or("")
+  let args = @env.args()
+  let mut i = 1
+  while i < args.length() {
+    if args[i] == "--page" && i + 1 < args.length() {
+      i += 1
+      page = args[i]
+    }
+    i += 1
+  }
+  page
+}
+
+///|
 fn main {
-  @uihost.run(seconds=parse_seconds())
+  @uihost.run(seconds=parse_seconds(), start_page=parse_page())
 }

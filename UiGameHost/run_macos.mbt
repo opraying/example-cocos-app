@@ -34,6 +34,7 @@ fn key_from_code(code : UInt16, chars : String) -> @input.Key {
 pub fn run(
   title~ : String = "Cocos MBT Playground (UI host)",
   seconds~ : Double = 0.0,
+  start_page~ : String = "",
 ) -> Unit {
   let app_ns = @AppKit.ns_app()
   ignore(
@@ -81,6 +82,11 @@ pub fn run(
     session.add_global_event_sink(fn(id, ev) { playground.on_event(id, ev) }),
   )
   playground.build_menu()
+  match start_page {
+    "game" => playground.show_game()
+    "three" => playground.show_three()
+    _ => ()
+  }
 
   let decl = @Objc2Runtime.ClassDecl::anonymous()
     |> @AppKit.NSWindowDelegate::on_window_will_close(fn(_me, _note) {
@@ -123,7 +129,7 @@ pub fn run(
     @AppKit.NSEventMask::key_down(),
     fn(ev) {
       match playground.page.val {
-        Game => {
+        Game | Three => {
           let key = key_from_code(
             ev.key_code(),
             ev.characters_ignoring_modifiers().unwrap_or(""),
@@ -131,9 +137,9 @@ pub fn run(
           playground.dbg(
             "monitor keydown code=\{ev.key_code()} chars=\{ev.characters_ignoring_modifiers().unwrap_or("")}",
           )
-          match playground.game_session.val {
-            Some(sess) => {
-              sess.director().post(@input.KeyDown(key, repeat=ev.is_a_repeat()))
+          match playground.active_director() {
+            Some(director) => {
+              director.post(@input.KeyDown(key, repeat=ev.is_a_repeat()))
               if key == @input.Escape {
                 playground.show_menu()
               }

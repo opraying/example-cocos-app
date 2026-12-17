@@ -1,6 +1,7 @@
 import {
   "opraying/cocos2d/math",
   "opraying/cocos2d/input",
+  "opraying/cocos2d/director" @director,
   "opraying/cocos-app/BackendWebGpu" @backend,
   "opraying/cocos-app/Game" @game,
   "opraying/cocos-app/AudioWebAudio" @aaudio,

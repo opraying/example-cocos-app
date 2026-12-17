@@ -22,6 +22,7 @@
 pub enum Page {
   Menu
   Game
+  Three
 }
 
 ///|
@@ -30,11 +31,13 @@ pub struct UiPlayground {
   page : Ref[Page]
   priv container : Ref[Int32]
   priv start_btn : Ref[Int32]
+  priv three_btn : Ref[Int32]
   priv back_btn : Ref[Int32]
   priv pause_btn : Ref[Int32]
   priv gpu_node : Ref[Int32]
   priv gpu : Ref[@backend.CocosGpu?]
   game_session : Ref[@game.Session?]
+  priv three_director : Ref[@director.Director[Unit]?]
   priv audio : Ref[@aaudio.Driver?]
   priv paused : Ref[Bool]
   priv last : Ref[Double]
@@ -91,6 +94,23 @@ fn button(
 }
 
 ///|
+/// The engine director for the current engine page (fireworks session
+/// or the three.js component), if one is built.
+pub fn UiPlayground::active_director(
+  self : UiPlayground,
+) -> @director.Director[Unit]? {
+  match self.page.val {
+    Game =>
+      match self.game_session.val {
+        Some(sess) => Some(sess.director())
+        None => None
+      }
+    Three => self.three_director.val
+    Menu => None
+  }
+}
+
+///|
 fn UiPlayground::remove_container(self : UiPlayground) -> Unit {
   let cid = self.container.val
   if cid >= 0 {
@@ -117,17 +137,24 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
     session, "Fireworks as a ui:custom:gpu component", "text-base text-neutral-500",
   )
   let start = button(session, "Start Fireworks", "px-8 py-3")
+  let three = button(session, "Start Three Ocean", "px-8 py-3")
   let hint = label(
     session, "Click Start, then tap the sky to launch rockets.", "text-sm text-neutral-400",
+  )
+  let hint3 = label(
+    session, "Three.js ocean as a ui:custom:gpu component (same host, shared GPU device).", "text-sm text-neutral-400",
   )
   session.insert_before(root_id, container)
   session.insert_before(container, title)
   session.insert_before(container, sub)
   session.insert_before(container, start)
+  session.insert_before(container, three)
   session.insert_before(container, hint)
+  session.insert_before(container, hint3)
   session.end_batch()
   self.container.val = container
   self.start_btn.val = start
+  self.three_btn.val = three
   self.back_btn.val = -1
   self.pause_btn.val = -1
   self.gpu_node.val = -1
@@ -135,7 +162,11 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
 }
 
 ///|
-fn UiPlayground::build_game_page(self : UiPlayground) -> Unit {
+fn UiPlayground::build_engine_page(
+  self : UiPlayground,
+  page : Page,
+  status_text : String,
+) -> Unit {
   let session = self.session
   session.begin_batch()
   let root_id = session.root_node().id
@@ -147,7 +178,7 @@ fn UiPlayground::build_game_page(self : UiPlayground) -> Unit {
   )
   let back = button(session, "Back", "px-4 py-2")
   let pause = button(session, "Pause", "px-4 py-2")
-  let status = label(session, "Tap the sky to launch rockets", "text-sm")
+  let status = label(session, status_text, "text-sm")
   session.insert_before(overlay, back)
   session.insert_before(overlay, pause)
   session.insert_before(overlay, status)
@@ -163,7 +194,7 @@ fn UiPlayground::build_game_page(self : UiPlayground) -> Unit {
   self.back_btn.val = back
   self.pause_btn.val = pause
   self.gpu_node.val = gpu_node
-  self.page.val = Game
+  self.page.val = page
   session.end_batch()
 }
 
@@ -172,16 +203,25 @@ pub fn UiPlayground::show_game(self : UiPlayground) -> Unit {
   self.dbg("show_game: mounting canvas page")
   self.remove_container()
   self.paused.val = false
-  self.build_game_page()
+  self.build_engine_page(Game, "Tap the sky to launch rockets")
   println("UiPlayground: game page mounted, waiting for surface…")
+}
+
+///|
+pub fn UiPlayground::show_three(self : UiPlayground) -> Unit {
+  self.dbg("show_three: mounting three ocean page")
+  self.remove_container()
+  self.paused.val = false
+  self.build_engine_page(Three, "Three.js ocean — shared GPU device")
+  println("UiPlayground: three page mounted, waiting for surface…")
 }
 
 ///|
 pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
   // Detach the GPU surface but retain the session: the director freezes
   // (paused) and resumes on the next mount after texture rebind.
-  match self.game_session.val {
-    Some(sess) => sess.director().set_paused(true)
+  match self.active_director() {
+    Some(d) => d.set_paused(true)
     None => ()
   }
   self.gpu.val = None
@@ -191,6 +231,40 @@ pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
 }
 
 ///|
+///|
+/// three.js component attach: build a fresh demo director on this
+/// surface's device. three GPU resources (render targets, PMREM) are
+/// bound to the device wrapper they were created on, so unlike the
+/// fireworks session the three director is not retained across surface
+/// loss — it is dropped on destroy and rebuilt here (one PMREM bake).
+fn UiPlayground::attach_three(
+  self : UiPlayground,
+  layer : @QuartzCore.CAMetalLayer,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.gpu.val {
+    Some(_) => ()
+    None => {
+      let gpu = @backend.CocosGpu::new_with_layer(
+        layer,
+        px_w.reinterpret_as_uint(),
+        px_h.reinterpret_as_uint(),
+        scale~,
+      )
+      let d = @game.build_three_demo(gpu)
+      @core.prepare_with(gpu.viewport(), d, design=@game.three_design)
+      self.three_director.val = Some(d)
+      self.gpu.val = Some(gpu)
+      println(
+        "UiPlayground: three surface ready \{px_w}x\{px_h} @\{scale}x, ocean attached",
+      )
+      self.dbg("attach_three: px=\{px_w}x\{px_h} scale=\{scale}")
+    }
+  }
+}
+
 fn UiPlayground::attach(
   self : UiPlayground,
   layer : @QuartzCore.CAMetalLayer,
@@ -250,6 +324,7 @@ pub fn UiPlayground::on_surface_ready(
 ) -> Unit {
   match self.page.val {
     Game => self.attach(layer, px_w, px_h, scale)
+    Three => self.attach_three(layer, px_w, px_h, scale)
     Menu => ()
   }
 }
@@ -270,7 +345,7 @@ pub fn UiPlayground::on_resize_dims(
   scale : Double,
 ) -> Unit {
   match self.page.val {
-    Game =>
+    Game | Three =>
       match self.gpu.val {
         Some(gpu) =>
           gpu.sync_size(
@@ -291,9 +366,15 @@ pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
   self.dbg("surface destroyed: freezing director, retaining session")
   // Surface loss freezes the game in place; the session (director,
   // scene, scripts) is retained and rebinds on the next surface.
-  match self.game_session.val {
-    Some(sess) => sess.director().set_paused(true)
-    None => ()
+  // The three component instead drops its director (device-bound GPU
+  // resources); it rebuilds on the next attach.
+  match self.page.val {
+    Three => self.three_director.val = None
+    _ =>
+      match self.game_session.val {
+        Some(sess) => sess.director().set_paused(true)
+        None => ()
+      }
   }
   self.gpu.val = None
   println("UiPlayground: surface destroyed, engine detached")
@@ -306,11 +387,12 @@ fn UiPlayground::post_pointer(
   x : Double,
   y : Double,
 ) -> Unit {
-  match (self.gpu.val, self.game_session.val) {
-    (Some(gpu), Some(sess)) => {
-      let director = sess.director()
+  match (self.gpu.val, self.active_director()) {
+    (Some(gpu), Some(director)) => {
       // Host coords are y-down (flipped AppKit container); cocos input
       // expects y-up viewport points. The Director converts to world.
+      // (The three component's script currently ignores pointer input;
+      // routing is shared so orbit control can hook in later.)
       let pos = @math.Vec2(x, gpu.viewport().height - y)
       let event = match kind {
         0 => @input.PointerDown(id=0, pos~)
@@ -333,12 +415,14 @@ pub fn UiPlayground::on_event(
     Press =>
       if id == self.start_btn.val {
         self.show_game()
+      } else if id == self.three_btn.val {
+        self.show_three()
       } else if id == self.back_btn.val {
         self.show_menu()
       } else if id == self.pause_btn.val {
         self.paused.val = !self.paused.val
-        match self.game_session.val {
-          Some(sess) => sess.director().set_paused(self.paused.val)
+        match self.active_director() {
+          Some(d) => d.set_paused(self.paused.val)
           None => ()
         }
         let session = self.session
@@ -358,11 +442,11 @@ pub fn UiPlayground::on_event(
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
       match self.page.val {
-        Game =>
-          match self.game_session.val {
-            Some(sess) => {
+        Game | Three =>
+          match self.active_director() {
+            Some(director) => {
               let key = key_from_name(name)
-              sess.director().post(@input.KeyDown(key, repeat=false))
+              director.post(@input.KeyDown(key, repeat=false))
               if key == @input.Escape {
                 self.show_menu()
               }
@@ -406,6 +490,30 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
       }
       self.frames.val += 1
     }
+    (Three, Some(gpu), _) =>
+      match self.three_director.val {
+        Some(d) => {
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              d,
+              design=@game.three_design,
+              dt~,
+              submit=plan => gpu.submit(plan),
+            ),
+          )
+          self.frames.val += 1
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Three attached=true")
+          }
+        }
+        None => {
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Three attached=false")
+          }
+          self.frames.val += 1
+        }
+      }
     _ => ()
   }
   if self.seconds > 0.0 && (ts_ms - self.started.val) / 1000.0 >= self.seconds {
@@ -455,11 +563,13 @@ pub fn UiPlayground::new(
     page: { val: Menu, },
     container: { val: -1, },
     start_btn: { val: -1, },
+    three_btn: { val: -1, },
     back_btn: { val: -1, },
     pause_btn: { val: -1, },
     gpu_node: { val: -1, },
     gpu: { val: None, },
     game_session: { val: None, },
+    three_director: { val: None, },
     audio: { val: None, },
     paused: { val: false, },
     last: { val: 0.0, },
