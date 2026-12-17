@@ -14,6 +14,7 @@ import {
   "opraying/objc2/Objc2Runtime",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/math" @libm,
 }
 
 supported_targets = "native"
