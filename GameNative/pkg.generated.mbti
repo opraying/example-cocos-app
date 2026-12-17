@@ -1,0 +1,27 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/cocos-app/GameNative"
+
+import {
+  "opraying/cocos-app/BackendWebGpu",
+  "opraying/cocos-app/GpuCore",
+  "opraying/cocos2d/director",
+  "opraying/cocos2d/math",
+}
+
+// Values
+pub fn build_three_demo(@BackendWebGpu.CocosGpu) -> @director.Director[Unit]
+
+pub fn build_three_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
+
+pub fn build_video_demo(&@GpuCore.TextureHost) -> @director.Director[Unit]
+
+pub let three_design : @math.Size
+
+// Errors
+
+// Types and methods
+type ThreeDemoParts
+
+// Type aliases
+
+// Traits

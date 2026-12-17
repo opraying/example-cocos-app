@@ -1,5 +1,6 @@
 import {
   "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/GameNative" @gamenative,
   "opraying/cocos-app/GameTileWorld" @gametile,
   "opraying/cocos-app/AudioWebAudio" @aaudio,
   "opraying/cocos-app/AudioCaps" @acaps,

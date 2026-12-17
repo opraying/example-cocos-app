@@ -282,7 +282,7 @@ fn UiPlayground::attach_video(
         px_h.reinterpret_as_uint(),
         scale~,
       )
-      let d = @game.build_video_demo(gpu)
+      let d = @gamenative.build_video_demo(gpu)
       @core.prepare_with(gpu.viewport(), d, design=@game.three_design)
       self.video_director.val = Some(d)
       self.gpu.val = Some(gpu)
@@ -319,7 +319,7 @@ fn UiPlayground::attach_three(
       let w_pt = px_w.to_double() / scale
       let h_pt = px_h.to_double() / scale
       let (d, on_resize) =
-        @game.build_three_demo_direct(gpu, w_pt, h_pt, scale)
+        @gamenative.build_three_demo_direct(gpu, w_pt, h_pt, scale)
       @core.prepare_with(
         gpu.viewport(),
         d,

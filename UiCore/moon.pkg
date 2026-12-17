@@ -5,6 +5,7 @@ import {
   "opraying/cocos2d/director" @director,
   "opraying/cocos-app/BackendWebGpu" @backend,
   "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/GameNative" @gamenative,
   "opraying/cocos-app/AudioWebAudio" @aaudio,
   "opraying/cocos-app/GpuCore" @core,
   "opraying/ui-runtime/UiHost" @UiHost,

@@ -1,0 +1,20 @@
+import {
+  "opraying/cocos2d/math",
+  "opraying/cocos2d/render",
+  "opraying/cocos2d/scene",
+  "opraying/cocos2d/director",
+  "opraying/cocos-app/Game" @game,
+  "opraying/cocos-app/GpuCore" @core,
+  "opraying/cocos-app/BackendWebGpu" @gpu_backend,
+  "opraying/cocos-app/VideoHost" @vidhost,
+  "opraying/caps/Video" @caps_video,
+  "opraying/webgpu/WebGPU" @wgpu,
+  "opraying/three/renderers/gpu",
+  "opraying/three/webgpu" @three,
+  "opraying/three/nodes",
+  "opraying/three/addons/objects",
+  "opraying/three/addons/tsl",
+  "moonbitlang/core/math" @libm,
+}
+
+supported_targets = "native"

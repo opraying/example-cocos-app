@@ -92,7 +92,7 @@ fn main {
       )
     }
     "three" => {
-      let director = @game.build_three_demo(gpu)
+      let director = @gamenative.build_three_demo(gpu)
       @backend.run_game(
         gpu,
         director,
@@ -104,7 +104,7 @@ fn main {
       )
     }
     "video" => {
-      let director = @game.build_video_demo(gpu)
+      let director = @gamenative.build_video_demo(gpu)
       @backend.run_game(
         gpu,
         director,
