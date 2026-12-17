@@ -81,7 +81,11 @@ pub struct OrbitControls {
   priv max_polar : Double
   priv enable_damping : Bool
   priv damping_rate : Double
-  priv auto_rotate_speed : Double
+  priv mut auto_rotate_speed : Double
+  // Construction spherical state, restored by `reset_to_initial`.
+  priv initial_radius : Double
+  priv initial_azimuth : Double
+  priv initial_polar : Double
 }
 
 ///|
@@ -133,10 +137,13 @@ pub fn OrbitControls::new(
     } else {
       (max_polar, min_polar)
     }
+  let init_radius = clamp_double(radius, min_r, max_r)
+  let init_azimuth = wrap_azimuth(azimuth)
+  let init_polar = clamp_double(polar, min_p, max_p)
   {
-    radius: clamp_double(radius, min_r, max_r),
-    azimuth: wrap_azimuth(azimuth),
-    polar: clamp_double(polar, min_p, max_p),
+    radius: init_radius,
+    azimuth: init_azimuth,
+    polar: init_polar,
     target_x: tx,
     target_y: ty,
     target_z: tz,
@@ -154,6 +161,9 @@ pub fn OrbitControls::new(
     enable_damping,
     damping_rate,
     auto_rotate_speed,
+    initial_radius: init_radius,
+    initial_azimuth: init_azimuth,
+    initial_polar: init_polar,
   }
 }
 
@@ -208,6 +218,29 @@ pub fn OrbitControls::auto_rotate_speed(
   self : OrbitControls,
 ) -> Double {
   self.auto_rotate_speed
+}
+
+///|
+/// Set the auto-rotate speed in rad/s (`0.0` = off; negative values
+/// orbit the other way). Applied by `update(dt)` while not dragging.
+pub fn OrbitControls::set_auto_rotate_speed(
+  self : OrbitControls,
+  speed : Double,
+) -> Unit {
+  self.auto_rotate_speed = speed
+}
+
+///|
+/// Restore the spherical state captured at construction (radius,
+/// azimuth, polar), clearing drag/fling state. The target is left
+/// untouched (see `set_target`).
+pub fn OrbitControls::reset_to_initial(self : OrbitControls) -> Unit {
+  self.radius = self.initial_radius
+  self.azimuth = self.initial_azimuth
+  self.polar = self.initial_polar
+  self.dragging = false
+  self.vel_azimuth = 0.0
+  self.vel_polar = 0.0
 }
 
 ///|

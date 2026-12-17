@@ -202,6 +202,38 @@ test "orbit: auto-rotate advances azimuth when idle, pauses while dragging" {
 
 ///|
 #cfg(target="native")
+test "orbit: reset_to_initial restores construction spherical; set_auto_rotate_speed toggles spin" {
+  let controls = OrbitControls::new(
+    target=(1.0, 0.0, 0.0),
+    radius=12.0,
+    azimuth=0.3,
+    polar=1.2,
+    auto_rotate_speed=0.0,
+  )
+  controls.on_wheel(-1000.0)
+  controls.on_pan_begin(0.0, 0.0)
+  controls.on_pan_move(100.0, 100.0)
+  controls.on_pan_end()
+  controls.reset_to_initial()
+  assert_close(controls.radius(), 12.0, 0.000000001)
+  assert_close(controls.azimuth(), 0.3, 0.000000001)
+  assert_close(controls.polar(), 1.2, 0.000000001)
+  assert_pos_close(controls.target(), (1.0, 0.0, 0.0), 0.000000001)
+  // No fling survives the reset.
+  ignore(controls.update(1.0))
+  assert_close(controls.azimuth(), 0.3, 0.000000001)
+  // Runtime toggle: spin on, advance, spin off, frozen.
+  controls.set_auto_rotate_speed(0.5)
+  assert_close(controls.auto_rotate_speed(), 0.5, 0.000000001)
+  ignore(controls.update(2.0))
+  assert_close(controls.azimuth(), 1.3, 0.000000001)
+  controls.set_auto_rotate_speed(0.0)
+  ignore(controls.update(2.0))
+  assert_close(controls.azimuth(), 1.3, 0.000000001)
+}
+
+///|
+#cfg(target="native")
 test "orbit: apply_to writes position() into an OrbitCamera" {
   let camera = OrbitTestCamera::{ pos: { val: (0.0, 0.0, 0.0), }, }
   let controls = OrbitControls::spherical_from_position(

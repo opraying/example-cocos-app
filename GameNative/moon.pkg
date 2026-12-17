@@ -22,7 +22,13 @@ import {
   "opraying/three/addons/tsl",
   "opraying/three/addons/loaders" @gltf_loaders,
   "opraying/three/addons/environments" @environments,
+  "opraying/three/loaders" @loaders3,
+  "opraying/typegpu/TypeGpu" @TypeGpu,
   "moonbitlang/core/math" @libm,
 }
+
+import {
+  "opraying/webgpu/WebGPUNative",
+} for "wbtest"
 
 supported_targets = "native"

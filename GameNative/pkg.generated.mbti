@@ -2,6 +2,7 @@
 package "opraying/cocos-app/GameNative"
 
 import {
+  "moonbitlang/core/ref",
   "opraying/cocos-app/BackendWebGpu",
   "opraying/cocos-app/Game",
   "opraying/cocos-app/GpuCore",
@@ -11,6 +12,14 @@ import {
 }
 
 // Values
+pub fn aurora_lamp_glb() -> Bytes
+
+pub fn aurora_studio_env_png() -> Bytes
+
+pub fn build_configurator_demo(@BackendWebGpu.CocosGpu, audio? : &@Game.AudioDriver) -> @director.Director[Unit]
+
+pub fn build_configurator_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls, audio? : &@Game.AudioDriver) -> (@director.Director[Unit], (Double, Double, Double) -> Unit, ConfiguratorState, () -> Unit)
+
 pub fn build_defender(&@GpuCore.TextureHost, &@Game.AudioDriver) -> @director.Director[Unit]
 
 pub fn build_gltf_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
@@ -20,6 +29,8 @@ pub fn build_three_demo(@BackendWebGpu.CocosGpu) -> @director.Director[Unit]
 pub fn build_three_demo_direct(@BackendWebGpu.CocosGpu, Double, Double, Double, orbit? : @OrbitControls.OrbitControls) -> (@director.Director[Unit], (Double, Double, Double) -> Unit)
 
 pub fn build_video_demo(&@GpuCore.TextureHost) -> @director.Director[Unit]
+
+pub fn configurator_status_label(ConfiguratorState) -> String
 
 pub let defender_design : @math.Size
 
@@ -38,6 +49,12 @@ pub let three_design : @math.Size
 // Errors
 
 // Types and methods
+pub struct ConfiguratorState {
+  finish : @ref.Ref[Int32]
+  temp : @ref.Ref[Int32]
+  auto_rotate : @ref.Ref[Bool]
+}
+
 type ThreeDemoParts
 
 // Type aliases
