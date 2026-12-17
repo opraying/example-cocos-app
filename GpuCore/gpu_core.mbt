@@ -637,6 +637,7 @@ pub fn GpuCore::texture(
 }
 
 ///|
+
 ///|
 /// Register an externally-owned GPU texture (e.g. a three.mbt render
 /// target rendered by another renderer on the same device) for sampling
@@ -792,6 +793,17 @@ pub fn GpuCore::submit_to(
 ) -> Unit {
   if self.px_w == 0U || self.px_h == 0U {
     return
+  }
+  // Dynamic texture updates (video frames) land before the frame draws.
+  // Plans without video visuals carry an empty list: a cheap no-op that
+  // pulls no frames (pulling happens engine-side, at draw evaluation).
+  for update in plan.texture_updates {
+    self.upload_texture(
+      update.texture,
+      update.width,
+      update.height,
+      update.pixels,
+    )
   }
   try {
     // View matrix uniform (column-major mat4x4).
