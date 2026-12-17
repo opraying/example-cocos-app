@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Vision" @vision,
-} for "test"
-
-supported_targets = "native+js"

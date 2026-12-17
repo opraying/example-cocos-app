@@ -1,2 +1,0 @@
-// Platform-neutral UIHost WebView plugin protocol (`ui:custom:webview`).
-supported_targets = "native+js"

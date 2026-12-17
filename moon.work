@@ -1,43 +1,49 @@
-// Vendor wiring: upstream checkouts are vendored under vendor/ and
-// resolved by this workspace file, so experiments can patch them freely
-// without touching the live checkouts other work depends on:
-//   vendor/cocos2d    opraying/cocos2d.mbt engine core (MIT)
-//   vendor/ui-host    opraying/ui-host (platform backends: HostAppKit, HostWebGPU, …)
-//   vendor/ui-runtime opraying/ui-runtime (portable UiHost/HostDriverCore, …; split out of ui-host)
-//   vendor/ui-core    opraying/ui-core (UiHostCore/UiCanvas/UiGpuView protocol contracts)
-//   vendor/caps-ui    opraying/caps-ui (PluginSpec/CapsUi; registry 0.1.0 predates PluginSpec)
-//   vendor/caps       opraying/caps (capability contracts; registry zips predate the split)
-//   vendor/ui         opraying/ui
-//   vendor/ui-kit     opraying/ui-kit
-//   vendor/reconciler opraying/reconciler
-//   vendor/fabric     opraying/fabric (style engine used by ui-host)
-//   vendor/taffy      opraying/taffy (layout)
-//   vendor/reactive   opraying/reactive
-//   vendor/host-value opraying/host-value
-//   vendor/motion     opraying/motion (HostMotion* bridges)
-//   vendor/tailwind   opraying/tailwind (class-name styles)
-//   vendor/colors     opraying/colors
-//   ../../github/mbt-typegpu  opraying/typegpu (sibling checkout, shader authoring)
+// Workspace wiring: every opraying/* dependency is a direct member
+// pointing at its sibling checkout under ../../github/, so local
+// builds reuse the live repos exactly as-is (no vendored copies, no
+// version bumps — the workspace resolves members by module path).
+// All changes go directly to the original repos under their own
+// version control:
+//
+//   ../../github/cocos2d.mbt   opraying/cocos2d (engine core, MIT; fork of bobzhang/cocos2d.mbt)
+//   ../../github/mbt-ui-host   opraying/ui-host (platform backends: HostAppKit, HostWebGPU, …)
+//   ../../github/mbt-ui-runtime opraying/ui-runtime (portable UiHost/HostDriverCore, …)
+//   ../../github/mbt-ui-core   opraying/ui-core (UiHostCore/UiCanvas/UiGpuView contracts)
+//   ../../github/mbt-caps-ui   opraying/caps-ui (PluginSpec/CapsUi)
+//   ../../github/mbt-caps      opraying/caps (capability contracts)
+//   ../../github/mbt-ui        opraying/ui
+//   ../../github/mbt-ui-kit    opraying/ui-kit
+//   ../../github/mbt-reconciler opraying/reconciler
+//   ../../github/mbt-fabric    opraying/fabric
+//   ../../github/mbt-taffy     opraying/taffy
+//   ../../github/mbt-reactive  opraying/reactive
+//   ../../github/mbt-host-value opraying/host-value
+//   ../../github/mbt-motion    opraying/motion (HostMotion* bridges)
+//   ../../github/mbt-tailwind  opraying/tailwind
+//   ../../github/mbt-colors    opraying/colors
+//   ../../github/mbt-typegpu   opraying/typegpu (shader authoring)
+//   ../../github/three.mbt     opraying/three (3D engine, MIT; fork of moonbit-community/three.mbt)
+//
 // Remaining opraying/* dependencies (objc2, webgpu, jni, linux, win32,
 // js, …) are pinned in each member's moon.mod and resolved from the
 // local registry (see scripts/ci.sh, which exports MOON_HOME).
 members = [
-  "vendor/cocos2d",
-  "vendor/ui-host",
-  "vendor/ui-runtime",
-  "vendor/ui-core",
-  "vendor/caps-ui",
-  "vendor/caps",
-  "vendor/ui",
-  "vendor/ui-kit",
-  "vendor/reconciler",
-  "vendor/fabric",
-  "vendor/taffy",
-  "vendor/reactive",
-  "vendor/host-value",
-  "vendor/motion",
-  "vendor/tailwind",
-  "vendor/colors",
+  "../../github/cocos2d.mbt",
+  "../../github/mbt-ui-host",
+  "../../github/mbt-ui-runtime",
+  "../../github/mbt-ui-core",
+  "../../github/mbt-caps-ui",
+  "../../github/mbt-caps",
+  "../../github/mbt-ui",
+  "../../github/mbt-ui-kit",
+  "../../github/mbt-reconciler",
+  "../../github/mbt-fabric",
+  "../../github/mbt-taffy",
+  "../../github/mbt-reactive",
+  "../../github/mbt-host-value",
+  "../../github/mbt-motion",
+  "../../github/mbt-tailwind",
+  "../../github/mbt-colors",
   "../../github/mbt-typegpu",
   "../../github/three.mbt",
   ".",

@@ -1,5 +1,0 @@
-// Formal verification specifications for `ReactiveKernel` topological rank helpers.
-
-fn rank_step_logic(p : Int) -> Int {
-  p + 1
-}

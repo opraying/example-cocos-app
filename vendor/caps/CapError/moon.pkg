@@ -1,6 +1,0 @@
-// Structured cross-platform capability error taxonomy and permission policy.
-import {
-  "opraying/caps/CapError",
-} for "test"
-
-supported_targets = "native+js"

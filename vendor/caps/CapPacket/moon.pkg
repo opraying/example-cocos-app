@@ -1,7 +1,0 @@
-// Bounded owned capability completion packet (`HLT1`): UTF-8 metadata header
-// plus length-prefixed blobs. Shared by capability hosts and engine bindings.
-import {
-  "moonbitlang/core/encoding/utf8",
-}
-
-supported_targets = "native+js"

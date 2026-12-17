@@ -1,7 +1,0 @@
-import {
-  "moonbitlang/core/math",
-  "moonbitlang/core/string",
-  "opraying/reactive/Reactive",
-}
-
-supported_targets = "native+js"

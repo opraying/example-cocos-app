@@ -1,8 +1,0 @@
-// Linux GTK4/Libadwaita-idiomatic components (`opraying/ui-kit/UiKitLinux`, `native+js`, zero C FFI).
-import {
-  "opraying/ui/Ui",
-  "opraying/ui-core/UiHostCore",
-  "opraying/ui-kit/UiKitSystem",
-}
-
-supported_targets = "native+js"

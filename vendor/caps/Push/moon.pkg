@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Push" @push,
-} for "test"
-
-supported_targets = "native+js"

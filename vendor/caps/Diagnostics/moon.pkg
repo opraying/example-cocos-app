@@ -1,9 +1,0 @@
-import {
-  "moonbitlang/core/json",
-}
-
-import {
-  "opraying/caps/Diagnostics" @diagnostics,
-} for "test"
-
-supported_targets = "native+js"

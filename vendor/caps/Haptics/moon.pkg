@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Haptics" @haptics,
-} for "test"
-
-supported_targets = "native+js"

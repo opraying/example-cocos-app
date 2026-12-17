@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Process" @process,
-} for "test"
-
-supported_targets = "native+js"

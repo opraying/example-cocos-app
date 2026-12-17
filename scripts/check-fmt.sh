@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Scoped moonfmt gate for our own packages (never vendor/ or .mooncakes/).
+# Scoped moonfmt gate for our own packages (never sibling checkouts or .mooncakes/).
 #   scripts/check-fmt.sh          # fail if any file would change
 #   scripts/check-fmt.sh write    # rewrite in place
 set -euo pipefail

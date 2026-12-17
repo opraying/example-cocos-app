@@ -1,9 +1,0 @@
-import {
-  "opraying/js/Window",
-  "opraying/ui/UiDom",
-  "opraying/ui/examples/tasks/app",
-}
-
-pkgtype(kind: "executable")
-
-supported_targets = "js"

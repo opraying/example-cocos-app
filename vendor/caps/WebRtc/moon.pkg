@@ -1,9 +1,0 @@
-import {
-  "moonbitlang/core/json",
-}
-
-import {
-  "opraying/caps/WebRtc" @webrtc,
-} for "test"
-
-supported_targets = "native+js"

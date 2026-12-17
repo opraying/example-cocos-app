@@ -1,8 +1,0 @@
-// macOS AppKit-idiomatic declarative components (`opraying/ui-kit/UiKitMacos`, `native+js`, zero C FFI).
-import {
-  "opraying/ui/Ui",
-  "opraying/ui-core/UiHostCore",
-  "opraying/ui-kit/UiKitSystem",
-}
-
-supported_targets = "native+js"

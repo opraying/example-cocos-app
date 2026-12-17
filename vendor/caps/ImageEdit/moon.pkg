@@ -1,9 +1,0 @@
-import {
-  "moonbitlang/core/json",
-}
-
-import {
-  "opraying/caps/ImageEdit" @imageedit,
-} for "test"
-
-supported_targets = "native+js"

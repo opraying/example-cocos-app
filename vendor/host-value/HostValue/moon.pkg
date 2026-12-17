@@ -1,7 +1,0 @@
-// Engine-neutral host <-> guest values and structured host errors.
-// Zero FFI, zero engine imports (`native+js`).
-import {
-  "moonbitlang/core/debug",
-}
-
-supported_targets = "native+js"

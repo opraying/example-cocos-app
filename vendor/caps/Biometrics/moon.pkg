@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Biometrics" @biometrics,
-} for "test"
-
-supported_targets = "native+js"

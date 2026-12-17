@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Background" @background,
-} for "test"
-
-supported_targets = "native+js"

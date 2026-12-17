@@ -1,5 +1,0 @@
-import {
-  "opraying/caps/Discovery" @discovery,
-} for "test"
-
-supported_targets = "native+js"

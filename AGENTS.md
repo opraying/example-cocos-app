@@ -1,18 +1,19 @@
 # cocos-app
 
-`opraying/cocos-app` (`native`) is a small integration app: the vendored
-`opraying/cocos2d` engine core running on `opraying/webgpu` +
-`opraying/objc2` backends, packaged with `mx` (`opraying/xtool`). It mirrors
-`opraying/design-studio`'s layout on a game-engine workload. The upstream
-core under `vendor/cocos2d/` is **not** ours to edit casually — integration
-lives in `BackendWebGpu/` and `Game/`.
+`opraying/cocos-app` (`native`) is a small integration app: the
+`opraying/cocos2d` engine core (direct workspace member, see below) running
+on `opraying/webgpu` + `opraying/objc2` backends, packaged with `mx`
+(`opraying/xtool`). It mirrors `opraying/design-studio`'s layout on a
+game-engine workload. Engine/host changes land in their own repos under
+version control — this repo only integrates (`BackendWebGpu/`, `Game/`,
+`UiCore/`).
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
-| `vendor/cocos2d/` | Vendored upstream `opraying/cocos2d.mbt` (MIT), wired via `moon.work`; do not fork-edit its core |
-| `vendor/ui-host/`, `vendor/fabric/`, `vendor/taffy/`, `vendor/reactive/`, `vendor/host-value/`, `vendor/motion/`, `vendor/tailwind/`, `vendor/colors/` | Vendored `opraying/ui-host` closure for embedded-mode experiments; patchable here, never edit the live `~/Workspace/github/mbt-*` checkouts for this project |
+| `../../github/cocos2d.mbt` (workspace member) | `opraying/cocos2d` engine core (MIT), our fork of `bobzhang/cocos2d.mbt`; core changes land there under version control |
+| `../../github/mbt-ui-host/`, `mbt-ui-runtime/`, `mbt-ui-core/`, `mbt-caps*/`, `mbt-ui*/`, `mbt-fabric/`, `mbt-taffy/`, `mbt-reactive/`, `mbt-host-value/`, `mbt-motion/`, `mbt-tailwind/`, `mbt-colors/`, `mbt-reconciler/` (workspace members) | UI stack deps referenced directly from sibling checkouts — no vendored copies, no version bumps; edit in those repos |
 | `BackendWebGpu/` | WebGPU backend (`CocosGpu::submit` over `RenderPlan`), `AppleMetalHost` CAMetalLayer surface, AppKit `run_game` host |
 | `Game/` | Fireworks game adapted from upstream `examples/fireworks` (pixel-font hint; no audio yet) |
 | `UiCore/` | Platform-neutral embedded core (`UiPlayground` state machine; shared by macOS/iOS shells) |
@@ -28,9 +29,11 @@ lives in `BackendWebGpu/` and `Game/`.
 
 ## Invariants
 
-- **Core stays upstream**: `vendor/cocos2d/` changes only via re-vendoring a
-  newer upstream snapshot; recovery/diagnosis notes go in this repo or in
-  `../scratchpad/`, never as drive-by edits to the vendored core.
+- **Core changes land in the core repo**: engine-core fixes go to
+  `../../github/cocos2d.mbt` (our fork) and host-layer fixes to the
+  respective `mbt-*` checkout first, under their version control; this
+  repo only integrates. Recovery/diagnosis notes go in this repo or in
+  `../scratchpad/`.
 - **Runner stays thin**: `cmd/Macos/` only wires host + backend + game;
   game logic lives in `Game/`, backend logic in `BackendWebGpu/`.
 - **One shader**: rendering goes through the single WGSL pipeline in
@@ -52,7 +55,7 @@ lives in `BackendWebGpu/` and `Game/`.
 
 | # | Situation | Command (from repo root) | Forbidden substitutes |
 | --- | --- | --- | --- |
-| R1 | Formatting | `./scripts/check-fmt.sh write` | `moon fmt --check` across `.mooncakes`/`vendor` |
+| R1 | Formatting | `./scripts/check-fmt.sh write` | `moon fmt --check` across `.mooncakes`/sibling checkouts |
 | R2 | Check / pack / run / dev | `mx check` / `mx pack -t macos-arm64 --release` / `mx run -t macos-arm64 --release` / `mx dev` | manual `.app` / `Info.plist` assembly; upstream's `make_macos_app.mbtx` |
 | R3 | Full gate (once) | `./scripts/ci.sh` | skipping `moon check --deny-warn` or `mx check` |
 | R4 | Smoke run | `mx run -t macos-arm64 --release -- --seconds 6` | leaving a GUI process running without `--seconds` |
@@ -60,7 +63,8 @@ lives in `BackendWebGpu/` and `Game/`.
 ## Guardrails
 
 - **Write-if-changed**: keep `moon fmt` idempotent on `BackendWebGpu/`,
-  `Game/`, `UiGameHost/`, `cmd/` only; never reformat `vendor/` wholesale.
+  `Game/`, `UiGameHost/`, `cmd/` only; never reformat sibling checkouts
+  wholesale from here (format in those repos instead).
 - **Regression check**: after editing scripts or this file, run
   `../verify-script-ux.sh` from `mbt-platforms`.
 - **Backend seam**: new platforms implement the small `CocosGpu` contract
@@ -70,11 +74,13 @@ lives in `BackendWebGpu/` and `Game/`.
 
 ## Workspace & Temporary Files
 
-- **Shared workspace**: builds resolve `opraying/*` pins from the local
-  registry; the vendored engine is wired by this repo's `moon.work`
-  (`vendor/cocos2d` + `.`). Set `MOON_WORK="$PWD/moon.work"` and
-  `MOON_HOME` (workspace `env.sh` or `../local-registry/moon-home`).
-  Never commit `_build/`, `.mooncakes/`, or `dist/`.
+- **Shared workspace**: this repo's `moon.work` lists every `opraying/*`
+  dependency as a direct member at `../../github/mbt-*` (plus `.`), so
+  local builds reuse the live checkouts with no vendored copies and no
+  version bumps; remaining pins (objc2, webgpu, …) resolve from the local
+  registry. Set `MOON_WORK="$PWD/moon.work"` and `MOON_HOME` (workspace
+  `env.sh` or `../local-registry/moon-home`). Never commit `_build/`,
+  `.mooncakes/`, or `dist/`.
 - **Temp files (`scratchpad/`)**: put logs, screenshots, and probes in
   `../scratchpad/` (gitignored) — never `/tmp`, `$TMPDIR`, or `$HOME`.
   Never commit `scratchpad/`.

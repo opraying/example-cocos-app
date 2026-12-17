@@ -1,9 +1,0 @@
-.direnv/
-.DS_Store
-_build/
-_cache/
-_release/
-target/
-.mooncakes/
-node_modules/
-scratchpad/

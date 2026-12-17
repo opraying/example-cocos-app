@@ -1,9 +1,0 @@
-import {
-  "moonbitlang/core/math",
-}
-
-import {
-  "opraying/caps/Location" @location,
-} for "test"
-
-supported_targets = "native+js"
