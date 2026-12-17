@@ -185,7 +185,7 @@ fn configurator_halo_seed(i : Int32) -> (Double, Double, Double, Double) {
   let frac = (x : Double) => x - x.floor()
   let fi = i.to_double()
   let angle = frac(fi * 0.61803398875) * @libm.PI * 2.0
-  let radius = 0.95 + frac(fi * 0.75487766625) * 1.15
+  let radius = 0.62 + frac(fi * 0.75487766625) * 0.85
   let mut speed = 0.25 + frac(fi * 0.31830988618) * 0.75
   if i % 3 == 0 {
     speed = -speed
@@ -205,8 +205,8 @@ fn configurator_halo_position(
   let ang = a0 + time * speed
   let x = @libm.cos(ang) * radius
   let z = @libm.sin(ang) * radius
-  let y = 1.0 + @libm.sin(phase) * 0.75 + @libm.sin(time * 0.7 + phase) * 0.18
-  let s = 0.8 + 0.35 * @libm.sin(time * 1.7 + phase)
+  let y = 1.32 + @libm.sin(phase) * 0.42 + @libm.sin(time * 0.7 + phase) * 0.12
+  let s = 0.55 + 0.3 * @libm.sin(time * 1.7 + phase)
   (x, y, z, s)
 }
 
@@ -305,11 +305,11 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
               @TypeGpu.BinOp::Add,
               @TypeGpu.Expr::Bin(
                 @TypeGpu.BinOp::Add,
-                halo_num("1.0"),
+                halo_num("1.32"),
                 @TypeGpu.Expr::Bin(
                   @TypeGpu.BinOp::Mul,
                   halo_call("sin", [halo_var("phase")]),
-                  halo_num("0.75"),
+                  halo_num("0.42"),
                 ),
               ),
               @TypeGpu.Expr::Bin(
@@ -328,7 +328,7 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
                     ),
                   ],
                 ),
-                halo_num("0.18"),
+                halo_num("0.12"),
               ),
             ),
           ),
@@ -337,7 +337,7 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
             false,
             @TypeGpu.Expr::Bin(
               @TypeGpu.BinOp::Add,
-              halo_num("0.8"),
+              halo_num("0.55"),
               @TypeGpu.Expr::Bin(
                 @TypeGpu.BinOp::Mul,
                 halo_call(
@@ -354,7 +354,7 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
                     ),
                   ],
                 ),
-                halo_num("0.35"),
+                halo_num("0.3"),
               ),
             ),
           ),
@@ -392,7 +392,7 @@ fn configurator_halo_gpu_fn() -> @TypeGpu.GpuFn {
                     halo_var("x"),
                     halo_var("y"),
                     halo_var("z"),
-                    halo_num("1.0"),
+                    halo_num("1.32"),
                   ],
                 ),
               ],
@@ -531,7 +531,7 @@ fn configurator_make_halo(
   }
   let mesh = @three.InstancedMesh::new(
     geometry=@three.SphereGeometry::new(
-      radius=0.024,
+      radius=0.016,
       width_segments=8.0,
       height_segments=6.0,
     ),
@@ -718,6 +718,7 @@ fn configurator_setup(
   let pmrem = @three.PMREMGenerator::new(renderer)
   let env_target = pmrem.from_equirectangular(env_tex)
   scene.as_scene().environment = Some(env_target.texture())
+  scene.as_scene().environment_intensity = 0.55
   // Studio backdrop: the equirect texture on a big inverted sphere
   // (UV-natural) instead of `scene.background`, whose equirect
   // CubeUV conversion path currently panics on native when its
@@ -750,7 +751,7 @@ fn configurator_setup(
   floor_mat.roughness = Some(0.95)
   floor_mat.metalness = Some(0.0)
   let floor = @three.Mesh::new(
-    geometry=@three.PlaneGeometry::new(width=40.0, height=40.0),
+    geometry=@three.PlaneGeometry::new(width=240.0, height=240.0),
     material=@three.MaterialSlot::Single(floor_mat),
   )
   ignore(floor.rotation.set(-@libm.PI / 2.0, 0.0, 0.0))
@@ -821,7 +822,7 @@ fn configurator_setup(
   })
   let shade_mat = @three.MeshPhysicalMaterial::new()
   shade_mat.side = @three.DoubleSide
-  shade_mat.env_map_intensity = Some(0.9)
+  shade_mat.env_map_intensity = Some(0.5)
   model.traverse(obj => {
     if obj.name == "Shade" {
       match obj.kind {
@@ -922,7 +923,7 @@ fn configurator_setup(
     let scene_pass = @nodes.pass(scene, camera)
     let scene_color = scene_pass.get_texture_node()
     pipeline.output_node = scene_color.add(
-      @tsl.bloom(scene_color, strength=0.35, radius=0.45, threshold=0.55),
+      @tsl.bloom(scene_color, strength=0.22, radius=0.35, threshold=0.72),
     )
     pipeline_ref.val = Some(pipeline)
   }
@@ -952,7 +953,7 @@ fn configurator_setup(
   ) => {
     let mat = @three.MeshPhysicalMaterial::new()
     mat.side = @three.DoubleSide
-    mat.env_map_intensity = Some(0.9)
+    mat.env_map_intensity = Some(0.5)
     let (r, g, b) = rgb
     match mat.color {
       Some(color) => ignore(color.set(r, g, b))
@@ -970,7 +971,7 @@ fn configurator_setup(
     metal : Double,
   ) => {
     let mat = @three.MeshStandardMaterial::new()
-    mat.env_map_intensity = Some(1.1)
+    mat.env_map_intensity = Some(0.7)
     let (r, g, b) = rgb
     match mat.color {
       Some(color) => ignore(color.set(r, g, b))

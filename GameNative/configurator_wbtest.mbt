@@ -44,15 +44,15 @@ test "configurator: halo seeds and positions stay in the halo shell" {
     let seed = configurator_halo_seed(i)
     let (angle, radius, speed, phase) = seed
     assert_true(angle >= 0.0 && angle < @libm.PI * 2.0)
-    assert_true(radius >= 0.95 && radius <= 2.1)
+    assert_true(radius >= 0.62 && radius <= 1.47)
     assert_true(speed.abs() >= 0.25 && speed.abs() <= 1.0)
     assert_true(phase >= 0.0 && phase < @libm.PI * 2.0)
     for t in [0.0, 1.7, 12.3] {
       let (x, y, z, s) = configurator_halo_position(seed, t)
       let r = (x * x + z * z).sqrt()
       assert_true((r - radius).abs() < 0.000001)
-      assert_true(y > 0.0 && y < 2.0)
-      assert_true(s > 0.4 && s < 1.2)
+      assert_true(y > 0.7 && y < 1.95)
+      assert_true(s > 0.2 && s < 0.9)
     }
   }
   // Determinism: same index, same seed.
