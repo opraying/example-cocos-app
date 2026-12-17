@@ -43,7 +43,7 @@ control — this repo only integrates (`BackendWebGpu/`, `GameNative/`,
   `../../github/cocos2d.mbt` (our fork) and host-layer fixes to the
   respective `mbt-*` checkout first, under their version control; this
   repo only integrates. Recovery/diagnosis notes go in this repo or in
-  `../scratchpad/`.
+  `../../mbt-platforms/scratchpad/`.
 - **Runner stays thin**: `cmd/Macos/` only wires host + backend + game;
   portable game logic lives in `Game/`, native-only demos in
   `GameNative/`, backend logic in `BackendWebGpu/`.
@@ -84,7 +84,7 @@ control — this repo only integrates (`BackendWebGpu/`, `GameNative/`,
   `Game/`, `GameNative/`, `UiCore/`, `UiGameHost/`, `cmd/` only; never
   reformat sibling checkouts wholesale from here (format in those repos).
 - **Regression check**: after editing scripts or this file, run
-  `../verify-script-ux.sh` from `mbt-platforms`.
+  `../../mbt-platforms/verify-script-ux.sh` from `mbt-platforms`.
 - **Backend seam**: new platforms implement the small `CocosGpu` contract
   (`create_texture` / `viewport` / `submit` + host surface + input posting)
   next to `BackendWebGpu/` (e.g. `BackendAndroid/`) instead of editing the
@@ -97,10 +97,10 @@ control — this repo only integrates (`BackendWebGpu/`, `GameNative/`,
   local builds reuse the live checkouts with no vendored copies and no
   version bumps; remaining pins (objc2, webgpu, …) resolve from the local
   registry. Set `MOON_WORK="$PWD/moon.work"` and `MOON_HOME` (workspace
-  `env.sh` or `../local-registry/moon-home`). Never commit `_build/`,
+  `env.sh` or `../../mbt-platforms/local-registry/moon-home`). Never commit `_build/`,
   `.mooncakes/`, or `dist/`.
 - **Temp files (`scratchpad/`)**: put logs, screenshots, and probes in
-  `../scratchpad/` (gitignored) — never `/tmp`, `$TMPDIR`, or `$HOME`.
+  `../../mbt-platforms/scratchpad/` (gitignored) — never `/tmp`, `$TMPDIR`, or `$HOME`.
   Never commit `scratchpad/`.
 
 ## Development & Release Workflow

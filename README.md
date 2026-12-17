@@ -7,8 +7,8 @@ over **opraying backends**: `opraying/webgpu` (native wgpu executor) hosted
 in an AppKit/CAMetalLayer window via `opraying/objc2`, with caps host
 capabilities (audio, video, image decode, gamepad, http) injected by the
 shells, packaged with `mx` (`opraying/xtool`). Modeled on
-`opraying/editor`'s layout. Architecture: `../GPU_STACK_ARCHITECTURE.md`;
-repo/patch ledger: `../GPU_STACK_CONSOLIDATION_PLAN.md`.
+`opraying/editor`'s layout. Architecture: `../../mbt-platforms/GPU_STACK_ARCHITECTURE.md`;
+repo/patch ledger: `../../mbt-platforms/GPU_STACK_CONSOLIDATION_PLAN.md`.
 
 ## Layout
 

@@ -1,16 +1,18 @@
 // Cocos MBT Playground — opraying/cocos2d core + opraying backends
 // (WebGPU + objc2/AppKit on macOS), packaged with mx (opraying/xtool).
 //
-// The engine core is vendored under vendor/cocos2d and wired in through
-// moon.work; the backend in this repo replaces its sokol/WebGL backends
-// with opraying/webgpu (native Metal executor + browser navigator.gpu)
-// hosted in AppKit windows via opraying/objc2.
+// The engine core (opraying/cocos2d) and sibling platform repos are
+// direct moon.work members; the backends here replace its sokol/WebGL
+// backends with opraying/webgpu (native Metal executor + browser
+// navigator.gpu) hosted in AppKit windows via opraying/objc2.
 
 name = "opraying/cocos-app"
 
 version = "0.1.0"
 
 readme = "README.md"
+
+repository = "https://github.com/opraying/mbt-cocos-app"
 
 license = "Apache-2.0"
 

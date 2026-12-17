@@ -4,7 +4,7 @@
 /// (`UiPlayground::post_pointer`) and must reach `Late` global
 /// listeners through `frame_with` ticks (see three_demo.mbt
 /// `three_install_controls`).
-#cfg(target = "native")
+#cfg(target="native")
 test "input: Late global handler receives posted drag through frame_with" {
   let d = @director.Director::new(@render.Camera2D(@math.Size(960, 640)))
   let seen = Ref("")
@@ -37,13 +37,7 @@ test "input: Late global handler receives posted drag through frame_with" {
   let design = @math.Size(960, 640)
   @core.prepare_with(design, d, design~)
   let frame = fn() {
-    @core.frame_with(
-      design,
-      d,
-      design~,
-      dt=0.016,
-      submit=_plan => (),
-    )
+    @core.frame_with(design, d, design~, dt=0.016, submit=_plan => ())
   }
   frame()
   d.post(PointerDown(id=0, pos=@math.Vec2(100.0, 540.0)))
@@ -59,7 +53,7 @@ test "input: Late global handler receives posted drag through frame_with" {
 /// three's Object3D position mutation semantics on native:
 /// `position.set` and direct field assignment must write back
 /// (the demo's camera/knot animation depends on both).
-#cfg(target = "native")
+#cfg(target="native")
 test "three: camera position.set writes back on native" {
   let camera = @three.PerspectiveCamera::new(fov=55.0, aspect=1.5)
   ignore(camera.position.set(3.0, 4.0, 5.0))
