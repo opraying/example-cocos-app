@@ -158,6 +158,17 @@ pub fn CocosGpu::create_texture(
 }
 
 ///|
+pub fn CocosGpu::upload_texture(
+  self : CocosGpu,
+  handle : @arena.Handle[@render.Texture],
+  width : Int32,
+  height : Int32,
+  pixels : Bytes,
+) -> Unit {
+  self.core.upload_texture(handle, width, height, pixels)
+}
+
+///|
 pub fn CocosGpu::texture(
   self : CocosGpu,
   handle : @arena.Handle[@render.Texture],

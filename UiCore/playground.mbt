@@ -23,6 +23,7 @@ pub enum Page {
   Menu
   Game
   Three
+  Video
 }
 
 ///|
@@ -32,6 +33,7 @@ pub struct UiPlayground {
   priv container : Ref[Int32]
   priv start_btn : Ref[Int32]
   priv three_btn : Ref[Int32]
+  priv video_btn : Ref[Int32]
   priv back_btn : Ref[Int32]
   priv pause_btn : Ref[Int32]
   priv gpu_node : Ref[Int32]
@@ -39,6 +41,7 @@ pub struct UiPlayground {
   game_session : Ref[@game.Session?]
   priv three_director : Ref[@director.Director[Unit]?]
   priv three_resize : Ref[((Double, Double, Double) -> Unit)?]
+  priv video_director : Ref[@director.Director[Unit]?]
   priv audio : Ref[&@game.AudioDriver?]
   priv make_audio : Ref[(() -> &@game.AudioDriver)?]
   priv gamepad : Ref[&@caps_gamepad.GamepadDriver?]
@@ -111,6 +114,7 @@ pub fn UiPlayground::active_director(
         None => None
       }
     Three => self.three_director.val
+    Video => self.video_director.val
     Menu => None
   }
 }
@@ -143,6 +147,7 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   )
   let start = button(session, "Start Fireworks", "px-8 py-3")
   let three = button(session, "Start Three Ocean", "px-8 py-3")
+  let video_btn = button(session, "Start Video (caps)", "px-8 py-3")
   let hint = label(
     session, "Click Start, then tap the sky to launch rockets.", "text-sm text-neutral-400",
   )
@@ -154,12 +159,14 @@ pub fn UiPlayground::build_menu(self : UiPlayground) -> Unit {
   session.insert_before(container, sub)
   session.insert_before(container, start)
   session.insert_before(container, three)
+  session.insert_before(container, video_btn)
   session.insert_before(container, hint)
   session.insert_before(container, hint3)
   session.end_batch()
   self.container.val = container
   self.start_btn.val = start
   self.three_btn.val = three
+  self.video_btn.val = video_btn
   self.back_btn.val = -1
   self.pause_btn.val = -1
   self.gpu_node.val = -1
@@ -222,6 +229,15 @@ pub fn UiPlayground::show_three(self : UiPlayground) -> Unit {
 }
 
 ///|
+pub fn UiPlayground::show_video(self : UiPlayground) -> Unit {
+  self.dbg("show_video: mounting caps video page")
+  self.remove_container()
+  self.paused.val = false
+  self.build_engine_page(Video, "caps video — AVFoundation frames")
+  println("UiPlayground: video page mounted, waiting for surface…")
+}
+
+///|
 pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
   // Detach the GPU surface but retain the session: the director freezes
   // (paused) and resumes on the next mount after texture rebind.
@@ -236,6 +252,38 @@ pub fn UiPlayground::show_menu(self : UiPlayground) -> Unit {
 }
 
 ///|
+///|
+/// Video component attach: build a fresh video demo director on
+/// this surface's device. Like three, its textures are
+/// device-bound, so it rebuilds per surface instead of retaining.
+fn UiPlayground::attach_video(
+  self : UiPlayground,
+  layer : @QuartzCore.CAMetalLayer,
+  px_w : Int32,
+  px_h : Int32,
+  scale : Double,
+) -> Unit {
+  match self.gpu.val {
+    Some(_) => ()
+    None => {
+      let gpu = @backend.CocosGpu::new_with_layer(
+        layer,
+        px_w.reinterpret_as_uint(),
+        px_h.reinterpret_as_uint(),
+        scale~,
+      )
+      let d = @game.build_video_demo(gpu)
+      @core.prepare_with(gpu.viewport(), d, design=@game.three_design)
+      self.video_director.val = Some(d)
+      self.gpu.val = Some(gpu)
+      println(
+        "UiPlayground: video surface ready \{px_w}x\{px_h} @\{scale}x, caps video attached",
+      )
+      self.dbg("attach_video: px=\{px_w}x\{px_h} scale=\{scale}")
+    }
+  }
+}
+
 ///|
 /// three.js component attach: build a fresh direct-present demo
 /// director on this surface's device/canvas. three GPU resources are
@@ -344,6 +392,7 @@ pub fn UiPlayground::on_surface_ready(
   match self.page.val {
     Game => self.attach(layer, px_w, px_h, scale)
     Three => self.attach_three(layer, px_w, px_h, scale)
+    Video => self.attach_video(layer, px_w, px_h, scale)
     Menu => ()
   }
 }
@@ -364,7 +413,7 @@ pub fn UiPlayground::on_resize_dims(
   scale : Double,
 ) -> Unit {
   match self.page.val {
-    Game | Three =>
+    Game | Three | Video =>
       match self.gpu.val {
         Some(gpu) => {
           gpu.sync_size(
@@ -402,6 +451,7 @@ pub fn UiPlayground::on_destroy_surface(self : UiPlayground) -> Unit {
       self.three_director.val = None
       self.three_resize.val = None
     }
+    Video => self.video_director.val = None
     _ =>
       match self.game_session.val {
         Some(sess) => sess.director().set_paused(true)
@@ -449,6 +499,8 @@ pub fn UiPlayground::on_event(
         self.show_game()
       } else if id == self.three_btn.val {
         self.show_three()
+      } else if id == self.video_btn.val {
+        self.show_video()
       } else if id == self.back_btn.val {
         self.show_menu()
       } else if id == self.pause_btn.val {
@@ -485,7 +537,7 @@ pub fn UiPlayground::on_event(
     KeyDown(name) => {
       self.dbg("keydown id=\{id} name=\{name}")
       match self.page.val {
-        Game | Three =>
+        Game | Three | Video =>
           match self.active_director() {
             Some(director) => {
               let key = key_from_name(name)
@@ -657,6 +709,30 @@ pub fn UiPlayground::tick_at(self : UiPlayground, ts_ms : Double) -> Unit {
           self.frames.val += 1
         }
       }
+    (Video, Some(gpu), _) =>
+      match self.video_director.val {
+        Some(d) => {
+          ignore(
+            @core.frame_with(
+              gpu.viewport(),
+              d,
+              design=@game.three_design,
+              dt~,
+              submit=plan => gpu.submit(plan),
+            ),
+          )
+          self.frames.val += 1
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Video attached=true")
+          }
+        }
+        None => {
+          if self.frames.val % 120 == 0 {
+            self.dbg("tick frame=\{self.frames.val} page=Video attached=false")
+          }
+          self.frames.val += 1
+        }
+      }
     _ => ()
   }
   if self.seconds > 0.0 && (ts_ms - self.started.val) / 1000.0 >= self.seconds {
@@ -716,6 +792,8 @@ pub fn UiPlayground::new(
     game_session: { val: None, },
     three_director: { val: None, },
     three_resize: { val: None, },
+    video_btn: { val: -1, },
+    video_director: { val: None, },
     audio: { val: None, },
     make_audio: { val: make_audio, },
     gamepad: { val: gamepad, },

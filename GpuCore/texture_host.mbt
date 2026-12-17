@@ -8,6 +8,9 @@
 pub(open) trait TextureHost {
   /// Upload straight-alpha RGBA8 pixels as a new texture.
   fn create_texture(Self, Int32, Int32, Bytes) -> @arena.Handle[@render.Texture]
+  /// Re-upload straight-alpha RGBA8 pixels into an existing texture
+  /// handle (e.g. a video frame source refreshing each tick).
+  fn upload_texture(Self, @arena.Handle[@render.Texture], Int32, Int32, Bytes) -> Unit
   /// Rasterize a system-font face: `family`, `size` (DIPs), `weight`
   /// (`"normal"`/`"bold"`/numeric string), `resolution` (supersampling
   /// factor), `chars` (charset to include).

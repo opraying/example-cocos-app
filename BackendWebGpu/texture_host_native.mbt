@@ -12,6 +12,17 @@ pub impl @core.TextureHost for CocosGpu with fn create_texture(
 }
 
 ///|
+pub impl @core.TextureHost for CocosGpu with fn upload_texture(
+  self,
+  handle,
+  width,
+  height,
+  pixels,
+) {
+  CocosGpu::upload_texture(self, handle, width, height, pixels)
+}
+
+///|
 pub impl @core.TextureHost for CocosGpu with fn font_face(
   self,
   family,

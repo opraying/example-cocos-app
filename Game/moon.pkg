@@ -12,6 +12,8 @@ import {
   "opraying/typegpu/TypeGpu",
   "opraying/typegpu/examples",
   "opraying/cocos-app/BackendWebGpu" @gpu_backend,
+  "opraying/cocos-app/VideoHost" @vidhost,
+  "opraying/caps/Video" @caps_video,
   "opraying/webgpu/WebGPU" @wgpu,
   "opraying/three/renderers/gpu" @gpu,
   "opraying/three/webgpu" @three,
