@@ -1,38 +1,62 @@
 # Cocos MBT Playground
 
-`opraying/cocos-app` — a small integration app that runs the upstream
+`opraying/cocos-app` — the integration app for the GPU stack: the
 [opraying/cocos2d.mbt](https://github.com/opraying/cocos2d.mbt) engine core
-on **opraying backends**: `opraying/webgpu` (native wgpu executor) hosted in
-an AppKit/CAMetalLayer window via `opraying/objc2`, packaged with
-`mx` (`opraying/xtool`). Modeled on `opraying/design-studio`'s layout.
+and [opraying/three.mbt](https://github.com/opraying/three.mbt) composed
+over **opraying backends**: `opraying/webgpu` (native wgpu executor) hosted
+in an AppKit/CAMetalLayer window via `opraying/objc2`, with caps host
+capabilities (audio, video, image decode, gamepad, http) injected by the
+shells, packaged with `mx` (`opraying/xtool`). Modeled on
+`opraying/editor`'s layout. Architecture: `../GPU_STACK_ARCHITECTURE.md`;
+repo/patch ledger: `../GPU_STACK_CONSOLIDATION_PLAN.md`.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
 | `../../github/cocos2d.mbt` (workspace member) | `opraying/cocos2d` engine core (MIT, our fork), referenced directly via `moon.work` — no vendored copy. Core packages (`math`, `scene`, `director`, `render`, …) are target-independent; its sokol/WebGL backends are unused here |
-| `../../github/mbt-ui-host/`, `mbt-ui-runtime/`, `mbt-ui-core/`, `mbt-caps*/`, `mbt-ui*/`, `mbt-fabric/`, `mbt-taffy/`, `mbt-reactive/`, `mbt-host-value/`, `mbt-motion/`, `mbt-tailwind/`, `mbt-colors/`, `mbt-reconciler/` (workspace members) | UI stack dependencies referenced directly from sibling checkouts (no vendored copies, no version bumps). Remaining pins (objc2, jni, linux, win32, js) resolve from the local registry |
+| `../../github/mbt-ui-host/`, `mbt-ui-runtime/`, `mbt-ui-core/`, `mbt-caps*/`, `mbt-ui*/`, `mbt-fabric/`, `mbt-taffy/`, `mbt-reactive/`, `mbt-host-value/`, `mbt-motion/`, `mbt-tailwind/`, `mbt-colors/`, `mbt-reconciler/`, `mbt-objc2/`, `mbt-typegpu/`, `three.mbt` (workspace members) | Platform/UI/caps dependencies referenced directly from sibling checkouts (no vendored copies, no version bumps). Remaining pins (jni, linux, win32, js) resolve from the local registry |
 | `BackendWebGpu/` | New backend: `CocosGpu` submits a cocos `RenderPlan` to `opraying/webgpu` with one WGSL shader; `AppleMetalHost` provides the `CAMetalLayer` surface; `run_game` hosts it in an AppKit window (timer tick, mouse/key input) |
-| `Game/` | Fireworks game adapted from upstream `examples/fireworks` (no audio / system-font text yet; hint uses upstream's 3×5 pixel font) |
+| `Game/` | Portable demos only (js-compatible): fireworks logic, widgets, engine video fixture; native-only demos live in `GameNative/` |
+| `GameNative/` | Native-only demos: three ocean, caps video sprite, Orbit Defender game, Aurora configurator (GLTF/HDR/TypeGPU-halo showcase) |
+| `OrbitControls/` | Platform-neutral orbit camera component (Pan/Scroll input, damping, auto-rotate) |
+| `AudioCaps/` | Game `AudioDriver` seam over caps `AudioGraphDriver` (macOS factory; WAV decode helper) |
+| `ImageHost/` | ImageIO-backed host image decoder registered with three loaders |
+| `VideoHost/` | caps `VideoDriver`-backed frame provider registered with three core |
+| `HttpHost/` | caps URLSession-backed synchronous fetcher registered with three loaders |
+| `BackendWebGPUWeb/` | Browser backend (`GpuBrowser`); registers the JS caps video provider |
 | `Game/dissolve_shader.mbt`, `Game/gallery_shaders.mbt`, `Game/life_compute.mbt` (+ generated `.gpu.mbt`, `opraying/typegpu` from `../../github/mbt-typegpu`) | TypeGPU-marked bodies (dissolve + gallery warps/reveals + compute Game-of-Life kernel), lowered to WGSL at startup; fragment effects run as custom engine shaders with `{t, phase}` binding-4 uniforms, the compute kernel dispatches ping-pong storage buffers into a storage texture. Helpers named after WGSL builtins live in the unscanned `shader_gallery.mbt`. Regenerate after editing marked fns (see below) |
 | `Game/shader_gallery.mbt` | `--demo shaders` scene: 4x2 grid of the TypeGPU effects over a procedural test texture |
-| `UiCore/` | Platform-neutral embedded core: `UiPlayground` page state machine (Menu → Game), engine attach/rebind, input forwarding, display-link ticking |
+| `UiCore/` | Platform-neutral embedded core: `UiPlayground` page state machine (Menu → Game/Three/Video/Gltf/Configurator/Defender), engine attach/rebind, Pan/pointer/scroll/gamepad input forwarding, display-link ticking |
 | `UiGameHost/` | macOS shell: AppKit window + `AppKitSurface` session, `register_gpu_view`, keyboard monitor, display-link subscription |
 | `UiGameHostIos/` | iOS shell: `UIKitSurface` session + `ui:custom:gpu` registration + display-link on the scene window |
 | `BackendMacos/` | Standalone macOS host (AppKit window + `run_game`), split from the cross-platform `BackendWebGpu` so iOS builds stay AppKit-free |
-| `AudioWebAudio/` | Cocos audio surface (`create_pcm`/`play`/`set_master_volume`) over `opraying/webaudio`'s live CoreAudio backend; pumped from a Director fixed system |
+| `AudioWebAudio/` | Fallback `AudioDriver` over `opraying/webaudio`'s live CoreAudio backend, used when a shell injects no factory; pumped from a Director fixed system |
 | `cmd/Macos/` | Thin macOS runner (like design-studio's): parse `--seconds`/`--smoke`, build host+game, run |
 | `cmd/UiMacos/` | Embedded-mode runner + its own `mx.jsonc` (`mx pack -C . -m cmd/UiMacos/mx.jsonc …`, macOS + iOS entries) |
 | `cmd/Ios/` | iOS runner (`@UIKit.run_scene_app`); `--autostart` jumps straight to the game page for simulator smoke runs |
 | `mx.jsonc` | Unified `mx` manifest (macOS entry, adhoc signing) |
-| `scripts/ci.sh` | One-shot gate: fmt check → `moon check --deny-warn` → release build → `mx check`/`mx pack` |
+| `cmd/Web/` | Browser runner (fireworks by default; `?demo=video` for the caps video demo) |
+| `scripts/` | `setup-env.sh` (toolchain + local-registry env), `ci.sh` (one-shot gate), `check-fmt.sh` (scoped formatting) |
+
+## Demos
+
+| Demo | Embedded UI host (`cmd/UiMacos --page …`) | Standalone (`cmd/Macos --demo …`) |
+| --- | --- | --- |
+| Fireworks (cocos game + caps audio) | `game` | `fireworks` (default) |
+| Orbit Defender (full game loop) | `defender` | `defender` |
+| three ocean (direct canvas present) | `three` | `three` (RT blit) |
+| GLTF showroom (loader stack) | `gltf` | — |
+| Aurora configurator (three + TypeGPU halo) | `configurator` | `configurator` |
+| Caps video sprite (AVFoundation frames) | `video` | `video` |
+| TypeGPU shader gallery (12 effects) | — | `shaders` |
+| Widgets / tile world | — | `widgets` / `tile_world` |
 
 ## Build & run
 
 ```bash
 cd cocos-app
-export MOON_WORK="$PWD/moon.work"
-export MOON_HOME="/Users/kee/Workspace/mbt-platforms/local-registry/moon-home"
+source scripts/setup-env.sh
 
 moon check --target native cmd/Macos      # type-check the whole graph
 mx check                                   # validate mx.jsonc
@@ -50,6 +74,16 @@ open -a "dist/macos-arm64/Cocos MBT Playground UI.app" --args --seconds 10
 
 Interactivity: click/tap anywhere to launch a rocket; `Esc` quits,
 `Cmd-Q` quits. The automatic show launches rockets on its own.
+
+## Verified (2026-12-17, macOS arm64)
+
+- Embedded UI host pages all live: Fireworks (caps audio), Orbit Defender
+  (full game loop + caps video attract), three ocean (direct canvas
+  present + OrbitControls), caps video sprite, GLTF showroom,
+  Aurora configurator (TypeGPU compute halo). Standalone `--demo` paths
+  (fireworks/widgets/shaders/three/video/tile_world/defender/configurator)
+  run clean; `cmd/Web` builds for js with a `?demo=video` path
+  (browser-runtime smoke not yet performed).
 
 ## Verified (2026-12-16, macOS arm64)
 

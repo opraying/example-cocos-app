@@ -3,11 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-local_moon_home="$(pwd)/../local-registry/moon-home"
-if [[ -z "${MOON_HOME:-}" && -d "${local_moon_home}" ]]; then
-  export MOON_HOME="${local_moon_home}"
-fi
-export MOON_WORK="$(pwd)/moon.work"
+source "./scripts/setup-env.sh"
 
 echo "==> 1. Format check (scripts/check-fmt.sh)"
 ./scripts/check-fmt.sh
