@@ -86,21 +86,12 @@ pub fn[E] run_game(
   let stopped = Ref(false)
   bw_add_pointer_listeners(
     gpu.canvas_el,
-    (x, y) => {
-      director.post(
-        @input.PointerDown(id=0, pos=@math.Vec2(x, gpu.viewport().height - y)),
-      )
-    },
-    (x, y) => {
-      director.post(
-        @input.PointerMove(id=0, pos=@math.Vec2(x, gpu.viewport().height - y)),
-      )
-    },
-    (x, y) => {
-      director.post(
-        @input.PointerUp(id=0, pos=@math.Vec2(x, gpu.viewport().height - y)),
-      )
-    },
+    // The JS listeners already report canvas-relative coords with a
+    // top-left origin (y down) — exactly the screen-point convention
+    // Camera2D::screen_to_world expects (it performs the flip).
+    (x, y) => director.post(@input.PointerDown(id=0, pos=@math.Vec2(x, y))),
+    (x, y) => director.post(@input.PointerMove(id=0, pos=@math.Vec2(x, y))),
+    (x, y) => director.post(@input.PointerUp(id=0, pos=@math.Vec2(x, y))),
   )
   bw_add_key_listeners(
     (key, repeat) => director.post(@input.KeyDown(browser_key(key), repeat~)),

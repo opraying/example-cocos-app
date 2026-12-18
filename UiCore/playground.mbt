@@ -882,8 +882,14 @@ fn UiPlayground::post_pointer(
 ) -> Unit {
   match (self.gpu.val, self.active_director()) {
     (Some(gpu), Some(director)) => {
-      let vp = gpu.viewport()
-      let p = @math.Vec2(x, vp.height - y)
+      // Hosts deliver node-local coords with a top-left origin (y
+      // down): flipped AppKit views, UIKit/Android/DOM touches alike.
+      // That is exactly Camera2D::screen_to_world's screen-point
+      // convention (the Director flips into world space), so the
+      // point passes through unchanged — flipping here mirrored the
+      // Y axis for every embedded page (defender drag, fireworks tap).
+      ignore(gpu)
+      let p = @math.Vec2(x, y)
       match kind {
         0 => director.post(@input.PointerDown(id=0, pos=p))
         1 => director.post(@input.PointerMove(id=0, pos=p))

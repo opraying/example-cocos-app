@@ -237,7 +237,16 @@ fn post_pointer(
 ) -> Unit {
   let view = @AppKit.NSView::from_object(r.as_object())
   let p = view.convert_point_from_view(ev.location_in_window())
-  let pos = @math.Vec2(p.x, p.y)
+  // Director expects screen-point coords (origin top-left, y down; see
+  // Camera2D::screen_to_world). AppKit reports y-up points for a
+  // non-flipped view, so flip against the view height — points here
+  // match the camera viewport units (viewport_pts). A flipped view
+  // already reports top-left points and passes through unchanged.
+  let pos = if view.is_flipped() {
+    @math.Vec2(p.x, p.y)
+  } else {
+    @math.Vec2(p.x, view.bounds().size.height - p.y)
+  }
   let event = match kind {
     0 => @input.PointerDown(id=0, pos~)
     1 => @input.PointerMove(id=0, pos~)
