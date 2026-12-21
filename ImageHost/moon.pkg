@@ -1,10 +1,10 @@
 import {
-  "opraying/objc2/ImageIO" @ImageIO,
-  "opraying/three/loaders" @loaders,
+  "opraying/objc2/ImageIO",
+  "opraying/three/loaders",
 }
 
 import {
-  "opraying/objc2/CoreGraphics" @CoreGraphics,
+  "opraying/objc2/CoreGraphics",
 } for "wbtest"
 
 supported_targets = "native"

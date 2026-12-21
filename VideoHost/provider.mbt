@@ -9,7 +9,7 @@
 /// The process-wide macOS video driver (created lazily, shared by
 /// the provider registration and every `open_video*` call so
 /// handles stay in one namespace).
-let _macos_driver : Ref[&@caps_video.VideoDriver?] = { val: None }
+let _macos_driver : Ref[&@caps_video.VideoDriver?] = { val: None, }
 
 ///|
 /// The shared macOS caps video driver, created on first use.
@@ -17,8 +17,7 @@ pub fn macos_video_driver() -> &@caps_video.VideoDriver {
   match _macos_driver.val {
     Some(d) => d
     None => {
-      let d : &@caps_video.VideoDriver =
-        @caps_apple.AppleVideoDriver::new()
+      let d : &@caps_video.VideoDriver = @caps_apple.AppleVideoDriver::new()
       _macos_driver.val = Some(d)
       d
     }
@@ -45,16 +44,12 @@ pub fn open_video(
 ///|
 /// Open in-memory media bytes on the shared macOS driver.
 pub fn open_video_bytes(bytes : Bytes) -> @three_core.JsValue {
-  open_video(
-    macos_video_driver(), @caps_video.VideoSource::Bytes(bytes),
-  )
+  open_video(macos_video_driver(), @caps_video.VideoSource::Bytes(bytes))
 }
 
 ///|
 /// Register `driver` as three's host video frame provider.
-pub fn install_video_provider(
-  driver : &@caps_video.VideoDriver,
-) -> Unit {
+pub fn install_video_provider(driver : &@caps_video.VideoDriver) -> Unit {
   @three_core.register_host_video_provider(video => {
     match video {
       @three_core.JsValue::ObjV(m) =>

@@ -10,7 +10,7 @@
 /// `COCOS_HTTP_TEST_PORT=<port> moon test --target native HttpHost`,
 /// where `scratchpad/http-fixture/fixture.txt` contains exactly
 /// `cocos-http-fixture-0123456789\n`.
-#cfg(target = "native")
+#cfg(target="native")
 test "host fetcher downloads fixture from local HTTP server" {
   let port = match @env.get_env_var("COCOS_HTTP_TEST_PORT") {
     Some(p) if p.length() > 0 => p
@@ -37,7 +37,7 @@ test "host fetcher downloads fixture from local HTTP server" {
 ///|
 /// Declining path (always runs, no server needed): an unparseable URL
 /// yields `None` immediately rather than a network attempt.
-#cfg(target = "native")
+#cfg(target="native")
 test "host fetcher declines invalid URL" {
   assert_true(host_fetcher("://not a url") is None)
 }

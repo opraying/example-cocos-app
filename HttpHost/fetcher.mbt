@@ -50,7 +50,7 @@ pub fn fetch_url_bytes_sync(
       done.val = true
       ignore(sem.signal())
     },
-    timeout_s=timeout_s,
+    timeout_s~,
   )
   let budget_ms = (timeout_s * 1000.0).to_int64() + 5000L
   if @Objc2Runtime.is_main_thread() {
@@ -62,7 +62,11 @@ pub fn fetch_url_bytes_sync(
   } else {
     ignore(sem.wait_ms(budget_ms))
   }
-  if done.val { result.val } else { None }
+  if done.val {
+    result.val
+  } else {
+    None
+  }
 }
 
 ///|
